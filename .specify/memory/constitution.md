@@ -1,50 +1,56 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Agentic Discord Moderation Bot Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Autonomous Moderation
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The project MUST develop a Discord bot with AI-assisted capabilities that support
+ongoing, autonomous moderation. Feature specifications MUST describe the intended
+behavior and the circumstances under which the bot acts.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Measurable AI Behavior
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+AI features MUST define observable outcomes and an appropriate evaluation approach.
+Evaluations MAY use synthetic examples. Model-dependent behavior MUST be assessed
+against representative cases as well as relevant deterministic checks.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Privacy and Data Use
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Features that process or store Discord data MUST specify their purpose, access,
+and retention requirements. Evaluation datasets MAY use synthetic data. Secrets
+MUST be supplied through environment-based configuration.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Simple, Maintainable Implementation
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Changes MUST be readable, focused, and consistent with existing project patterns.
+New dependencies and architectural complexity MUST serve a defined project need.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Practical Cost
+
+The bot MUST be designed for use in a private Discord server with modest operating
+costs. Plans for model calls, storage, and external services MUST consider cost.
+
+## Technology and Scope
+
+Python and py-cord are the application stack. LangGraph is the graph orchestration
+framework. SQLite for operational storage, DuckDB for analytics, and dbt for data
+transformation are the intended data stack, subject to feature planning and review.
+The project targets a private server and does not target a public bot release.
+
+## Development Workflow
+
+Features MUST have a reviewed specification and implementation plan before feature
+implementation. Existing functionality MUST be documented retrospectively in
+bounded specs. Work proceeds in small steps with human review. Features are developed
+on separate branches, with a focused session when useful. Verification MUST match the
+behavior changed and include relevant tests or evaluations.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution guides project specifications, plans, implementation, and review.
+Proposed amendments MUST be documented and reviewed by the project owner. Reviews
+MUST check applicable principles and record any agreed exceptions. Version changes
+follow semantic versioning, with major changes for incompatible principle changes,
+minor changes for additions or material expansion, and patch changes for clarifications.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
