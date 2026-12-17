@@ -1,0 +1,61 @@
+import pytest
+from pydantic import ValidationError
+
+from agentic_discord_moderation_bot.utils.model import ModerationFlag
+
+
+@pytest.mark.parametrize(
+    ("verdict", "reason"),
+    [
+        ("clean", None),
+        ("clean", "Ordinary conversation."),
+        ("flagged", "Direct harassment of another member."),
+    ],
+)
+def test_valid_reason_for_verdict(verdict: str, reason: str | None) -> None:
+    flag = ModerationFlag(verdict=verdict, reason=reason, confidence=0.8)
+
+    assert flag.verdict == verdict
+    assert flag.reason == reason
+
+
+def test_clean_reason_may_be_omitted() -> None:
+    flag = ModerationFlag(verdict="clean", confidence=0.8)
+
+    assert flag.reason is None
+
+
+@pytest.mark.parametrize(
+    ("verdict", "reason"),
+    [
+        ("clean", ""),
+        ("clean", " \t "),
+        ("flagged", None),
+        ("flagged", ""),
+        ("flagged", " \n "),
+    ],
+)
+def test_blank_reason_is_invalid(verdict: str, reason: str | None) -> None:
+    with pytest.raises(ValidationError):
+        ModerationFlag(verdict=verdict, reason=reason, confidence=0.8)
+
+
+def test_flagged_reason_cannot_be_omitted() -> None:
+    with pytest.raises(ValidationError):
+        ModerationFlag(verdict="flagged", confidence=0.8)
+
+
+@pytest.mark.parametrize("confidence", [0.0, 1.0])
+def test_confidence_includes_boundaries(confidence: float) -> None:
+    assert ModerationFlag(verdict="clean", reason=None, confidence=confidence).confidence == confidence
+
+
+@pytest.mark.parametrize("confidence", [-0.01, 1.01])
+def test_confidence_outside_boundaries_is_invalid(confidence: float) -> None:
+    with pytest.raises(ValidationError):
+        ModerationFlag(verdict="clean", reason=None, confidence=confidence)
+
+
+def test_unknown_verdict_is_invalid() -> None:
+    with pytest.raises(ValidationError):
+        ModerationFlag(verdict="uncertain", reason=None, confidence=0.8)

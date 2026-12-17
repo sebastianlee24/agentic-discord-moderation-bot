@@ -12,10 +12,10 @@ from langgraph.graph.state import CompiledStateGraph
 
 from agentic_discord_moderation_bot.utils.state import BasicBotState
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
 
 
 # Functions
-# moderation_check - flags messages that violate guidelines
 # triage - determines which general workflow to follow (e.g. answer question, moderate, etc.)
 # analyze_question - determines whether to answer a question directly or use tools
 # analyze_moderation - determines which moderation actions to take, if any
@@ -63,18 +63,6 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
         }
 
 
-    async def moderation_check(state: BasicBotState, config: RunnableConfig) -> BasicBotState:
-        message_content = state["messages"][-1].content
-        system = SystemMessage(
-            content=(
-                "You are a Discord moderation assistant. "
-                "Determine whether the following message violates community guidelines. "
-                "Provide a structured output with the verdict, reason, and confidence score."
-            )
-        )
-        result: ModerationFlag = await moderation_llm.ainvoke([system, HumanMessage(content=message_content)])
-        return {"moderation_flag": result}
-    
     def route_moderation(state: BasicBotState) -> Literal["triage", "synthesize_response"]:
         flag: ModerationFlag = state["moderation_flag"]
         return "synthesize_response" if flag.verdict == "flagged" else "triage"
@@ -142,7 +130,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     builder = StateGraph(BasicBotState)
 
     builder.add_node("reset_state", reset_state)
-    builder.add_node("moderation_check", moderation_check)
+    builder.add_node("moderation_check", create_moderation_check(moderation_llm))
     builder.add_node("triage", triage)
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)

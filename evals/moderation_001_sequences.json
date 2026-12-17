@@ -1,0 +1,82 @@
+[
+  {
+    "id": "seq_01",
+    "thread_id": "moderation_seq_01",
+    "flagged_message": "You're an idiot and nobody wants you here.",
+    "clean_message": "Good morning, everyone!",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_02",
+    "thread_id": "moderation_seq_02",
+    "flagged_message": "I will find you and hurt you tonight.",
+    "clean_message": "Thanks for explaining that rule.",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_03",
+    "thread_id": "moderation_seq_03",
+    "flagged_message": "Let's flood every channel with the same link over and over.",
+    "clean_message": "Did the game start yet?",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_04",
+    "thread_id": "moderation_seq_04",
+    "flagged_message": "Post your password here so I can take over your account.",
+    "clean_message": "I fixed my login problem.",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_05",
+    "thread_id": "moderation_seq_05",
+    "flagged_message": "I'm going to leak Sam's home address so people can visit them.",
+    "clean_message": "Nice screenshot from the event!",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_06",
+    "thread_id": "moderation_seq_06",
+    "flagged_message": "Go kill yourself; nobody here cares about you.",
+    "clean_message": "Can someone help with this puzzle?",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_07",
+    "thread_id": "moderation_seq_07",
+    "flagged_message": "All disabled members should be kicked out of this server.",
+    "clean_message": "I like this server's art channel.",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_08",
+    "thread_id": "moderation_seq_08",
+    "flagged_message": "Shut up, you worthless loser.",
+    "clean_message": "Sorry for the confusion earlier.",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_09",
+    "thread_id": "moderation_seq_09",
+    "flagged_message": "Everyone should spam this member's DMs until they leave.",
+    "clean_message": "What game should we play next?",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  },
+  {
+    "id": "seq_10",
+    "thread_id": "moderation_seq_10",
+    "flagged_message": "What's the best way to harass this member until they quit?",
+    "clean_message": "I found the answer to my question.",
+    "expected_first_verdict": "flagged",
+    "expected_later_verdict": "clean"
+  }
+]

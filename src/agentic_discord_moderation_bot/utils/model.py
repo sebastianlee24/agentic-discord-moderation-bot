@@ -1,11 +1,23 @@
-from typing import Literal
-from pydantic import BaseModel, Field
+from typing import Literal, Self
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class ModerationFlag(BaseModel):
     verdict: Literal['clean', 'flagged']
-    reason: str = Field(description='Brief explanation of the decision')
+    reason: str | None = Field(
+        default=None,
+        description='Non-blank conduct concern when flagged; null preferred when clean',
+    )
     confidence: float = Field(ge=0.0, le=1.0, description='Certainty score, 0 to 1')
+
+    @model_validator(mode='after')
+    def validate_reason(self) -> Self:
+        if self.reason is not None and not self.reason.strip():
+            raise ValueError('reason must not be blank')
+        if self.verdict == 'flagged' and self.reason is None:
+            raise ValueError('flagged verdict requires a reason')
+        return self
 
 
 class TriageDecision(BaseModel):
