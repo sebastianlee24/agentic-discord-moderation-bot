@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-message-moderation-verdicts`
 **Created**: 2026-12-16
-**Status**: Revised; pending review
+**Status**: Approved (revised 2026-12-17)
 **Input**: User description: "Retroactively specify the central graph's message moderation verdict: decide whether a message breaks server or Discord conduct rules; return clean or flagged with a reason and confidence. Ordinary information requests should remain eligible for later handling."
 
 ## User Scenarios & Testing *(mandatory)*

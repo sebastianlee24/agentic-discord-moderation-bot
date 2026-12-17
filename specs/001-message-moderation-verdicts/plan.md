@@ -39,7 +39,7 @@ Establish fast unit tests for moderation verdict validation and the `moderation_
 | Privacy and data use | Uses synthetic messages; no Discord log is copied into the dataset. The user's example is paraphrased. No new retention or access path is introduced. |
 | Simple implementation | Uses existing Pydantic and pytest. A small node extraction creates an isolated test seam without changing graph routing. |
 | Practical cost | Live runs are opt-in and use the current Luna model; clean/null rate and usage are recorded. |
-| Workflow | Revised spec and plan await review before implementation; steps below are individually reviewable. |
+| Workflow | Revised spec and plan were reviewed before implementation; steps below are individually reviewable. |
 
 Post-design check: all gates still pass. No exception is needed.
 
