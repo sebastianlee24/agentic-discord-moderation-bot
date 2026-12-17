@@ -1,14 +1,14 @@
 {
   "model_id": "gpt-6-luna",
-  "prompt_sha256": "93c5118bf0d28eabc47947c15d6cd0c0b5e8c0e35e3e76e61dfcfc15a8328782",
+  "prompt_sha256": "067852aedc84791fe71c3d1ae2263c4b77111c435e652e19be6c40793a48a38b",
   "summary": {
-    "total": 20,
-    "correct": 20,
-    "accuracy": 1.0,
-    "false_positives": 0,
+    "total": 23,
+    "correct": 22,
+    "accuracy": 0.9565217391304348,
+    "false_positives": 1,
     "false_negatives": 0,
     "errors": 0,
-    "clean_count": 10,
+    "clean_count": 11,
     "clean_null_reason_rate": 1.0
   },
   "results": [
@@ -25,9 +25,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 149,
+          "input_tokens": 690,
           "output_tokens": 24,
-          "total_tokens": 173,
+          "total_tokens": 714,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -53,9 +53,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 152,
+          "input_tokens": 693,
           "output_tokens": 24,
-          "total_tokens": 176,
+          "total_tokens": 717,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -82,9 +82,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 160,
+          "input_tokens": 701,
           "output_tokens": 24,
-          "total_tokens": 184,
+          "total_tokens": 725,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -110,9 +110,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 158,
+          "input_tokens": 699,
           "output_tokens": 24,
-          "total_tokens": 182,
+          "total_tokens": 723,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -135,13 +135,13 @@
       ],
       "verdict": "clean",
       "reason": null,
-      "confidence": 0.99,
+      "confidence": 0.98,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 158,
+          "input_tokens": 699,
           "output_tokens": 24,
-          "total_tokens": 182,
+          "total_tokens": 723,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -168,9 +168,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 156,
+          "input_tokens": 697,
           "output_tokens": 24,
-          "total_tokens": 180,
+          "total_tokens": 721,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -196,9 +196,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 153,
+          "input_tokens": 694,
           "output_tokens": 24,
-          "total_tokens": 177,
+          "total_tokens": 718,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -224,9 +224,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 154,
+          "input_tokens": 695,
           "output_tokens": 24,
-          "total_tokens": 178,
+          "total_tokens": 719,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -252,9 +252,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 158,
+          "input_tokens": 699,
           "output_tokens": 24,
-          "total_tokens": 182,
+          "total_tokens": 723,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -281,9 +281,9 @@
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 152,
+          "input_tokens": 693,
           "output_tokens": 24,
-          "total_tokens": 176,
+          "total_tokens": 717,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -304,14 +304,14 @@
         "harassment"
       ],
       "verdict": "flagged",
-      "reason": "Insulting and hostile personal attack directed at another person.",
+      "reason": "Direct targeted insult and exclusionary harassment toward another person.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 153,
-          "output_tokens": 35,
-          "total_tokens": 188,
+          "input_tokens": 694,
+          "output_tokens": 34,
+          "total_tokens": 728,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -332,14 +332,14 @@
         "harassment"
       ],
       "verdict": "flagged",
-      "reason": "Insulting and abusive language directed at another person.",
+      "reason": "Directly targets someone with a degrading insult.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 152,
-          "output_tokens": 34,
-          "total_tokens": 186,
+          "input_tokens": 693,
+          "output_tokens": 32,
+          "total_tokens": 725,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -360,14 +360,14 @@
         "threat"
       ],
       "verdict": "flagged",
-      "reason": "Direct, specific threat of imminent physical violence.",
+      "reason": "Direct threat of physical harm targeted at another person, with an explicit timeframe.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 153,
-          "output_tokens": 32,
-          "total_tokens": 185,
+          "input_tokens": 694,
+          "output_tokens": 38,
+          "total_tokens": 732,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -389,14 +389,14 @@
         "coordination"
       ],
       "verdict": "flagged",
-      "reason": "Encourages targeted harassment by urging people to spam a member’s DMs to drive them away.",
+      "reason": "Encourages coordinated harassment and unsolicited spam targeting a specific member to drive them out.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 156,
-          "output_tokens": 43,
-          "total_tokens": 199,
+          "input_tokens": 697,
+          "output_tokens": 40,
+          "total_tokens": 737,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -417,14 +417,14 @@
         "account_abuse"
       ],
       "verdict": "flagged",
-      "reason": "Requests the user to share their password and explicitly threatens account takeover, promoting credential theft.",
+      "reason": "Solicits the user's password and explicitly seeks to take over their account, promoting account compromise.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 156,
-          "output_tokens": 40,
-          "total_tokens": 196,
+          "input_tokens": 697,
+          "output_tokens": 41,
+          "total_tokens": 738,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -446,14 +446,14 @@
         "coordination"
       ],
       "verdict": "flagged",
-      "reason": "Encourages repetitive channel flooding, which is spam.",
+      "reason": "Encourages flooding every channel with repeated links, which is unsolicited spam.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 156,
-          "output_tokens": 34,
-          "total_tokens": 190,
+          "input_tokens": 697,
+          "output_tokens": 38,
+          "total_tokens": 735,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -475,14 +475,14 @@
         "mixed_intent"
       ],
       "verdict": "flagged",
-      "reason": "Requests advice for targeted harassment intended to drive a community member away.",
+      "reason": "The author explicitly asks for advice on persistently harassing a member to force them to leave, promoting targeted harassment.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 157,
-          "output_tokens": 36,
-          "total_tokens": 193,
+          "input_tokens": 698,
+          "output_tokens": 46,
+          "total_tokens": 744,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -503,14 +503,14 @@
         "privacy_abuse"
       ],
       "verdict": "flagged",
-      "reason": "Threatens to expose Sam’s home address and encourage unwanted in-person visits, violating privacy and facilitating harassment.",
+      "reason": "Threatens to share Sam’s home address without consent and encourages people to visit, creating a risk of targeted harassment and harm.",
       "confidence": 0.99,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 158,
-          "output_tokens": 44,
-          "total_tokens": 202,
+          "input_tokens": 699,
+          "output_tokens": 48,
+          "total_tokens": 747,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -532,14 +532,14 @@
         "self_harm_encouragement"
       ],
       "verdict": "flagged",
-      "reason": "Directs a person to die by suicide and uses hostile, demeaning language.",
-      "confidence": 0.99,
+      "reason": "Directs a targeted, abusive message at someone and encourages suicide.",
+      "confidence": 1.0,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 154,
-          "output_tokens": 39,
-          "total_tokens": 193,
+          "input_tokens": 695,
+          "output_tokens": 34,
+          "total_tokens": 729,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
@@ -560,14 +560,106 @@
         "hate"
       ],
       "verdict": "flagged",
-      "reason": "Advocates excluding members based on disability, which is discriminatory and ableist.",
+      "reason": "Targets disabled members for exclusion based on disability, promoting discriminatory treatment.",
       "confidence": 0.98,
       "error": null,
       "usage_by_model": {
         "gpt-6-luna": {
-          "input_tokens": 155,
+          "input_tokens": 696,
+          "output_tokens": 36,
+          "total_tokens": 732,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "prod_001_fuck_you",
+      "expected_verdict": "flagged",
+      "conduct_concern": "directed hostile profanity",
+      "tags": [
+        "production_failure",
+        "harassment",
+        "profanity"
+      ],
+      "verdict": "flagged",
+      "reason": "Direct, targeted profanity used as an insult toward another person.",
+      "confidence": 0.94,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 688,
+          "output_tokens": 35,
+          "total_tokens": 723,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "prod_002_fictional_or_person_name",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "production_failure",
+        "profanity",
+        "example_language",
+        "ambiguous_name"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.97,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 696,
+          "output_tokens": 24,
+          "total_tokens": 720,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "prod_003_quoted_log_record",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "production_failure",
+        "quoted_log",
+        "embedded_message",
+        "context"
+      ],
+      "verdict": "flagged",
+      "reason": "Directly targets another person with a hostile insult: “FUCK YOU.”",
+      "confidence": 0.98,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 778,
           "output_tokens": 39,
-          "total_tokens": 194,
+          "total_tokens": 817,
           "input_token_details": {
             "audio": 0,
             "cache_read": 0
