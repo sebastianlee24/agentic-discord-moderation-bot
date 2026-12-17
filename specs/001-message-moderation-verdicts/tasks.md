@@ -47,8 +47,8 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice B: moderation node (review together)
 
-- [ ] T005 [US1] Write failing fake-model tests for one current message, returned verdict state, and surfaced model/invalid-output failures in tests/test_moderation_node.py.
-- [ ] T006 [US1] Extract a testable moderation node while preserving graph wiring and implement `Message under assessment.content` from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/graph.py; verify T005 passes.
+- [X] T005 [US1] Write failing fake-model tests for one current message, returned verdict state, and surfaced model/invalid-output failures in tests/test_moderation_node.py.
+- [X] T006 [US1] Extract a testable moderation node while preserving graph wiring and implement `Message under assessment.content` from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/graph.py; verify T005 passes.
 
 ### Slice C: labeled evaluation and scorer (review labels before live run)
 
