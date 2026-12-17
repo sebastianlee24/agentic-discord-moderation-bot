@@ -98,6 +98,6 @@ As a server member, I want the bot's response to reflect only my current message
 - This spec covers the message handler's end-to-end decision to reply, stay silent, or hand off a violation. The verdict, triage, and question-answering behavior are defined in specs 001, 002, and 003.
 - Selecting severity levels, obtaining human approval for harsh penalties, and executing moderation actions require a separate moderation response specification. This handler is responsible for invoking that capability and respecting its confirmed outcome.
 - The current implementation checks human messages, obtains a verdict, and can send a generated reply. It does not yet select or execute severity-based moderation actions.
-- The current handler also risks reusing a prior response retained in conversation state; the no-stale-reply requirement is an intended correction, not a claim about current behavior.
+- Earlier messages may remain available for conversational context, but the reply decision for each message depends on that message's outcome.
 - The feature targets the private server where the bot is installed. It processes message content in memory to decide an outcome; message storage, retention, and access rules belong to a separate data specification.
 - Success targets describe intended behavior for future evaluation, not measured current performance.

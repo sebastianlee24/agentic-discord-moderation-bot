@@ -27,7 +27,7 @@ class Reader(commands.Cog):
                 config=config,
             )
         
-        if "response" in result:
+        if result.get("response"):
             await message.reply(result["response"])
         print("="*40, "\n", f"Message from {message.author}: {message.content}", "\n", result, "\n", "="*40)
         
