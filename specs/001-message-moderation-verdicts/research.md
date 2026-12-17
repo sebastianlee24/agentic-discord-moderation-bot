@@ -23,3 +23,17 @@
 - **Decision**: Establish a baseline, change only the moderation prompt, compare per-case outcomes, and keep a small untouched holdout.
 - **Rationale**: The development loop needs both improvement and regression signals. A fixed public set can be overfit through repeated prompt changes. See [OpenAI's eval iteration guide](https://developers.openai.com/cookbook/examples/realtime_eval_guide).
 - **Alternatives considered**: Changing prompt, schema, and model together would make attribution difficult. The schema change is therefore reviewed before prompt iteration.
+
+## Verification status before live eval
+
+The fast suite currently passes 32 tests without model API calls. Ten synthetic sequences each use a distinct checkpoint thread and a fake model. Their expected labels were checked for clear flagged-then-clean contrast; the project owner can review the fixture before treating it as a final evaluation set.
+
+| Criterion | Current evidence | Remaining work |
+| --- | --- | --- |
+| SC-001 | Unit tests cover allowed labels, reason rules, and confidence bounds; invalid results raise. | Confirm the live model produces valid results on reviewed cases. |
+| SC-002 | The 20-case fixture and deterministic scorer exist. | Run Luna and measure label accuracy after label review (T010). |
+| SC-003 | All 10 compiled-graph flagged-then-clean sequences pass with a fake model. | Review the sequence labels; live-model behavior is not measured here. |
+| SC-004 | Flagged cases name expected conduct concerns in the fixture. | Human-review Luna's flagged reasons after T010. |
+| SC-005 | The scorer reports the share of actual clean verdicts with null reasons. | Measure the baseline and prompt-refined rates in T010–T011. |
+
+The compiled-graph tests establish state and routing behavior, not Luna's classification quality. T010–T011 are deferred until the full fast suite is reviewed; this status table should be updated after those runs.

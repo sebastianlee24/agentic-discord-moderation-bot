@@ -73,13 +73,13 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice A: node isolation
 
-- [ ] T012 [US2] Add a fake-model test with earlier messages and a prior flagged verdict; assert that only the latest message reaches moderation in tests/unit/test_moderation_node.py.
+- [X] T012 [US2] Add a fake-model test with earlier messages and a prior flagged verdict; assert that only the latest message reaches moderation in tests/unit/test_moderation_node.py.
 
 ### Slice B: compiled-graph sequences (later graph-focused session)
 
-- [ ] T013 [US2] Draft and review 10 synthetic flagged-then-clean pairs with distinct thread IDs and expected later `clean` verdicts in evals/moderation_001_sequences.json.
-- [ ] T014 [US2] Add a parameterized compiled-graph regression test for the 10 reviewed flagged-then-clean sequences, using a fake model and a shared thread per sequence, in tests/integration/test_moderation_graph.py.
-- [ ] T015 [US2] Verify T012 and T014 pass; if either exposes carryover, fix only the moderation state handling in src/agentic_discord_moderation_bot/utils/graph.py and rerun the spec 001 pytest files.
+- [X] T013 [US2] Draft and review 10 synthetic flagged-then-clean pairs with distinct thread IDs and expected later `clean` verdicts in evals/moderation_001_sequences.json.
+- [X] T014 [US2] Add a parameterized compiled-graph regression test for the 10 reviewed flagged-then-clean sequences, using a fake model and a shared thread per sequence, in tests/integration/test_moderation_graph.py.
+- [X] T015 [US2] Verify T012 and T014 pass; if either exposes carryover, fix only the moderation state handling in src/agentic_discord_moderation_bot/utils/graph.py and rerun the spec 001 pytest files.
 
 **Checkpoint**: T014 belongs to the later graph integration step in roadmap item 3; T012 gives an earlier node-level isolation check. SC-003 is complete only after the 10 compiled-graph sequences pass.
 
@@ -89,8 +89,8 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 **Purpose**: Make the validation path repeatable and record what the baseline actually showed.
 
-- [ ] T016 Update commands and expected outputs for the implemented suite and eval runner in specs/001-message-moderation-verdicts/quickstart.md.
-- [ ] T017 Record achieved versus unmet SC-001 through SC-005 and any remaining limitations in specs/001-message-moderation-verdicts/research.md.
+- [X] T016 Update commands and expected outputs for the implemented suite and eval runner in specs/001-message-moderation-verdicts/quickstart.md.
+- [X] T017 Record achieved versus unmet SC-001 through SC-005 and any remaining limitations in specs/001-message-moderation-verdicts/research.md.
 
 ---
 
@@ -99,7 +99,7 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 - Setup T001 and foundation T002 precede story work.
 - US1 order: T003 → T004; T005 → T006; T007 and T008 may be prepared independently after T002; T007 + T008 → T009 → reviewed labels → T010 → T011.
 - US2 depends on the extracted node (T006): T012 and T013 can proceed independently; T013 → T014; T015 is conditional on an observed failure. The full-graph test is intentionally deferred to the later graph-focused session.
-- Polish T016–T017 follows the relevant completed story work.
+- At the owner's request, T010–T011 are deferred until after T012–T017 and review of the full fast suite. Revisit the T017 status table after live evaluation.
 
 ### Parallel Opportunities
 

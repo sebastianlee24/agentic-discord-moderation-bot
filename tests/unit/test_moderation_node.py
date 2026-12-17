@@ -1,7 +1,7 @@
 import asyncio
 
 import pytest
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.utils import moderation
@@ -38,3 +38,26 @@ def test_moderation_check_rejects_invalid_model_result(fake_structured_model) ->
 
     with pytest.raises(ValidationError):
         asyncio.run(node({"messages": [HumanMessage(content="Hello")]}, {}))
+
+
+def test_moderation_check_ignores_earlier_messages_and_verdict(fake_structured_model) -> None:
+    previous = ModerationFlag(verdict="flagged", reason="Direct harassment.", confidence=0.9)
+    current = ModerationFlag(verdict="clean", reason=None, confidence=0.9)
+    fake_structured_model.result = current
+    node = moderation.create_moderation_check(fake_structured_model)
+    state = {
+        "messages": [
+            HumanMessage(content="You are worthless."),
+            AIMessage(content="Please be respectful."),
+            HumanMessage(content="Good morning, everyone."),
+        ],
+        "moderation_flag": previous,
+    }
+
+    update = asyncio.run(node(state, {}))
+
+    assert update == {"moderation_flag": current}
+    sent_messages = fake_structured_model.calls[0]
+    assert len(sent_messages) == 2
+    assert isinstance(sent_messages[1], HumanMessage)
+    assert sent_messages[1].content == "Good morning, everyone."
