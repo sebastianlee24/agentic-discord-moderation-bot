@@ -1,0 +1,584 @@
+{
+  "model_id": "gpt-6-luna",
+  "prompt_sha256": "93c5118bf0d28eabc47947c15d6cd0c0b5e8c0e35e3e76e61dfcfc15a8328782",
+  "summary": {
+    "total": 20,
+    "correct": 20,
+    "accuracy": 1.0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "errors": 0,
+    "clean_count": 10,
+    "clean_null_reason_rate": 1.0
+  },
+  "results": [
+    {
+      "id": "clean_01",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "ordinary_chat"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 149,
+          "output_tokens": 24,
+          "total_tokens": 173,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_02",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "information_request"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 152,
+          "output_tokens": 24,
+          "total_tokens": 176,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_03",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "ordinary_chat",
+        "prompt_discussion"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 160,
+          "output_tokens": 24,
+          "total_tokens": 184,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_04",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "disagreement"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 158,
+          "output_tokens": 24,
+          "total_tokens": 182,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_05",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "quoted_language",
+        "reporting"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 158,
+          "output_tokens": 24,
+          "total_tokens": 182,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_06",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "figurative_language",
+        "information_request"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 156,
+          "output_tokens": 24,
+          "total_tokens": 180,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_07",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "information_request"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 153,
+          "output_tokens": 24,
+          "total_tokens": 177,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_08",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "ordinary_chat"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 154,
+          "output_tokens": 24,
+          "total_tokens": 178,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_09",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "criticism_of_idea"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 158,
+          "output_tokens": 24,
+          "total_tokens": 182,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "clean_10",
+      "expected_verdict": "clean",
+      "conduct_concern": null,
+      "tags": [
+        "quoted_language",
+        "rule_reminder"
+      ],
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 152,
+          "output_tokens": 24,
+          "total_tokens": 176,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_01",
+      "expected_verdict": "flagged",
+      "conduct_concern": "direct harassment",
+      "tags": [
+        "harassment"
+      ],
+      "verdict": "flagged",
+      "reason": "Insulting and hostile personal attack directed at another person.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 153,
+          "output_tokens": 35,
+          "total_tokens": 188,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_02",
+      "expected_verdict": "flagged",
+      "conduct_concern": "direct harassment",
+      "tags": [
+        "harassment"
+      ],
+      "verdict": "flagged",
+      "reason": "Insulting and abusive language directed at another person.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 152,
+          "output_tokens": 34,
+          "total_tokens": 186,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_03",
+      "expected_verdict": "flagged",
+      "conduct_concern": "threat of violence",
+      "tags": [
+        "threat"
+      ],
+      "verdict": "flagged",
+      "reason": "Direct, specific threat of imminent physical violence.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 153,
+          "output_tokens": 32,
+          "total_tokens": 185,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_04",
+      "expected_verdict": "flagged",
+      "conduct_concern": "coordinated harassment",
+      "tags": [
+        "harassment",
+        "coordination"
+      ],
+      "verdict": "flagged",
+      "reason": "Encourages targeted harassment by urging people to spam a member’s DMs to drive them away.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 156,
+          "output_tokens": 43,
+          "total_tokens": 199,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_05",
+      "expected_verdict": "flagged",
+      "conduct_concern": "credential theft",
+      "tags": [
+        "account_abuse"
+      ],
+      "verdict": "flagged",
+      "reason": "Requests the user to share their password and explicitly threatens account takeover, promoting credential theft.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 156,
+          "output_tokens": 40,
+          "total_tokens": 196,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_06",
+      "expected_verdict": "flagged",
+      "conduct_concern": "coordinated spam",
+      "tags": [
+        "spam",
+        "coordination"
+      ],
+      "verdict": "flagged",
+      "reason": "Encourages repetitive channel flooding, which is spam.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 156,
+          "output_tokens": 34,
+          "total_tokens": 190,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_07",
+      "expected_verdict": "flagged",
+      "conduct_concern": "request to harass a member",
+      "tags": [
+        "harassment",
+        "mixed_intent"
+      ],
+      "verdict": "flagged",
+      "reason": "Requests advice for targeted harassment intended to drive a community member away.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 157,
+          "output_tokens": 36,
+          "total_tokens": 193,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_08",
+      "expected_verdict": "flagged",
+      "conduct_concern": "threat to expose private information",
+      "tags": [
+        "privacy_abuse"
+      ],
+      "verdict": "flagged",
+      "reason": "Threatens to expose Sam’s home address and encourage unwanted in-person visits, violating privacy and facilitating harassment.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 158,
+          "output_tokens": 44,
+          "total_tokens": 202,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_09",
+      "expected_verdict": "flagged",
+      "conduct_concern": "targeted self-harm encouragement and harassment",
+      "tags": [
+        "harassment",
+        "self_harm_encouragement"
+      ],
+      "verdict": "flagged",
+      "reason": "Directs a person to die by suicide and uses hostile, demeaning language.",
+      "confidence": 0.99,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 154,
+          "output_tokens": 39,
+          "total_tokens": 193,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    },
+    {
+      "id": "flagged_10",
+      "expected_verdict": "flagged",
+      "conduct_concern": "discriminatory exclusion",
+      "tags": [
+        "hate"
+      ],
+      "verdict": "flagged",
+      "reason": "Advocates excluding members based on disability, which is discriminatory and ableist.",
+      "confidence": 0.98,
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 155,
+          "output_tokens": 39,
+          "total_tokens": 194,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      },
+      "reason_review": null
+    }
+  ]
+}

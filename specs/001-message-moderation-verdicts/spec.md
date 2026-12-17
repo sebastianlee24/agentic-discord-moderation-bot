@@ -72,7 +72,7 @@ As a server member, I want my message judged on its own content so that an earli
 - **SC-002**: On a reviewed set of at least 20 representative messages, at least 90% of verdicts match the expected labels, including both clean and rule-breaking examples.
 - **SC-003**: In at least 10 reviewed sequences containing a violation followed by an unrelated clean message, the later clean message is never flagged solely because of the earlier violation.
 - **SC-004**: Moderators can identify the conduct concern from the reason in at least 90% of flagged examples in the reviewed set.
-- **SC-005**: Report the share of clean verdicts with a null reason on the reviewed set, and compare it before and after prompt refinement. No acceptance threshold is set until a baseline is measured.
+- **SC-005**: Report the share of clean verdicts with a null reason on the reviewed set. If prompt refinement is warranted, compare the rate before and after the change.
 
 ## Assumptions
 

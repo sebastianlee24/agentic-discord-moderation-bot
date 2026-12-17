@@ -22,9 +22,9 @@ Expected: the fast test suite passes without model API calls. The unit tests cov
 ## Opt-in model evaluation
 
 ```powershell
-uv run --extra dev python scripts/eval_moderation.py --cases evals/moderation_001.json --output evals/results/moderation_001_baseline.json
+uv run --extra dev python scripts/eval_moderation.py --cases evals/moderation_001.json --output evals/results/moderation_001_repeat.json
 ```
 
-This live run is deferred until after the fast suite is reviewed. Run only after reviewing the expected labels. The command calls the configured Luna model for every case. Expected: a per-case result file and summary with label accuracy, false positives, false negatives, clean/null rate, model and prompt identifiers, usage metadata when available, and flagged-reason review fields. Human review determines whether flagged reasons identify the relevant conduct concern. The fixture paraphrases the example message from a Discord log.
+This command calls the configured Luna model for every case and writes a new repeat run. The initial baseline is in `evals/results/moderation_001_baseline.json`. Expected: a per-case result file and summary with label accuracy, false positives, false negatives, clean/null rate, model and prompt identifiers, usage metadata when available, and flagged-reason review fields. The runner exits nonzero if any model call fails, while retaining the report for diagnosis. Human review determines whether flagged reasons identify the relevant conduct concern. The fixture paraphrases the example message from a Discord log.
 
 The 20-case quality goal and 10-sequence carryover goal are defined in [spec.md](spec.md). The compiled-graph sequence checks are part of the fast suite; they verify graph state handling, while the deferred live eval measures Luna's classifications.

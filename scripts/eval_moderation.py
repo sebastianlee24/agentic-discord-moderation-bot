@@ -135,6 +135,8 @@ def main() -> None:
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(cases)} case results to {args.output}")
     print(json.dumps(report["summary"], indent=2))
+    if report["summary"]["errors"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

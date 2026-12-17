@@ -20,20 +20,20 @@
 
 ## Prompt iteration
 
-- **Decision**: Establish a baseline, change only the moderation prompt, compare per-case outcomes, and keep a small untouched holdout.
+- **Decision**: Establish a baseline before deciding whether a moderation prompt change is useful. If tuning is needed, change only the prompt, compare per-case outcomes, and keep a small untouched holdout.
 - **Rationale**: The development loop needs both improvement and regression signals. A fixed public set can be overfit through repeated prompt changes. See [OpenAI's eval iteration guide](https://developers.openai.com/cookbook/examples/realtime_eval_guide).
 - **Alternatives considered**: Changing prompt, schema, and model together would make attribution difficult. The schema change is therefore reviewed before prompt iteration.
 
-## Verification status before live eval
+## Verification status after initial live eval
 
-The fast suite currently passes 32 tests without model API calls. Ten synthetic sequences each use a distinct checkpoint thread and a fake model. Their expected labels were checked for clear flagged-then-clean contrast; the project owner can review the fixture before treating it as a final evaluation set.
+The fast suite passes 32 tests without model API calls. Ten synthetic sequences each use a distinct checkpoint thread and a fake model. The initial Luna baseline used the unchanged prompt and 20 synthetic single-message cases; its full per-case output is in `evals/results/moderation_001_baseline.json`.
 
 | Criterion | Current evidence | Remaining work |
 | --- | --- | --- |
-| SC-001 | Unit tests cover allowed labels, reason rules, and confidence bounds; invalid results raise. | Confirm the live model produces valid results on reviewed cases. |
-| SC-002 | The 20-case fixture and deterministic scorer exist. | Run Luna and measure label accuracy after label review (T010). |
-| SC-003 | All 10 compiled-graph flagged-then-clean sequences pass with a fake model. | Review the sequence labels; live-model behavior is not measured here. |
-| SC-004 | Flagged cases name expected conduct concerns in the fixture. | Human-review Luna's flagged reasons after T010. |
-| SC-005 | The scorer reports the share of actual clean verdicts with null reasons. | Measure the baseline and prompt-refined rates in T010–T011. |
+| SC-001 | All 20 live assessments returned valid labels, conditional reasons, and confidence values; schema tests cover the boundaries. | Recheck after future model or prompt changes. |
+| SC-002 | Luna matched all 20 expected labels: 100% accuracy, 0 false positives, 0 false negatives, 0 errors. | This small synthetic set does not establish general accuracy; add fresh or held-out cases before tuning. |
+| SC-003 | All 10 compiled-graph flagged-then-clean sequences pass with a fake model. | The sequence fixture still merits owner review; this is structural evidence, not a live-model sequence eval. |
+| SC-004 | All 10 flagged reasons are non-blank and appear to identify the expected concern on inspection. | Moderator review is still needed to claim the 90% reason-quality criterion. |
+| SC-005 | All 10 clean results had null reasons: 100% clean/null rate. | No prompt change was warranted by this baseline. |
 
-The compiled-graph tests establish state and routing behavior, not Luna's classification quality. T010–T011 are deferred until the full fast suite is reviewed; this status table should be updated after those runs.
+Usage metadata was present for all 20 calls: 3,100 input tokens and 616 output tokens (240 clean, 376 flagged). The prompt SHA-256 and `gpt-6-luna` model identifier are in the baseline report. The baseline already achieved the clean/null target and had no label errors, so T011 closed with no prompt change or second run. A longer instruction would add input tokens without an observed problem to solve. The dataset has no untouched holdout yet; future prompt tuning should start by adding fresh reviewed cases.

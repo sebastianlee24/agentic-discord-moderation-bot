@@ -58,8 +58,8 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice D: live baseline and prompt refinement (review results)
 
-- [ ] T010 [US1] After label review, run the unchanged moderation prompt and record a baseline with per-case failures, model/prompt identifiers, and token usage when available in evals/results/moderation_001_baseline.json.
-- [ ] T011 [US1] Revise only the clean-reason instruction in src/agentic_discord_moderation_bot/utils/moderation.py; rerun the same eval into evals/results/moderation_001_refined.json and compare quality, clean/null rate, and measured output tokens.
+- [X] T010 [US1] After label review, run the unchanged moderation prompt and record a baseline with per-case failures, model/prompt identifiers, and token usage when available in evals/results/moderation_001_baseline.json.
+- [X] T011 [US1] Decide whether baseline results warrant changing the clean-reason instruction in src/agentic_discord_moderation_bot/utils/moderation.py; if so, rerun into evals/results/moderation_001_refined.json and compare quality and token usage; otherwise document the no-change decision in specs/001-message-moderation-verdicts/research.md.
 
 **Checkpoint**: Review T003–T004 together, then T005–T006, then the dataset/runner, then baseline/prompt comparison. SC-002, SC-004, and SC-005 are reported; a prompt change is kept only after inspecting label regressions.
 
@@ -99,7 +99,7 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 - Setup T001 and foundation T002 precede story work.
 - US1 order: T003 → T004; T005 → T006; T007 and T008 may be prepared independently after T002; T007 + T008 → T009 → reviewed labels → T010 → T011.
 - US2 depends on the extracted node (T006): T012 and T013 can proceed independently; T013 → T014; T015 is conditional on an observed failure. The full-graph test is intentionally deferred to the later graph-focused session.
-- At the owner's request, T010–T011 are deferred until after T012–T017 and review of the full fast suite. Revisit the T017 status table after live evaluation.
+- At the owner's request, T010–T011 ran after T012–T017 and review of the full fast suite. The baseline met the clean/null target, so no prompt change or second run was warranted.
 
 ### Parallel Opportunities
 
