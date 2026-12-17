@@ -20,7 +20,12 @@ plan, and tasks on its own branch before implementation.
    server-usage report. Verify incremental or repeat loads do not duplicate data.
 6. Expand moderation policy, tools, punishment execution, and admin approval for
    harsh actions. Add bot behavior configuration and richer Q&A as time allows.
-7. Explore RAG over conversation history after the required pipeline is complete.
+7. Expand Moderation Verdict edge case: model failure. Add assesseed/unassessed 
+   flag and log them.
+8. Expand Moderation Verdict to take the conversation "in-context," judging the
+   most recent message as it does now, but also including the message history
+   in the context.
+9. Explore RAG over conversation history after the required pipeline is complete.
 
 Keep the project purpose and technology principles in the Spec Kit constitution.
 Revise this roadmap as feature specs reveal new constraints or priorities.
