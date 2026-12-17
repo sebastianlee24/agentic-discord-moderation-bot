@@ -20,7 +20,7 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 **Purpose**: Make the existing pytest extra and validation command explicit. No new package is required.
 
-- [ ] T001 Document `uv sync --extra dev --locked` and `uv run --extra dev pytest -q` in specs/001-message-moderation-verdicts/quickstart.md.
+- [X] T001 Document `uv sync --extra dev --locked` and `uv run --extra dev pytest -q` in specs/001-message-moderation-verdicts/quickstart.md.
 
 ---
 
@@ -28,7 +28,7 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 **Purpose**: Provide a network-free stand-in for the structured moderation model used in both stories.
 
-- [ ] T002 Add a minimal async fake structured model that records inputs and can return a result or raise an error in tests/conftest.py.
+- [X] T002 Add a minimal async fake structured model that records inputs and can return a result or raise an error in tests/conftest.py.
 
 **Checkpoint**: Tests can exercise moderation without a provider key or API call.
 
@@ -42,8 +42,8 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice A: verdict schema (review together)
 
-- [ ] T003 [US1] Write failing pytest cases for clean reason omitted/null/non-blank, flagged reason non-blank, invalid blank reasons, allowed verdicts, and confidence bounds in tests/test_moderation_flag.py.
-- [ ] T004 [US1] Implement the `ModerationFlag.verdict`, `ModerationFlag.reason`, and `ModerationFlag.confidence` contract from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/model.py; verify T003 passes before continuing.
+- [X] T003 [US1] Write failing pytest cases for clean reason omitted/null/non-blank, flagged reason non-blank, invalid blank reasons, allowed verdicts, and confidence bounds in tests/test_moderation_flag.py.
+- [X] T004 [US1] Implement the `ModerationFlag.verdict`, `ModerationFlag.reason`, and `ModerationFlag.confidence` contract from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/model.py; verify T003 passes before continuing.
 
 ### Slice B: moderation node (review together)
 

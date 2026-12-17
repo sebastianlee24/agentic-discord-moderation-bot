@@ -4,16 +4,20 @@ This guide describes the validation commands after the planned implementation st
 
 ## Prerequisites
 
-- Python 3.12 and the project's `.venv` with development dependencies installed.
+- Python 3.12 and [uv](https://docs.astral.sh/uv/). Install the project's existing `dev` extra with:
+
+  ```powershell
+  uv sync --extra dev --locked
+  ```
 - For the opt-in live evaluation only: an `OPENAI_API_KEY` supplied through the environment and reviewed synthetic cases in `evals/moderation_001.json`.
 
 ## Fast local checks
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q tests/test_moderation_flag.py tests/test_moderation_node.py
+uv run --extra dev pytest -q
 ```
 
-Expected: schema and fake-model node tests pass without network access. The schema tests prove the conditional reason rules in [data-model.md](data-model.md). The node tests prove latest-message isolation, returned state, and visible failures.
+Expected: the fast test suite passes without model API calls. The schema tests prove the conditional reason rules in [data-model.md](data-model.md). Once implemented, the node tests will prove latest-message isolation, returned state, and visible failures.
 
 ## Opt-in model evaluation
 
