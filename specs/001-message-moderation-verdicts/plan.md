@@ -70,17 +70,23 @@ specs/001-message-moderation-verdicts/
 ```text
 src/agentic_discord_moderation_bot/utils/
   model.py                  # Conditional reason validation
-  graph.py                  # Moderation node and graph wiring
+  moderation.py             # Moderation prompt and node factory
+  graph.py                  # Graph wiring and routes
 tests/
-  test_moderation_flag.py   # Schema unit tests
-  test_moderation_node.py   # Fake-model node tests
+  conftest.py               # Shared fake model
+  unit/
+    test_moderation_flag.py # Schema unit tests
+    test_moderation_node.py # Fake-model node tests
+    test_moderation_eval.py # Deterministic scorer tests
+  integration/
+    test_moderation_graph.py # Planned compiled-graph tests
 evals/
   moderation_001.json       # Reviewed synthetic cases (planned)
 scripts/
   eval_moderation.py        # Opt-in live runner (planned)
 ```
 
-**Structure Decision**: Extend the existing `utils` and `tests` layout; use small local evaluation files rather than an evaluation platform.
+**Structure Decision**: Keep moderation behavior together in `utils/moderation.py`, graph wiring in `utils/graph.py`, and group pytest tests by unit or integration behavior. The live eval runner and synthetic cases remain outside pytest.
 
 No `contracts/` artifact is needed: the planned work changes an internal graph node and Pydantic state value, not a public API or command interface. The internal verdict rules are documented in [data-model.md](data-model.md).
 

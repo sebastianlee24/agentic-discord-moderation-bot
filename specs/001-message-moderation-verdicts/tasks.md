@@ -42,24 +42,24 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice A: verdict schema (review together)
 
-- [X] T003 [US1] Write failing pytest cases for clean reason omitted/null/non-blank, flagged reason non-blank, invalid blank reasons, allowed verdicts, and confidence bounds in tests/test_moderation_flag.py.
+- [X] T003 [US1] Write failing pytest cases for clean reason omitted/null/non-blank, flagged reason non-blank, invalid blank reasons, allowed verdicts, and confidence bounds in tests/unit/test_moderation_flag.py.
 - [X] T004 [US1] Implement the `ModerationFlag.verdict`, `ModerationFlag.reason`, and `ModerationFlag.confidence` contract from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/model.py; verify T003 passes before continuing.
 
 ### Slice B: moderation node (review together)
 
-- [X] T005 [US1] Write failing fake-model tests for one current message, returned verdict state, and surfaced model/invalid-output failures in tests/test_moderation_node.py.
-- [X] T006 [US1] Extract a testable moderation node while preserving graph wiring and implement `Message under assessment.content` from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/graph.py; verify T005 passes.
+- [X] T005 [US1] Write failing fake-model tests for one current message, returned verdict state, and surfaced model/invalid-output failures in tests/unit/test_moderation_node.py.
+- [X] T006 [US1] Extract a testable moderation node and implement `Message under assessment.content` from specs/001-message-moderation-verdicts/data-model.md in src/agentic_discord_moderation_bot/utils/moderation.py; wire it in src/agentic_discord_moderation_bot/utils/graph.py and verify T005 passes.
 
 ### Slice C: labeled evaluation and scorer (review labels before live run)
 
 - [X] T007 [P] [US1] Draft at least 20 invented, balanced cases in evals/moderation_001.json using `Synthetic evaluation case.id`, `Synthetic evaluation case.message`, `Synthetic evaluation case.expected_verdict`, `Synthetic evaluation case.conduct_concern`, and `Synthetic evaluation case.tags` as defined in specs/001-message-moderation-verdicts/data-model.md; include the paraphrased prompt-refinement example and submit labels for human review.
-- [X] T008 [P] [US1] Write deterministic tests for exact-label scoring, false-positive/false-negative counts, and clean/null rate in tests/test_moderation_eval.py.
+- [X] T008 [P] [US1] Write deterministic tests for exact-label scoring, false-positive/false-negative counts, and clean/null rate in tests/unit/test_moderation_eval.py.
 - [X] T009 [US1] Implement an opt-in Luna runner and deterministic scorer for reviewed evals/moderation_001.json in scripts/eval_moderation.py; write per-case outputs and summary metrics, and make T008 pass without live calls.
 
 ### Slice D: live baseline and prompt refinement (review results)
 
 - [ ] T010 [US1] After label review, run the unchanged moderation prompt and record a baseline with per-case failures, model/prompt identifiers, and token usage when available in evals/results/moderation_001_baseline.json.
-- [ ] T011 [US1] Revise only the clean-reason instruction in src/agentic_discord_moderation_bot/utils/graph.py; rerun the same eval into evals/results/moderation_001_refined.json and compare quality, clean/null rate, and measured output tokens.
+- [ ] T011 [US1] Revise only the clean-reason instruction in src/agentic_discord_moderation_bot/utils/moderation.py; rerun the same eval into evals/results/moderation_001_refined.json and compare quality, clean/null rate, and measured output tokens.
 
 **Checkpoint**: Review T003–T004 together, then T005–T006, then the dataset/runner, then baseline/prompt comparison. SC-002, SC-004, and SC-005 are reported; a prompt change is kept only after inspecting label regressions.
 
@@ -73,12 +73,12 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice A: node isolation
 
-- [ ] T012 [US2] Add a fake-model test with earlier messages and a prior flagged verdict; assert that only the latest message reaches moderation in tests/test_moderation_node.py.
+- [ ] T012 [US2] Add a fake-model test with earlier messages and a prior flagged verdict; assert that only the latest message reaches moderation in tests/unit/test_moderation_node.py.
 
 ### Slice B: compiled-graph sequences (later graph-focused session)
 
 - [ ] T013 [US2] Draft and review 10 synthetic flagged-then-clean pairs with distinct thread IDs and expected later `clean` verdicts in evals/moderation_001_sequences.json.
-- [ ] T014 [US2] Add a parameterized compiled-graph regression test for the 10 reviewed flagged-then-clean sequences, using a fake model and a shared thread per sequence, in tests/test_moderation_graph.py.
+- [ ] T014 [US2] Add a parameterized compiled-graph regression test for the 10 reviewed flagged-then-clean sequences, using a fake model and a shared thread per sequence, in tests/integration/test_moderation_graph.py.
 - [ ] T015 [US2] Verify T012 and T014 pass; if either exposes carryover, fix only the moderation state handling in src/agentic_discord_moderation_bot/utils/graph.py and rerun the spec 001 pytest files.
 
 **Checkpoint**: T014 belongs to the later graph integration step in roadmap item 3; T012 gives an earlier node-level isolation check. SC-003 is complete only after the 10 compiled-graph sequences pass.
@@ -103,21 +103,21 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Parallel Opportunities
 
-- After T002, T007 (`evals/moderation_001.json`) and T008 (`tests/test_moderation_eval.py`) can be prepared in parallel; neither changes the other's file.
-- After T006, T012 (`tests/test_moderation_node.py`) and T013 (`evals/moderation_001_sequences.json`) can be prepared in parallel.
+- After T002, T007 (`evals/moderation_001.json`) and T008 (`tests/unit/test_moderation_eval.py`) can be prepared in parallel; neither changes the other's file.
+- After T006, T012 (`tests/unit/test_moderation_node.py`) and T013 (`evals/moderation_001_sequences.json`) can be prepared in parallel.
 - The user prefers sequential implementation with review, so [P] identifies independence, not a requirement to work concurrently.
 
 ### Parallel Example: User Story 1
 
 ```text
 T007: Draft reviewed case data in evals/moderation_001.json.
-T008: Specify scorer behavior in tests/test_moderation_eval.py.
+T008: Specify scorer behavior in tests/unit/test_moderation_eval.py.
 ```
 
 ### Parallel Example: User Story 2
 
 ```text
-T012: Test latest-message isolation in tests/test_moderation_node.py.
+T012: Test latest-message isolation in tests/unit/test_moderation_node.py.
 T013: Draft sequence cases in evals/moderation_001_sequences.json.
 ```
 
