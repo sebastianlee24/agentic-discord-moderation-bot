@@ -2,7 +2,7 @@ from typing import Literal
 
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.memory import MemorySaver
@@ -51,6 +51,16 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
                 "Limit answers to generally 30 words, up to 80 if the answer is complex."
             )
         )
+
+    def reset_state(state: BasicBotState) -> dict:
+        return {
+            "moderation_flag": None,
+            "triage_result": None,
+            "is_question": None,
+            "needs_internet": None,
+            "is_command": None,
+            "response": None,
+        }
 
 
     async def moderation_check(state: BasicBotState, config: RunnableConfig) -> BasicBotState:
@@ -116,17 +126,29 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
             )
         )
         result = await llm.ainvoke([system] + list(state["messages"]))
-        return {"response": result.content}
+        last_message = state["messages"][-1]
+        answer_id = (
+            last_message.id
+            if state["triage_result"] and state["triage_result"].path == "question"
+            and isinstance(last_message, AIMessage)
+            else None
+        )
+        return {
+            "response": result.content,
+            "messages": AIMessage(content=result.content, id=answer_id),
+        }
 
 
     builder = StateGraph(BasicBotState)
 
+    builder.add_node("reset_state", reset_state)
     builder.add_node("moderation_check", moderation_check)
     builder.add_node("triage", triage)
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)
 
-    builder.add_edge(START, "moderation_check")
+    builder.add_edge(START, "reset_state")
+    builder.add_edge("reset_state", "moderation_check")
     builder.add_conditional_edges("moderation_check", route_moderation)
     builder.add_conditional_edges("triage", route_triage)
     builder.add_edge("analyze_question", "synthesize_response")
