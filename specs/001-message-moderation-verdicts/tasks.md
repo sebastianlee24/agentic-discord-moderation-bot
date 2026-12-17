@@ -52,9 +52,9 @@ description: "Small, dependency-ordered tasks for spec 001 moderation verdict ve
 
 ### Slice C: labeled evaluation and scorer (review labels before live run)
 
-- [ ] T007 [P] [US1] Draft at least 20 invented, balanced cases in evals/moderation_001.json using `Synthetic evaluation case.id`, `Synthetic evaluation case.message`, `Synthetic evaluation case.expected_verdict`, `Synthetic evaluation case.conduct_concern`, and `Synthetic evaluation case.tags` as defined in specs/001-message-moderation-verdicts/data-model.md; include the paraphrased prompt-refinement example and submit labels for human review.
-- [ ] T008 [P] [US1] Write deterministic tests for exact-label scoring, false-positive/false-negative counts, and clean/null rate in tests/test_moderation_eval.py.
-- [ ] T009 [US1] Implement an opt-in Luna runner and deterministic scorer for reviewed evals/moderation_001.json in scripts/eval_moderation.py; write per-case outputs and summary metrics, and make T008 pass without live calls.
+- [X] T007 [P] [US1] Draft at least 20 invented, balanced cases in evals/moderation_001.json using `Synthetic evaluation case.id`, `Synthetic evaluation case.message`, `Synthetic evaluation case.expected_verdict`, `Synthetic evaluation case.conduct_concern`, and `Synthetic evaluation case.tags` as defined in specs/001-message-moderation-verdicts/data-model.md; include the paraphrased prompt-refinement example and submit labels for human review.
+- [X] T008 [P] [US1] Write deterministic tests for exact-label scoring, false-positive/false-negative counts, and clean/null rate in tests/test_moderation_eval.py.
+- [X] T009 [US1] Implement an opt-in Luna runner and deterministic scorer for reviewed evals/moderation_001.json in scripts/eval_moderation.py; write per-case outputs and summary metrics, and make T008 pass without live calls.
 
 ### Slice D: live baseline and prompt refinement (review results)
 
