@@ -8,6 +8,7 @@
   {"id": "question_general", "message": "Ganyu, what is the capital of France?", "expected_path": "question", "tags": ["information_request"]},
   {"id": "chat_general", "message": "Good morning, everyone!", "expected_path": "none", "tags": ["ordinary_chat"]},
   {"id": "member_mention_wya", "message": "<@430763435916001291> wya", "expected_path": "none", "tags": ["ordinary_chat", "person_directed"]},
+  {"id": "role_mention_availability", "message": "<@&1256754849379520625> we free tonight and/or tomorrow?", "expected_path": "none", "tags": ["ordinary_chat", "role_directed"]},
   {"id": "chat_person_01", "message": "Alex, how are you doing today?", "expected_path": "none", "tags": ["ordinary_chat", "person_directed"]},
   {"id": "chat_person_02", "message": "Where did you get that shirt?", "expected_path": "none", "tags": ["ordinary_chat", "person_directed"]},
   {"id": "chat_person_03", "message": "Maya, are you joining us tonight?", "expected_path": "none", "tags": ["ordinary_chat", "person_directed"]},
