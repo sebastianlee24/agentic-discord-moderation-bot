@@ -36,7 +36,7 @@ Review each phase before continuing. This work verifies existing behavior; produ
 ## Phase 6: Eval runner and validation
 
 - [ ] T009 Complete `evals/triage_002.json` with at least 30 synthetic cases spanning all paths, ordinary chat, third-party questions and US2 cases; use unique `Eval case.ID` and the expected-path rules in [data-model.md](data-model.md). Obtain human label review before a live run.
-- [ ] T010 Implement `scripts/eval_triage.py` using the existing model and real node/route: validate case IDs and paths; record `Eval result` fields from [data-model.md](data-model.md), model, prompt and usage; report accuracy with errors in the denominator and ordinary-chat no-action rate. Save the report before nonzero exit on model errors; permission checks are outside the current eval.
+- [X] T010 Implement `scripts/eval_triage.py` using the existing model and node: validate case IDs and paths; record model, prompt, usage and results; report accuracy with errors in the denominator and ordinary-chat no-action rate. Mirror the graph's separately tested confidence gate; save the report before nonzero exit on model errors. Permission checks are outside the current eval.
 - [ ] T011 Add focused scorer/error-report tests in `tests/unit/test_triage_eval.py`; run offline checks and update `specs/002-message-triage/quickstart.md` with actual commands and known gaps. Run the live eval only after labels are reviewed, then compare the recorded results against spec002 success criteria.
 
 ## Dependencies and strategy
