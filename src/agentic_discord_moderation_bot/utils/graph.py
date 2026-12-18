@@ -3,6 +3,7 @@ from typing import Literal
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.tools import BaseTool
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -20,6 +21,21 @@ from agentic_discord_moderation_bot.utils.triage import create_triage
 # analyze_question - determines whether to answer a question directly or use tools
 # analyze_moderation - determines which moderation actions to take, if any
 # synthesize_response - generates a response to the user based on the current state
+
+
+def create_questions_agent(llm: BaseChatModel, search_tool: BaseTool | None = None):
+    if search_tool is None:
+        search_tool = TavilySearch(max_results=3, include_answer=True)
+    return create_agent(
+        llm,
+        tools=[search_tool],
+        system_prompt=(
+            "You are a helpful assistant tasked with answering general questions. "
+            "Provide concise and accurate responses, using tools when necessary. "
+            "Use Tavily search to find current or factual information. "
+            "Limit answers to generally 30 words, up to 80 if the answer is complex."
+        ),
+    )
 
 
 def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) -> CompiledStateGraph:
@@ -41,16 +57,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     """
     moderation_llm = llm.with_structured_output(ModerationFlag)
     triage_llm = llm.with_structured_output(TriageDecision)
-    questions_agent = create_agent(
-            llm,
-            tools=[TavilySearch(max_results=3, include_answer=True)],
-            system_prompt=(
-                "You are a helpful assistant tasked with answering general questions. "
-                "Provide concise and accurate responses, using tools when necessary. "
-                "Use Tavily search to find current or factual information. "
-                "Limit answers to generally 30 words, up to 80 if the answer is complex."
-            )
-        )
+    questions_agent = create_questions_agent(llm)
 
     def reset_state(state: BasicBotState) -> dict:
         return {
