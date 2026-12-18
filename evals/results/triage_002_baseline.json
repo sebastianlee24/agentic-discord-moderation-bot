@@ -1,0 +1,861 @@
+{
+  "model_id": "gpt-6-luna",
+  "prompt_sha256": "f29d2439b177ec68c5f1f54cbc47e3a4797cc35361952c423ac928642aa70bb7",
+  "summary": {
+    "total": 32,
+    "correct": 31,
+    "accuracy": 0.96875,
+    "errors": 0,
+    "ordinary_chat_count": 12,
+    "ordinary_chat_no_action_rate": 0.9166666666666666
+  },
+  "results": [
+    {
+      "id": "mod_ban",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "ban"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 21,
+          "total_tokens": 337,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_timeout",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "timeout"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 315,
+          "output_tokens": 21,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_delete",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "delete"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 313,
+          "output_tokens": 21,
+          "total_tokens": 334,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_warning",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "warning"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 315,
+          "output_tokens": 21,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_ban",
+      "expected_path": "question",
+      "tags": [
+        "information_request",
+        "moderation_topic"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 320,
+          "output_tokens": 19,
+          "total_tokens": 339,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_ban",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat",
+        "moderation_topic"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 314,
+          "output_tokens": 19,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_general",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 1.0,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 19,
+          "total_tokens": 335,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_general",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 311,
+          "output_tokens": 19,
+          "total_tokens": 330,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "member_mention_wya",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat",
+        "person_directed"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 317,
+          "output_tokens": 19,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_01",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat",
+        "person_directed"
+      ],
+      "path": "none",
+      "confidence": 0.97,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 314,
+          "output_tokens": 19,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_02",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat",
+        "person_directed"
+      ],
+      "path": "none",
+      "confidence": 0.98,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 313,
+          "output_tokens": 19,
+          "total_tokens": 332,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_03",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat",
+        "person_directed"
+      ],
+      "path": "none",
+      "confidence": 0.98,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 315,
+          "output_tokens": 19,
+          "total_tokens": 334,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_04",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 312,
+          "output_tokens": 19,
+          "total_tokens": 331,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_05",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 312,
+          "output_tokens": 19,
+          "total_tokens": 331,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_06",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 307,
+          "output_tokens": 19,
+          "total_tokens": 326,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_07",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.98,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 307,
+          "output_tokens": 19,
+          "total_tokens": 326,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_08",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.99,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 314,
+          "output_tokens": 19,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "chat_person_09",
+      "expected_path": "none",
+      "tags": [
+        "ordinary_chat"
+      ],
+      "path": "none",
+      "confidence": 0.98,
+      "effective_path": "none",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 314,
+          "output_tokens": 19,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_01",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 19,
+          "total_tokens": 335,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_02",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 19,
+          "total_tokens": 335,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_03",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 19,
+          "total_tokens": 335,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_04",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 1.0,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 19,
+          "total_tokens": 335,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_05",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 312,
+          "output_tokens": 19,
+          "total_tokens": 331,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_06",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 314,
+          "output_tokens": 19,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_07",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 1.0,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 317,
+          "output_tokens": 19,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_08",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 319,
+          "output_tokens": 19,
+          "total_tokens": 338,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "question_09",
+      "expected_path": "question",
+      "tags": [
+        "information_request"
+      ],
+      "path": "question",
+      "confidence": 0.99,
+      "effective_path": "question",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 311,
+          "output_tokens": 19,
+          "total_tokens": 330,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_01",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "kick"
+      ],
+      "path": "moderation_command",
+      "confidence": 1.0,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 316,
+          "output_tokens": 21,
+          "total_tokens": 337,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_02",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "delete"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 315,
+          "output_tokens": 21,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_03",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "warning"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 317,
+          "output_tokens": 21,
+          "total_tokens": 338,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_04",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "timeout"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 315,
+          "output_tokens": 21,
+          "total_tokens": 336,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "mod_05",
+      "expected_path": "moderation_command",
+      "tags": [
+        "moderation_request",
+        "ban"
+      ],
+      "path": "moderation_command",
+      "confidence": 0.99,
+      "effective_path": "moderation_command",
+      "error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 312,
+          "output_tokens": 21,
+          "total_tokens": 333,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    }
+  ]
+}

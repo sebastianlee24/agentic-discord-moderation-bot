@@ -14,3 +14,5 @@ Use the suite, runner, parameters, case files, and output location supplied in t
 5. Work with the user to diagnose failures and choose a focused change. With the user's examples or direction, update the specified cases, prompts, graders, runner settings, or other eval parameters. Preserve the suite's schema and anonymize production data before storing it. Run again into a new timestamped report when asked to test the change.
 
 Summarize findings for the user instead of asking them to read raw output. Keep the conclusion limited to the cases and metrics actually evaluated.
+
+For live model evals, run with network access outside the sandbox when sandbox restrictions block outbound connections. Preserve the failed report and use a new timestamped output for the retry.

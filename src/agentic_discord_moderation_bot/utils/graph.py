@@ -2,8 +2,7 @@ from typing import Literal
 
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from langchain_core.runnables import RunnableConfig
+from langchain_core.messages import AIMessage, SystemMessage
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
@@ -13,6 +12,7 @@ from langgraph.graph.state import CompiledStateGraph
 from agentic_discord_moderation_bot.utils.state import BasicBotState
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
+from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
 # Functions
@@ -68,26 +68,6 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
         return "synthesize_response" if flag.verdict == "flagged" else "triage"
 
 
-    async def triage(state: BasicBotState, config: RunnableConfig) -> dict:
-        system = SystemMessage(
-            content=(
-                "You are a Discord bot assistant named Ganyu. A message has passed moderation and needs routing. "
-                "Determine whether the message is a question directed at the bot that warrants a reply, "
-                "a command instructing the bot to take a moderation action, "
-                "or general chat that requires no bot action. "
-                "A question is directed at the bot if it explicitly mentions the bot or is asking for general information. "
-                "Examples: 'Hey Ganyu, can you help me with my homework?' -> question, mentions your name | "
-                "'What is the capital of France?' -> question, general information | "
-                "'Sean, do you know what time it is?' -> question, easily answerable by the bot despite naming someone else | "
-                "'Where did you get that shirt?' -> none, likely directed at a human in the chat\n"
-                "A command is an instruction for moderation action e.g. kicking, warning, timeout, ban, delete message, etc."
-            )
-        )
-        result: TriageDecision = await triage_llm.ainvoke(
-            [system, HumanMessage(content=state["messages"][-1].content)]
-        )
-        return {"triage_result": result}
-
     def route_triage(state: BasicBotState) -> Literal["analyze_question", "synthesize_response", "__end__"]:
         result = state["triage_result"]
         if result.path == "none" or result.confidence < 0.75:
@@ -131,7 +111,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
 
     builder.add_node("reset_state", reset_state)
     builder.add_node("moderation_check", create_moderation_check(moderation_llm))
-    builder.add_node("triage", triage)
+    builder.add_node("triage", create_triage(triage_llm))
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)
 
