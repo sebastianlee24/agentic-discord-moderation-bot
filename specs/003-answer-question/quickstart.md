@@ -7,7 +7,9 @@ uv run --extra dev pytest -q tests/unit/test_questions_agent.py
 uv run --extra dev pytest -q
 ```
 
-Expected: offline checks pass without model or search calls. Passing tests alone does not establish answer quality or spec compliance.
+Expected: offline checks pass without model or search calls. The focused tests exercise the agent with fake models and tools; model and search runtime errors currently propagate. Passing tests alone does not establish answer quality or spec compliance.
+
+Search tool messages are observable in the agent's message output, but the graph does not expose a separate answer and search-results collection. The later synthesis node generates another response.
 
 After reviewing synthetic cases and the runner, configure model and Tavily credentials in the environment and run:
 
