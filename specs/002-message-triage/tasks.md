@@ -6,11 +6,11 @@ Review each phase before continuing. This work verifies existing behavior; produ
 
 ## Phase 1: Setup
 
-- [ ] T001 Verify the existing environment and offline test baseline using `pyproject.toml` and `tests/conftest.py`.
+- [X] T001 Verify the existing environment and offline test baseline using `pyproject.toml` and `tests/conftest.py`.
 
 ## Phase 2: Foundation
 
-- [ ] T002 Extract the nested triage node into `src/agentic_discord_moderation_bot/utils/triage.py` and wire it from `src/agentic_discord_moderation_bot/utils/graph.py`, preserving behavior and allowing fake model injection.
+- [X] T002 Extract the nested triage node into `src/agentic_discord_moderation_bot/utils/triage.py` and wire it from `src/agentic_discord_moderation_bot/utils/graph.py`, preserving behavior and allowing fake model injection.
 
 ## Phase 3: US1 — Information requests (P1, MVP)
 
