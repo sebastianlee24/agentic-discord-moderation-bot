@@ -21,9 +21,9 @@ Complete and review each suite before starting the next. Story labels refer to t
 
 **Goal**: Verify real graph orchestration with fake model and search dependencies.
 
-- [ ] T004 [P] [US1] Extend `tests/integration/test_moderation_graph.py` to assert flagged messages bypass triage, verdict failure stops downstream nodes, and subsequent clean chat clears the prior response. Check `Graph state.current moderation verdict`, `Graph state.triage decision` and `Graph state.response` against [data-model.md](data-model.md).
-- [ ] T005 [P] [US2] Extend the existing cases in `tests/integration/test_triage_graph.py` to verify final responses and silence at the routing confidence boundary.
-- [ ] T006 [US3] In `tests/integration/test_reader_graph.py`, exercise Reader with the compiled graph and real question agent using fake model/search results. Verify answer handoff to synthesis, one reply, and silence on a following ordinary message in the same channel. Verify `Graph state.message history` and current-message field reset as defined in [data-model.md](data-model.md).
+- [X] T004 [P] [US1] Extend `tests/integration/test_moderation_graph.py` to assert flagged messages bypass triage, verdict failure stops downstream nodes, and subsequent clean chat clears the prior response. Check `Graph state.current moderation verdict`, `Graph state.triage decision` and `Graph state.response` against [data-model.md](data-model.md).
+- [X] T005 [P] [US2] Extend the existing cases in `tests/integration/test_triage_graph.py` to verify final responses and silence at the routing confidence boundary.
+- [X] T006 [US3] In `tests/integration/test_reader_graph.py`, exercise Reader with the compiled graph and real question agent using fake model/search results. Verify answer handoff to synthesis, one reply, and silence on a following ordinary message in the same channel. Verify `Graph state.message history` and current-message field reset as defined in [data-model.md](data-model.md).
 
 **Checkpoint**: Run the full offline suite and review.
 
