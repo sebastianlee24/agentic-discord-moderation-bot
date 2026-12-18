@@ -37,7 +37,7 @@ Complete and review each suite before starting the next. Story labels refer to t
 
 **Checkpoint**: Review labels and runner and run the offline suite before paid calls.
 
-- [ ] T010 Run the opt-in eval after review, save `evals/results/reader_004_baseline.json`, and review reply relevance, moderation explanations, silence, stale replies and unconfirmed action claims. Record SC-005 from the unit suite and report unmet or unreviewed criteria using `specs/004-automatic-replies/quickstart.md`.
+- [X] T010 Run the opt-in eval after review, save `evals/results/reader_004_baseline.json`, and review reply relevance, moderation explanations, silence, stale replies and unconfirmed action claims. Record SC-005 from the unit suite and report unmet or unreviewed criteria using `specs/004-automatic-replies/quickstart.md`.
 
 ## Dependencies and delivery
 
