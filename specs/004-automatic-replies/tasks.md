@@ -6,14 +6,14 @@ Complete and review each suite before starting the next. Story labels refer to t
 
 ## Setup
 
-- [ ] T001 Run the existing offline pytest suite in `tests/` to establish the baseline and confirm dependencies in `pyproject.toml`.
+- [X] T001 Run the existing offline pytest suite in `tests/` to establish the baseline and confirm dependencies in `pyproject.toml`.
 
 ## 1. Unit tests
 
 **Goal**: Verify Reader behavior with a mocked graph and Discord messages.
 
-- [ ] T002 [US3] In `tests/unit/test_reader.py`, verify bot messages are ignored and human messages invoke the graph once with the current text and channel ID.
-- [ ] T003 [US2] In `tests/unit/test_reader.py`, verify one reply for a response, silence for an empty response, and propagation of graph and reply-delivery errors.
+- [X] T002 [US3] In `tests/unit/test_reader.py`, verify bot messages are ignored and human messages invoke the graph once with the current text and channel ID.
+- [X] T003 [US2] In `tests/unit/test_reader.py`, verify one reply for a response, silence for an empty response, and propagation of graph and reply-delivery errors.
 
 **Checkpoint**: Run `tests/unit/test_reader.py` and review.
 
