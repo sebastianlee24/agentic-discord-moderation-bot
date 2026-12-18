@@ -30,8 +30,8 @@ Review each phase before continuing. This work verifies existing behavior; produ
 
 **Goal**: Verify uncertain decisions cannot proceed. **Independent test**: `none` and both actionable paths just below and at 0.75 route as specified, and failures do not enter an actionable path.
 
-- [ ] T007 [US3] Extract the existing route into `src/agentic_discord_moderation_bot/utils/triage.py` and wire `src/agentic_discord_moderation_bot/utils/graph.py` without changing routing behavior.
-- [ ] T008 [US3] Test the real route and failure handling in `tests/unit/test_triage.py`, using the `Decision.path` and `Decision.confidence` rules in [data-model.md](data-model.md).
+- [X] T007 [US3] Retain the existing route in `src/agentic_discord_moderation_bot/utils/graph.py` without changing routing behavior.
+- [X] T008 [US3] Test routing and failure handling through the compiled graph in `tests/integration/test_triage_graph.py`, using the `Decision.path` and `Decision.confidence` rules in [data-model.md](data-model.md).
 
 ## Phase 6: Eval runner and validation
 
