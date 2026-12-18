@@ -21,9 +21,9 @@ def create_triage(triage_llm: Runnable):
                 "A command is an instruction for moderation action e.g. kicking, warning, timeout, ban, delete message, etc."
             )
         )
-        result: TriageDecision = await triage_llm.ainvoke(
+        result = await triage_llm.ainvoke(
             [system, HumanMessage(content=state["messages"][-1].content)]
         )
-        return {"triage_result": result}
+        return {"triage_result": TriageDecision.model_validate(result)}
 
     return triage

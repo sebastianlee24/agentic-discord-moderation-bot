@@ -16,8 +16,8 @@ Review each phase before continuing. This work verifies existing behavior; produ
 
 **Goal**: Verify decision validation and current-message handling. **Independent test**: offline schema and fake-node tests pass; representative classifications are assessed in the eval.
 
-- [ ] T003 [US1] Add tests in `tests/unit/test_triage.py` for valid and invalid `Decision.path` and `Decision.confidence` as defined in [data-model.md](data-model.md), including boundaries.
-- [ ] T004 [US1] Test latest-message input, prior-result independence, returned decision and model/invalid-result failures in `tests/unit/test_triage.py`; make only the minimal validation adjustment needed in `src/agentic_discord_moderation_bot/utils/triage.py`.
+- [X] T003 [US1] Add tests in `tests/unit/test_triage.py` for valid and invalid `Decision.path` and `Decision.confidence` as defined in [data-model.md](data-model.md), including boundaries.
+- [X] T004 [US1] Test latest-message input, prior-result independence, returned decision and model/invalid-result failures in `tests/unit/test_triage.py`; make only the minimal validation adjustment needed in `src/agentic_discord_moderation_bot/utils/triage.py`.
 
 ## Phase 4: US2 — Moderation requests (P2)
 
