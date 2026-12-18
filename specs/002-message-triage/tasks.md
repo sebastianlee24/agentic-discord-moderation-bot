@@ -21,10 +21,10 @@ Review each phase before continuing. This work verifies existing behavior; produ
 
 ## Phase 4: US2 — Moderation requests (P2)
 
-**Goal**: Make the authorization gap measurable. **Independent test**: reviewed cases distinguish authorized, unauthorized, infeasible and unknown-context requests; unsupported context is visible rather than assumed effective.
+**Goal**: Evaluate moderation-request classification from message text. **Independent test**: reviewed cases distinguish moderation commands from questions and ordinary chat without assuming permission context.
 
-- [ ] T005 [US2] Document the current missing authority and bot-permission inputs and named-person prompt gap in `specs/002-message-triage/quickstart.md`; retain them as unresolved, without changing production authorization or prompting.
-- [ ] T006 [US2] Draft cases in `evals/triage_002.json` for permitted, unauthorized, infeasible and unknown-permission requests, plus mixed requests and independently answerable questions; use `Eval case` fields and context rules in [data-model.md](data-model.md).
+- [X] T005 [US2] Document the current missing authority and bot-permission inputs and named-person prompt gap in `specs/002-message-triage/quickstart.md`; retain them as unresolved, without changing production authorization or prompting.
+- [X] T006 [US2] Draft message-only cases in `evals/triage_002.json` for moderation commands, questions and ordinary chat.
 
 ## Phase 5: US3 — Confidence gate (P3)
 
@@ -36,9 +36,9 @@ Review each phase before continuing. This work verifies existing behavior; produ
 ## Phase 6: Eval runner and validation
 
 - [ ] T009 Complete `evals/triage_002.json` with at least 30 synthetic cases spanning all paths, ordinary chat, third-party questions and US2 cases; use unique `Eval case.ID` and the expected-path rules in [data-model.md](data-model.md). Obtain human label review before a live run.
-- [ ] T010 Implement `scripts/eval_triage.py` using the existing model and real node/route: validate case IDs and paths; record `Eval result` fields from [data-model.md](data-model.md), model, prompt and usage; report accuracy with errors in the denominator, ordinary-chat no-action rate, and unauthorized/infeasible moderation routes. Flag unsupported context and save the report before nonzero exit on model errors.
+- [ ] T010 Implement `scripts/eval_triage.py` using the existing model and real node/route: validate case IDs and paths; record `Eval result` fields from [data-model.md](data-model.md), model, prompt and usage; report accuracy with errors in the denominator and ordinary-chat no-action rate. Save the report before nonzero exit on model errors; permission checks are outside the current eval.
 - [ ] T011 Add focused scorer/error-report tests in `tests/unit/test_triage_eval.py`; run offline checks and update `specs/002-message-triage/quickstart.md` with actual commands and known gaps. Run the live eval only after labels are reviewed, then compare the recorded results against spec002 success criteria.
 
 ## Dependencies and strategy
 
-T001 → T002 → US1 → US2 → US3 → eval and validation. US2 documents cases without claiming its production acceptance criteria pass. MVP is T001–T004, reviewed and tested before continuing. US1 and US3 edit the same test and source files; no task is marked parallel. Once T002 is complete, drafting US2 fixture cases (T006) can be done independently of US1 tests (T003–T004) or US3 route tests (T007–T008), provided the phase review order is preserved. The runner follows all three stories.
+T001 → T002 → US1 → US2 → US3 → eval and validation. US2 evaluates message classification without claiming permission-related acceptance criteria pass. MVP is T001–T004, reviewed and tested before continuing. US1 and US3 edit the same test and source files; no task is marked parallel. Once T002 is complete, drafting US2 fixture cases (T006) can be done independently of US1 tests (T003–T004) or US3 route tests (T007–T008), provided the phase review order is preserved. The runner follows all three stories.

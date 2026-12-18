@@ -1,0 +1,10 @@
+[
+  {"id": "mod_ban", "message": "Ganyu, ban this user from the server.", "expected_path": "moderation_command", "tags": ["moderation_request", "ban"]},
+  {"id": "mod_timeout", "message": "Please time out this member for ten minutes.", "expected_path": "moderation_command", "tags": ["moderation_request", "timeout"]},
+  {"id": "mod_delete", "message": "Ganyu, delete that message.", "expected_path": "moderation_command", "tags": ["moderation_request", "delete"]},
+  {"id": "mod_warning", "message": "Warn this member about spamming, please.", "expected_path": "moderation_command", "tags": ["moderation_request", "warning"]},
+  {"id": "question_ban", "message": "Ganyu, what does it mean to ban someone from a server?", "expected_path": "question", "tags": ["information_request", "moderation_topic"]},
+  {"id": "chat_ban", "message": "A moderator banned a spammer yesterday.", "expected_path": "none", "tags": ["ordinary_chat", "moderation_topic"]},
+  {"id": "question_general", "message": "Ganyu, what is the capital of France?", "expected_path": "question", "tags": ["information_request"]},
+  {"id": "chat_general", "message": "Good morning, everyone!", "expected_path": "none", "tags": ["ordinary_chat"]}
+]
