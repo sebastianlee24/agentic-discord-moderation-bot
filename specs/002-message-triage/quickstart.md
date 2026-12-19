@@ -1,5 +1,15 @@
 # Quickstart: Triage Verification
 
+## Mention recognition validation
+
+After implementing the reviewed plan, run `uv sync --extra dev --locked` and then:
+
+```powershell
+uv run --extra dev pytest -q tests/unit/test_triage.py tests/integration/test_triage_graph.py tests/integration/test_reader_graph.py
+```
+
+Expect deterministic checks for bot name and ID injection, renamed and unavailable identities, user and role IDs, missing context, successive messages and flagged-message precedence to pass without network calls. Review synthetic labels for requests addressed to the bot by name or ping and to other people before using the existing opt-in eval command below. Its runner must first be updated to pass per-case identity and mention context. Inspect case-level results and compare the mention subset with SC-006. Existing authority and permission limitations still apply.
+
 After implementation, install dependencies with `uv sync --extra dev --locked`, then run:
 
 ```powershell

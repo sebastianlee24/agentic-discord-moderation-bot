@@ -2,7 +2,7 @@
 
 **Feature Branch**: `setup`
 **Created**: 2026-12-16
-**Status**: Revised draft
+**Status**: Approved
 **Input**: User description: "Classify each message as an authorized, feasible moderation request; an answerable information request; or no bot action. Return a TriageDecision with confidence, and ignore uncertain classifications."
 
 ## User Scenarios & Testing *(mandatory)*
