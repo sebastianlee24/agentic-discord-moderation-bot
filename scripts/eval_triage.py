@@ -4,7 +4,9 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from langchain_core.callbacks import get_usage_metadata_callback
@@ -81,7 +83,16 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
     for case in cases:
         with get_usage_metadata_callback() as usage:
             try:
-                update = await node({"messages": [HumanMessage(content=case["message"])]}, {})
+                message = case["message"]
+                context = SimpleNamespace(
+                    raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", message)],
+                    raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", message)],
+                )
+                config = {"configurable": {
+                    "message_ctx": context,
+                    "bot_identity": {"id": None, "name": None, "display_name": None},
+                }}
+                update = await node({"messages": [HumanMessage(content=message)]}, config)
                 decision = update["triage_result"]
                 path, confidence = decision.path, decision.confidence
                 # Mirrors graph.py's gate; compiled-graph tests check routing separately.

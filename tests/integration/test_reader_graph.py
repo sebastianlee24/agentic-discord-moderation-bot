@@ -55,16 +55,19 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         AIMessage(content="It closes at 6 pm."),
     ])
     reader = Reader(SimpleNamespace(
-        user=SimpleNamespace(id=1, bot=True), ai=SimpleNamespace(llm=model)
+        user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
+        ai=SimpleNamespace(llm=model)
     ))
     author = SimpleNamespace(id=2, bot=False)
     channel = SimpleNamespace(id=123)
     question = SimpleNamespace(
         author=author, channel=channel,
         content="What time does the museum close today?", reply=AsyncMock(),
+        raw_mentions=[], raw_role_mentions=[],
     )
     chat = SimpleNamespace(
         author=author, channel=channel, content="I like museums.", reply=AsyncMock(),
+        raw_mentions=[], raw_role_mentions=[],
     )
     config = {"configurable": {"thread_id": channel.id}}
 

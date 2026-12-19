@@ -15,10 +15,17 @@ class Reader(commands.Cog):
     async def on_message(self, message: discord.Message):
         if message.author == self.bot.user or message.author.bot:
             return
-        
+
+        bot_user = self.bot.user
+        bot_identity = {
+            "id": bot_user.id,
+            "name": bot_user.name,
+            "display_name": bot_user.display_name,
+        }
         config = {
             "configurable": {
                 "message_ctx": message,
+                "bot_identity": bot_identity,
                 "thread_id": message.channel.id,
             }
         }
