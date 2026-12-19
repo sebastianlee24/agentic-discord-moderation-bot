@@ -1,5 +1,30 @@
 # Implementation Plan: Message Triage Verification
 
+## Mention recognition update (2026-12-19)
+
+**Branch**: `006-discord-mentions` | **Spec**: [spec.md](spec.md) | **Status**: Proposed for review
+
+Extend triage with the bot's identity and current-message mention context so it can recognize requests addressed to the bot by name or ping and distinguish questions addressed to another user or role. Preserve the earlier verification plan below as history.
+
+### Technical context and design
+
+Python 3.12, py-cord, LangGraph and the existing structured-output model are already dependencies. `Reader` holds the bot client, whose `user` property supplies the logged-in `ClientUser`. Its `on_message` passes the current `discord.Message` in graph config as `message_ctx`; the graph currently receives message text as state, and triage uses only that text. Supply the bot user ID, username and display name in the same per-invocation config, obtained from `self.bot.user` in `on_message`, and extract the current message's raw user and role mention IDs in triage. Inject the available bot name and ID, along with mention IDs, into the triage system prompt, with the original text unchanged as the human message. Use the IDs provided by py-cord and instruct the model to compare them. Keep Discord objects out of checkpointed graph state.
+
+Each triage invocation supplies a message and bot identity in its config. `ClientUser.display_name` provides the global name when set and otherwise the username. Offline callers supply synthetic message context and identity fields. For a request addressed to a known bot name or direct bot mention, let triage consider intent and existing confidence rules rather than forcing a route. Keep moderation before triage and preserve current handling of unmentioned messages. The model distinguishes recipients from subjects in the message, including moderation targets.
+
+The existing triage node uses structured output, not an agent with tools. A lookup tool and name resolution are deferred until an actual use case requires them. Remove the hard-coded bot name from the prompt and its examples; inject the current identity instead. No new external interface or contracts directory is needed.
+
+### Constitution check
+
+Pass before and after design. Moderation precedence is unchanged. One deterministic test checks identity injection; synthetic evaluation measures model judgment. Use synthetic IDs in evals and avoid new storage or network lookups. The solution adds no dependencies and retains the existing paid model call pattern. Review each step before implementation proceeds.
+
+### Implementation and review steps
+
+1. Pass the current bot user ID, username and display name from `Reader.on_message` through per-invocation config. Update offline callers to provide context. Review.
+2. Extract raw user and role mention IDs from the current `message_ctx` in triage and inject them with bot identity into the prompt. Remove hard-coded identity, avoid stale values, and update examples for bot names, direct pings, other recipients, and mentioned targets. Review.
+3. Add one focused test verifying bot name and ID injection into the triage system prompt. Review.
+4. Extend the synthetic triage evaluation and its runner to supply per-case bot identity and mention context through the same triage interface. Retain existing cases and comparison behavior. Include at least 10 reviewed mention cases for SC-006, including direct and third-party pings, role pings, targets and no-action pings. Add cases addressed to the bot by username and display name, plus named third parties and a renamed bot. Review labels before any paid live run and record errors and results. Existing requester-authority and bot-permission gaps remain separate work.
+
 **Branch**: `001-message-moderation-verdicts` (current) | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary

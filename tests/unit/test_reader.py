@@ -12,7 +12,7 @@ def reader(monkeypatch):
     graph = Mock(ainvoke=AsyncMock(return_value={}))
     monkeypatch.setattr(reader_module, "create_graph", lambda llm: graph)
     bot = SimpleNamespace(
-        user=SimpleNamespace(id=1, bot=True),
+        user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
         ai=SimpleNamespace(llm=object()),
     )
     return reader_module.Reader(bot)
@@ -48,6 +48,7 @@ def test_human_message_invokes_graph_once(reader, message):
         config={
             "configurable": {
                 "message_ctx": message,
+                "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
                 "thread_id": message.channel.id,
             }
         },

@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -6,6 +7,14 @@ from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.utils import graph as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+
+
+@pytest.fixture
+def mention_config():
+    return {
+        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
+        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+    }
 
 
 class FakeStructuredModel:
@@ -43,7 +52,7 @@ class FakeGraphModel:
         ("moderation_command", 0.75, 0, 1),
     ],
 )
-def test_triage_route_in_compiled_graph(monkeypatch, path, confidence, question_calls, responses):
+def test_triage_route_in_compiled_graph(monkeypatch, mention_config, path, confidence, question_calls, responses):
     calls = []
 
     async def question_agent(state):
@@ -57,7 +66,7 @@ def test_triage_route_in_compiled_graph(monkeypatch, path, confidence, question_
 
     result = asyncio.run(app.ainvoke(
         {"messages": [HumanMessage(content="Hello")]},
-        {"configurable": {"thread_id": "triage"}},
+        {"configurable": {"thread_id": "triage", **mention_config}},
     ))
 
     assert len(calls) == question_calls
@@ -65,7 +74,7 @@ def test_triage_route_in_compiled_graph(monkeypatch, path, confidence, question_
     assert result["response"] == ("Response" if responses else None)
 
 
-def test_invalid_triage_stops_compiled_graph(monkeypatch):
+def test_invalid_triage_stops_compiled_graph(monkeypatch, mention_config):
     async def question_agent(state):
         raise AssertionError("question agent should not run")
 
@@ -77,6 +86,6 @@ def test_invalid_triage_stops_compiled_graph(monkeypatch):
     with pytest.raises(ValidationError):
         asyncio.run(app.ainvoke(
             {"messages": [HumanMessage(content="Hello")]},
-            {"configurable": {"thread_id": "invalid"}},
+            {"configurable": {"thread_id": "invalid", **mention_config}},
         ))
     assert model.responses == 0

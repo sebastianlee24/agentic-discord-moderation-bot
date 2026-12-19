@@ -1,3 +1,11 @@
+<!--
+Sync Impact Report
+- Version change: 1.0.0 to 1.1.0
+- Added principle: VI. Proportional Documentation and Testing
+- Modified principles: None
+- Removed sections: None
+- Deferred items: None
+-->
 # Agentic Discord Moderation Bot Constitution
 
 ## Core Principles
@@ -30,6 +38,18 @@ New dependencies and architectural complexity MUST serve a defined project need.
 The bot MUST be designed for use in a private Discord server with modest operating
 costs. Plans for model calls, storage, and external services MUST consider cost.
 
+### VI. Proportional Documentation and Testing
+
+Specifications, plans, and tasks MUST be concise and proportional to feature
+complexity. Include only relevant user stories, requirements, design decisions,
+and implementation tasks. Avoid repeating information across documents and keep
+supporting artifacts brief. Scalability and production-readiness requirements
+MUST be omitted unless explicitly requested.
+
+Verification MUST focus on changed behavior using targeted unit tests and
+representative AI evaluations where applicable. Live smoke tests MUST be limited
+to changes in external integration behavior or explicit project owner requests.
+
 ## Technology and Scope
 
 Python and py-cord are the application stack. LangGraph is the graph orchestration
@@ -53,4 +73,4 @@ MUST check applicable principles and record any agreed exceptions. Version chang
 follow semantic versioning, with major changes for incompatible principle changes,
 minor changes for additions or material expansion, and patch changes for clarifications.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-16
+**Version**: 1.1.0 | **Ratified**: 2026-12-16 | **Last Amended**: 2026-12-19

@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -155,7 +156,8 @@ async def run_cases(cases, model=None):
         if model is None:
             model = AIService().llm
         reader = Reader(SimpleNamespace(
-            user=SimpleNamespace(id=0, bot=True), ai=SimpleNamespace(llm=model)
+            user=SimpleNamespace(id=0, name="bot", display_name="Bot", bot=True),
+            ai=SimpleNamespace(llm=model)
         ))
         graph = reader.graph
     except Exception as exc:
@@ -175,6 +177,8 @@ async def run_cases(cases, model=None):
             message = SimpleNamespace(
                 author=SimpleNamespace(id=1, bot=False), channel=channel,
                 content=turn["text"], reply=reply,
+                raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", turn["text"])],
+                raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", turn["text"])],
             )
             if error is None:
                 try:

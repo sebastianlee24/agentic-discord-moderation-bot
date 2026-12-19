@@ -1,21 +1,28 @@
-"""Run the opt-in message-only triage evaluation."""
+"""Run the opt-in triage evaluation with synthetic identity and mention context."""
 
 import argparse
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.messages import HumanMessage
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.graph import END, START, StateGraph
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.model import TriageDecision
+from agentic_discord_moderation_bot.utils.state import BasicBotState
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
 PATHS = {"question", "moderation_command", "none"}
+DEFAULT_IDENTITY = {"id": None, "name": "Ganyu", "display_name": "Ganyu"}
 
 
 def load_cases(path: Path) -> list[dict[str, Any]]:
@@ -34,6 +41,15 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
             raise ValueError(f"case {case_id}: message must be non-empty text")
         if case.get("expected_path") not in PATHS:
             raise ValueError(f"case {case_id}: invalid expected_path")
+        identity = case.get("bot_identity", DEFAULT_IDENTITY)
+        if (not isinstance(identity, dict) or set(identity) != {"id", "name", "display_name"}
+                or (identity["id"] is not None and type(identity["id"]) is not int)
+                or any(identity[field] is not None and not isinstance(identity[field], str)
+                       for field in ("name", "display_name"))):
+            raise ValueError(f"case {case_id}: invalid bot_identity")
+        sequence_id = case.get("sequence_id")
+        if sequence_id is not None and (not isinstance(sequence_id, str) or not sequence_id.strip()):
+            raise ValueError(f"case {case_id}: invalid sequence_id")
         tags = case.get("tags")
         if not isinstance(tags, list) or not tags or any(
             not isinstance(tag, str) or not tag.strip() for tag in tags
@@ -46,10 +62,14 @@ def summarize_results(cases: list[dict[str, Any]], results: list[dict[str, Any]]
     if [case["id"] for case in cases] != [result["id"] for result in results]:
         raise ValueError("case IDs must match result IDs in order")
     correct = errors = chat_count = chat_silent = 0
+    mention_count = mention_correct = 0
     for case, result in zip(cases, results, strict=True):
         failed = result["error"] is not None or result["path"] not in PATHS
         errors += failed
         correct += not failed and result["path"] == case["expected_path"]
+        if "mention" in case["tags"]:
+            mention_count += 1
+            mention_correct += not failed and result["path"] == case["expected_path"]
         if "ordinary_chat" in case["tags"]:
             chat_count += 1
             chat_silent += not failed and result["effective_path"] == "none"
@@ -60,6 +80,9 @@ def summarize_results(cases: list[dict[str, Any]], results: list[dict[str, Any]]
         "errors": errors,
         "ordinary_chat_count": chat_count,
         "ordinary_chat_no_action_rate": chat_silent / chat_count if chat_count else None,
+        "mention_count": mention_count,
+        "mention_correct": mention_correct,
+        "mention_accuracy": mention_correct / mention_count if mention_count else None,
     }
 
 
@@ -77,11 +100,34 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
     llm = AIService().llm
     model = PromptCapture(llm.with_structured_output(TriageDecision))
     node = create_triage(model)
+    builder = StateGraph(BasicBotState)
+    builder.add_node("triage", node)
+    builder.add_edge(START, "triage")
+    builder.add_edge("triage", END)
+    serializer = JsonPlusSerializer(allowed_msgpack_modules=[
+        ("agentic_discord_moderation_bot.utils.model", "TriageDecision"),
+    ])
+    sequence_graph = builder.compile(checkpointer=MemorySaver(serde=serializer))
     results = []
     for case in cases:
+        model.prompt = None
         with get_usage_metadata_callback() as usage:
             try:
-                update = await node({"messages": [HumanMessage(content=case["message"])]}, {})
+                message = case["message"]
+                context = SimpleNamespace(
+                    raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", message)],
+                    raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", message)],
+                )
+                config = {"configurable": {
+                    "message_ctx": context,
+                    "bot_identity": case.get("bot_identity", DEFAULT_IDENTITY),
+                }}
+                state = {"messages": [HumanMessage(content=message)]}
+                if "sequence_id" in case:
+                    config["configurable"]["thread_id"] = case["sequence_id"]
+                    update = await sequence_graph.ainvoke(state, config)
+                else:
+                    update = await node(state, config)
                 decision = update["triage_result"]
                 path, confidence = decision.path, decision.confidence
                 # Mirrors graph.py's gate; compiled-graph tests check routing separately.
@@ -94,6 +140,7 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
             "id": case["id"], "expected_path": case["expected_path"], "tags": case["tags"],
             "path": path, "confidence": confidence, "effective_path": effective_path,
             "error": error, "usage_by_model": usage.usage_metadata,
+            "prompt_sha256": hashlib.sha256(model.prompt.encode()).hexdigest() if model.prompt else None,
         })
     return {
         "model_id": llm.model_name,

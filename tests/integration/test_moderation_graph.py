@@ -1,4 +1,5 @@
 import asyncio
+from types import SimpleNamespace
 import json
 from pathlib import Path
 
@@ -68,7 +69,11 @@ def disable_question_agent(monkeypatch):
 def test_flagged_then_clean_uses_current_message(case: dict, disable_question_agent) -> None:
     llm = FakeGraphModel(case)
     app = graph_module.create_graph(llm)
-    config = {"configurable": {"thread_id": case["thread_id"]}}
+    config = {"configurable": {
+        "thread_id": case["thread_id"],
+        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
+        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+    }}
 
     async def invoke_sequence() -> tuple[dict, dict]:
         first = await app.ainvoke(

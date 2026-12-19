@@ -20,6 +20,9 @@ As a server member, I want the bot to recognize questions it can answer so that 
 1. **Given** a clear factual or open-ended information request that the bot can answer with its available capabilities, **when** the message is triaged, **then** the decision is `question` with sufficient confidence to continue.
 2. **Given** a question likely addressed to another member, such as an unaddressed "How are you?", **when** the message is triaged, **then** the decision is `none`.
 3. **Given** ordinary conversation or meaningless text with no actionable request, **when** the message is triaged, **then** the decision is `none`.
+4. **Given** an answerable question directly pinging the bot, **when** the message is triaged, **then** it is eligible for the `question` path.
+5. **Given** a question addressed to another user or role by a Discord mention, **when** the message is triaged, **then** the decision is `none`.
+6. **Given** a request addressed to the bot that mentions another user or role as its subject, **when** the message is triaged, **then** the mention does not alone prevent the appropriate actionable path.
 
 ---
 
@@ -59,6 +62,8 @@ As a server member, I want the bot to stay silent when it is unsure whether my m
 - If a message combines a moderation request and a factual question, an authorized and feasible moderation request takes precedence; otherwise only the independently answerable question may proceed.
 - If requester authority or bot permissions cannot be established, a moderation request is not actionable.
 - If no valid classification can be produced, no actionable workflow proceeds.
+- A ping without an actionable request does not itself warrant a reply. Multiple or repeated mentions are interpreted in the context of the current message, and malformed mentions do not count as pings.
+- A role ping alone does not directly ping the bot as a user. Flagged messages retain moderation precedence.
 
 ## Requirements *(mandatory)*
 
@@ -73,6 +78,8 @@ As a server member, I want the bot to stay silent when it is unsure whether my m
 - **FR-007**: The system MUST prevent a `question` or `moderation_command` classification with confidence below 0.75 from entering an actionable workflow.
 - **FR-008**: The system MUST base the classification on the current message and relevant current context, without allowing an earlier message's triage result to determine the new message's category.
 - **FR-009**: The system MUST make a failed or invalid triage result distinguishable from a valid actionable decision and prevent it from proceeding as actionable.
+- **FR-010**: Triage MUST have the bot's user identity and recognize user mentions (`<@userid>`) and role mentions (`<@&roleid>`) in the current message when assessing its intended audience.
+- **FR-011**: Triage MUST recognize a direct bot user mention as evidence of invocation and distinguish recipients from mentioned subjects, including moderation targets.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -91,6 +98,7 @@ As a server member, I want the bot to stay silent when it is unsure whether my m
 - **SC-003**: All actionable decisions below 0.75 confidence are ignored, and all valid actionable decisions at or above 0.75 are eligible for their matching workflow.
 - **SC-004**: At least 90% of reviewed ordinary conversation examples result in no bot action.
 - **SC-005**: 100% of successful triage results contain an allowed category and a confidence value within the stated range.
+- **SC-006**: At least 90% of at least 10 reviewed synthetic cases involving bot, other-user and role mentions receive the intended triage decision, including requests that mention moderation targets and consecutive messages with different mentions.
 
 ## Assumptions
 
@@ -100,3 +108,5 @@ As a server member, I want the bot to stay silent when it is unsure whether my m
 - Triage only selects a path. Performing moderation actions, answering questions, and sending replies are separate features.
 - Message content and relevant context are processed to make a decision. This feature does not require storage; access and retention for any stored records belong to a separate data specification.
 - Success targets are goals for future evaluation with reviewed or synthetic examples, not claims about current performance.
+- The mention requirements cover explicit user and role pings. Role membership expansion and mass mentions are outside this scope. Unpinged messages retain existing triage eligibility.
+- The current triage prompt receives message text and describes mention syntax, but does not receive the bot's own ID. The revised mention requirements remain to be implemented and evaluated. Whether to add a reusable identity lookup tool is an implementation planning decision.
