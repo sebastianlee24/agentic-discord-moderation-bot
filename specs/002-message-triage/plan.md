@@ -16,13 +16,13 @@ The existing triage node uses structured output, not an agent with tools. A look
 
 ### Constitution check
 
-Pass before and after design. Moderation precedence is unchanged. Deterministic tests cover context plumbing and isolation; synthetic evaluation measures model judgment. Use synthetic IDs in evals and avoid new storage or network lookups. The solution adds no dependencies and retains the existing paid model call pattern. Review each step before implementation proceeds.
+Pass before and after design. Moderation precedence is unchanged. One deterministic test checks identity injection; synthetic evaluation measures model judgment. Use synthetic IDs in evals and avoid new storage or network lookups. The solution adds no dependencies and retains the existing paid model call pattern. Review each step before implementation proceeds.
 
 ### Implementation and review steps
 
 1. Pass the current bot user ID, username and display name from `Reader.on_message` through per-invocation config. Verify available and missing identity and preserve existing graph callers. Review.
 2. Extract raw user and role mention IDs from the current `message_ctx` in triage and inject them with bot identity into the prompt. Remove hard-coded identity, handle missing context explicitly, avoid stale values, and update examples for bot names, direct pings, other recipients, and mentioned targets. Review.
-3. Add focused fake-model and reader/compiled-graph checks for name and ID propagation, renamed bot identities, missing names and identity, distinct IDs, multiple and malformed mentions, successive messages, and flagged-message precedence. Review.
+3. Add one focused test verifying bot name and ID injection into the triage system prompt. Review.
 4. Extend the synthetic triage evaluation and its runner to supply per-case bot identity and mention context through the same triage interface. Retain existing cases and comparison behavior. Include at least 10 reviewed mention cases for SC-006, including direct and third-party pings, role pings, targets and no-action pings. Add cases addressed to the bot by username and display name, plus named third parties and a renamed bot. Review labels before any paid live run and record errors and results. Existing requester-authority and bot-permission gaps remain separate work.
 
 **Branch**: `001-message-moderation-verdicts` (current) | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
