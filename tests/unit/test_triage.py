@@ -63,6 +63,25 @@ def test_triage_uses_current_message_and_ignores_previous_result(fake_structured
     assert sent[1].content == "What is Python?"
 
 
+def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, triage_config) -> None:
+    fake_structured_model.result = TriageDecision(path="none", confidence=0.9)
+    triage_config["configurable"]["bot_identity"] = {
+        "id": 430763435916001291,
+        "name": "example_bot",
+        "display_name": "Example Bot",
+    }
+
+    asyncio.run(create_triage(fake_structured_model)(
+        {"messages": [HumanMessage(content="Hello")]}, triage_config
+    ))
+
+    prompt = fake_structured_model.calls[0][0]
+    assert isinstance(prompt, SystemMessage)
+    assert '"bot_id": 430763435916001291' in prompt.content
+    assert '"bot_name": "example_bot"' in prompt.content
+    assert '"bot_display_name": "Example Bot"' in prompt.content
+
+
 def test_triage_propagates_model_error(fake_structured_model, triage_config) -> None:
     fake_structured_model.error = RuntimeError("model unavailable")
     with pytest.raises(RuntimeError, match="model unavailable"):
