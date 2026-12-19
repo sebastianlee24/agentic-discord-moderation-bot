@@ -25,6 +25,7 @@ class MappingStructuredModel:
 
 class FakeGraphModel:
     def __init__(self, case: dict) -> None:
+        self.responses = 0
         self.moderation = MappingStructuredModel(
             {
                 case["flagged_message"]: ModerationFlag(
@@ -45,6 +46,7 @@ class FakeGraphModel:
         raise AssertionError(f"unexpected schema: {schema}")
 
     async def ainvoke(self, messages: list) -> AIMessage:
+        self.responses += 1
         return AIMessage(content="Please be respectful.")
 
 
@@ -53,13 +55,17 @@ def test_sequence_cases_cover_ten_distinct_threads() -> None:
     assert len({case["thread_id"] for case in CASES}) == len(CASES)
 
 
-@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
-def test_flagged_then_clean_uses_current_message(case: dict, monkeypatch) -> None:
+@pytest.fixture
+def disable_question_agent(monkeypatch):
     async def unused_question_agent(state: dict) -> dict:
         raise AssertionError("question agent should not run")
 
     monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: unused_question_agent)
+
+
+@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
+def test_flagged_then_clean_uses_current_message(case: dict, disable_question_agent) -> None:
     llm = FakeGraphModel(case)
     app = graph_module.create_graph(llm)
     config = {"configurable": {"thread_id": case["thread_id"]}}
@@ -76,10 +82,31 @@ def test_flagged_then_clean_uses_current_message(case: dict, monkeypatch) -> Non
     first, second = asyncio.run(invoke_sequence())
 
     assert first["moderation_flag"].verdict == case["expected_first_verdict"]
+    assert first["triage_result"] is None
+    assert first["response"] == "Please be respectful."
     assert second["moderation_flag"].verdict == case["expected_later_verdict"]
     assert second["triage_result"].path == "none"
+    assert second["response"] is None
+    assert [messages[-1].content for messages in llm.triage.calls] == [case["clean_message"]]
+    assert llm.responses == 1
     assert [messages[-1].content for messages in llm.moderation.calls] == [
         case["flagged_message"],
         case["clean_message"],
     ]
     assert all(len(messages) == 2 for messages in llm.moderation.calls)
+
+
+def test_moderation_failure_stops_compiled_graph(disable_question_agent, fake_structured_model):
+    llm = FakeGraphModel(CASES[0])
+    fake_structured_model.error = RuntimeError("moderation unavailable")
+    llm.moderation = fake_structured_model
+    app = graph_module.create_graph(llm)
+
+    with pytest.raises(RuntimeError, match="moderation unavailable"):
+        asyncio.run(app.ainvoke(
+            {"messages": [HumanMessage(content="Hello")]},
+            {"configurable": {"thread_id": "moderation-failure"}},
+        ))
+
+    assert llm.triage.calls == []
+    assert llm.responses == 0

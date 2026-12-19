@@ -55,13 +55,14 @@ def test_triage_route_in_compiled_graph(monkeypatch, path, confidence, question_
     model = FakeGraphModel(TriageDecision(path=path, confidence=confidence))
     app = graph_module.create_graph(model)
 
-    asyncio.run(app.ainvoke(
+    result = asyncio.run(app.ainvoke(
         {"messages": [HumanMessage(content="Hello")]},
         {"configurable": {"thread_id": "triage"}},
     ))
 
     assert len(calls) == question_calls
     assert model.responses == responses
+    assert result["response"] == ("Response" if responses else None)
 
 
 def test_invalid_triage_stops_compiled_graph(monkeypatch):
