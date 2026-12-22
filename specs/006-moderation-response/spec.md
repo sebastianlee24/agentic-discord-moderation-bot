@@ -38,7 +38,7 @@ As a moderator, I want each offense rated for severity so that future punishment
 
 - If deletion fails or the message is already gone, distinguish the actual outcome; do not claim the bot deleted it. Attempt the private warning independently.
 - If the warning cannot be delivered, expose the failure without posting a public replacement; deletion still proceeds independently.
-- If severity assessment fails or yields an invalid score, expose that failure without inventing a score; deletion and warning still proceed for a valid flagged verdict.
+- If a flagged verdict lacks a valid severity score, expose the assessment failure; do not enter moderation without a valid verdict.
 - If the verdict fails or is invalid, do not infer a violation or delete the message.
 
 ## Requirements *(mandatory)*
@@ -52,7 +52,7 @@ As a moderator, I want each offense rated for severity so that future punishment
 - **FR-005**: The severity score MUST be associated with the current flagged message and available to the calling workflow; it MUST NOT select additional punishments in this feature.
 - **FR-006**: Clean messages MUST NOT be deleted, warned, or assigned an offense severity by this feature.
 - **FR-007**: The system MUST distinguish successful deletion, an already absent message, and deletion failure; it MUST distinguish warning delivery and severity assessment failures from success.
-- **FR-008**: A failure in any one of deletion, warning delivery, or severity assessment MUST NOT prevent attempts at the other two for a valid flagged verdict.
+- **FR-008**: A deletion failure MUST NOT prevent the warning attempt, and a warning failure MUST NOT prevent the deletion attempt for a valid flagged verdict.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -67,7 +67,7 @@ As a moderator, I want each offense rated for severity so that future punishment
 - **SC-001**: In reviewed successful cases, 100% of flagged messages are removed and receive one private warning, with no public moderation warning.
 - **SC-002**: In reviewed clean-message cases, 100% remain undeleted and receive no moderation warning or severity score.
 - **SC-003**: In at least 20 reviewed flagged examples, 100% of successful severity assessments produce scores in the stated range; at least 80% of reviewed pairs with clearly different severity are ordered as expected.
-- **SC-004**: In reviewed failure cases for each operation, 100% expose the relevant failure and still attempt the other operations.
+- **SC-004**: In reviewed deletion and warning failure cases, 100% expose the relevant failure and still attempt the other operation.
 - **SC-005**: Reviewers find the warning identifies the conduct concern in at least 90% of successfully delivered warnings in the reviewed examples.
 
 ## Assumptions

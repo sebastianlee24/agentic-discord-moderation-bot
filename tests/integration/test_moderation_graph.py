@@ -31,7 +31,7 @@ class FakeGraphModel:
         self.moderation = MappingStructuredModel(
             {
                 case["flagged_message"]: ModerationFlag(
-                    verdict="flagged", reason="Conduct violation.", confidence=0.9
+                    verdict="flagged", reason="Conduct violation.", confidence=0.9, severity=0.5
                 ),
                 case["clean_message"]: ModerationFlag(verdict="clean", confidence=0.9),
             }
@@ -133,7 +133,7 @@ def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
     case = CASES[0]
     app = graph_module.create_graph(FakeGraphModel(case))
     outcome = ModerationOutcome(
-        verdict=ModerationFlag(verdict="flagged", reason="Conduct violation.", confidence=0.9),
+        verdict=ModerationFlag(verdict="flagged", reason="Conduct violation.", confidence=0.9, severity=0.5),
         deletion_started=True,
         deletion_status="deleted",
         dm_status="delivered",
@@ -152,18 +152,12 @@ def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
     assert result["moderation_outcome"] is None
 
 
-@pytest.mark.parametrize(
-    ("severity", "expected_score", "expected_status"),
-    [(0.7, 0.7, "available"), ("invalid", None, "invalid")],
-)
-def test_severity_reaches_agent_and_flagged_message_is_handled(
-    monkeypatch, severity, expected_score, expected_status,
-):
+def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
     case = CASES[0]
     llm = FakeGraphModel(case)
     llm.moderation.results[case["flagged_message"]] = {
         "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9,
-        "severity": severity,
+        "severity": 0.7,
     }
     agent = SimpleNamespace(ainvoke=AsyncMock(return_value={}))
     monkeypatch.setattr(graph_module, "create_moderation_agent", lambda model: agent)
@@ -181,7 +175,5 @@ def test_severity_reaches_agent_and_flagged_message_is_handled(
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
     agent_input = json.loads(agent.ainvoke.await_args.args[0]["messages"][0].content)
-    assert agent_input["severity"] == expected_score
-    assert agent_input["severity_status"] == expected_status
-    assert result["moderation_outcome"].severity == expected_score
-    assert result["moderation_outcome"].severity_status == expected_status
+    assert agent_input["verdict"]["severity"] == 0.7
+    assert result["moderation_outcome"].verdict.severity == 0.7

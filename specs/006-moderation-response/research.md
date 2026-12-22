@@ -2,12 +2,12 @@
 
 ## Decision: Verdict plus severity in one call; ReAct punishment execution
 
-Request severity with the existing verdict to avoid a separate scoring call. Validate the verdict and severity separately so a bad score does not suppress deletion. Per the user's decision, a ReAct agent in the graph selects and executes punishment tools, starting with deletion. This adds at least an agent model decision and possibly further turns; benchmark latency, token usage, tool use and accuracy. A bounded agent plus a fallback if no deletion was attempted protects the present requirement to attempt deletion on every valid flagged verdict.
+Request severity with the existing verdict to avoid a separate scoring call. Per the user's decision, a flagged verdict requires a valid severity and reason; an invalid result does not enter moderation. A ReAct agent in the graph selects and executes punishment tools, starting with deletion. This adds at least an agent model decision and possibly further turns; benchmark latency, token usage, tool use and accuracy. A bounded agent plus a fallback if no deletion was attempted protects the present requirement to attempt deletion on every valid flagged verdict.
 
 ### Alternatives considered
 
 1. **Severity in moderation_check, then a ReAct agent selecting and executing punishment**: selected for extensibility as context, rules and punishment tools grow. It costs extra model time and tokens and needs bounded execution, tool scoping, and reliable outcome handling.
-2. **New node scores, selects, and executes**: an additional sequential model call delays actions and adds cost. Combining scoring with side effects also needs explicit isolation so a scoring failure cannot prevent the other operations.
+2. **New node scores, selects, and executes**: an additional sequential model call delays actions and adds cost. Combining scoring and side effects also makes the responsibilities harder to separate.
 3. **Severity in moderation_check; deterministic router and punishment nodes**: testable and avoids an agent call, but requires explicit policy wiring as context and possible action combinations grow; it does not match the requested agent-based design.
 4. **New severity node, followed by execution node**: separates responsibilities, but adds a sequential scoring call. An agent-based execution node is preferred, with severity requested in the existing verdict call.
 

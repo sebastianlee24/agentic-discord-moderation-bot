@@ -24,7 +24,7 @@ def test_agent_calls_deletion_tool_and_returns_actual_outcome():
     ])
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock())
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9,
+        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
     ))
 
     result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome))
@@ -39,7 +39,7 @@ def test_agent_omitting_tool_is_reported_as_failed():
     model = FakeToolModel(responses=[AIMessage(content='Deleted.')])
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock())
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9,
+        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
     ))
 
     result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome))
@@ -59,7 +59,7 @@ def test_agent_timeout_preserves_unknown_in_flight_deletion():
 
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock(side_effect=wait_for_deletion))
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9,
+        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
     ))
 
     result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome, timeout_seconds=0.1))
@@ -98,7 +98,7 @@ def test_reused_agent_keeps_concurrent_message_contexts_separate():
 
         messages = [make_message(i) for i in range(2)]
         outcomes = [ModerationOutcome(verdict=ModerationFlag(
-            verdict='flagged', reason='Harassment.', confidence=0.9,
+            verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
         )) for _ in messages]
         await asyncio.gather(*(run_moderation_agent(agent, message, outcome)
                                for message, outcome in zip(messages, outcomes)))
@@ -120,7 +120,7 @@ def test_wrapper_sends_dm_and_falls_back_when_agent_skips_tool():
         author=SimpleNamespace(send=AsyncMock(side_effect=RuntimeError('DM blocked'))),
     )
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9,
+        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
     ))
 
     asyncio.run(handle_moderation(create_moderation_agent(model), message, outcome))
@@ -147,7 +147,7 @@ def test_wrapper_does_not_retry_unknown_in_flight_deletion(monkeypatch):
         content='Offensive message', delete=AsyncMock(), author=SimpleNamespace(send=AsyncMock()),
     )
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9,
+        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
     ))
 
     asyncio.run(handle_moderation(object(), message, outcome))

@@ -12,7 +12,7 @@ from agentic_discord_moderation_bot.utils.moderation_tools import delete_current
 @pytest.fixture
 def flagged_outcome():
     return ModerationOutcome(verdict=ModerationFlag(
-        verdict="flagged", reason="Harassment.", confidence=0.9,
+        verdict="flagged", reason="Harassment.", confidence=0.9, severity=0.5,
     ))
 
 

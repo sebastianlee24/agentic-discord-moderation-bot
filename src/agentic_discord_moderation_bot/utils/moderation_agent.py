@@ -47,8 +47,6 @@ async def run_moderation_agent(
         context = {
             'message': message.content,
             'verdict': outcome.verdict.model_dump(),
-            'severity': outcome.severity,
-            'severity_status': outcome.severity_status,
         }
         async with asyncio.timeout(timeout_seconds):
             await agent.ainvoke(

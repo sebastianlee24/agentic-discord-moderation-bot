@@ -38,18 +38,18 @@ description: "Implementation tasks for moderation response"
 
 ## Phase 4: User Story 2 — Rate severity (P2)
 
-**Goal**: Assess and expose offense severity without allowing a bad score to suppress an otherwise valid verdict or its actions.
+**Goal**: Assess and expose offense severity, requiring a valid score and reason for flagged verdicts.
 
 **Independent test**: Supply representative structured outputs and verify valid severity, invalid or missing severity, and unparseable responses; review relative severity ordering on synthetic examples.
 
 ### Tests
 
-- [x] T011 [P] [US2] Extend `tests/unit/test_moderation_flag.py` and `tests/unit/test_moderation_node.py` to exercise independent verdict/severity validation, clean results, missing/non-finite/out-of-range severity, and unparseable provider responses.
-- [x] T012 [P] [US2] Extend `tests/integration/test_moderation_graph.py` to verify severity is passed to the agent and a valid flagged verdict still attempts deletion and warning when its severity is invalid.
+- [x] T011 [P] [US2] Extend `tests/unit/test_moderation_flag.py` and `tests/unit/test_moderation_node.py` to cover flagged severity, clean results, missing/non-finite/out-of-range severity, and unparseable provider responses.
+- [x] T012 [P] [US2] Extend `tests/integration/test_moderation_graph.py` to verify severity is passed to the agent for a flagged verdict.
 
 ### Implementation
 
-- [ ] T013 [P] [US2] Extend the single existing verdict model call in `src/agentic_discord_moderation_bot/utils/moderation.py`, `src/agentic_discord_moderation_bot/utils/model.py`, and `src/agentic_discord_moderation_bot/utils/graph.py` to request and independently validate [data-model.md](data-model.md) `Verdict.label`, [data-model.md](data-model.md) `Verdict.reason`, [data-model.md](data-model.md) `Verdict.confidence`, and [data-model.md](data-model.md) `Severity result`; preserve recoverable verdicts and expose score failures.
+- [x] T013 [P] [US2] Request severity in the existing verdict call and require a reason and severity for flagged verdicts in `src/agentic_discord_moderation_bot/utils/model.py` and `src/agentic_discord_moderation_bot/utils/moderation.py`; pass the verdict to the agent.
 - [ ] T014 [P] [US2] Add reviewed synthetic severity examples and relative-order pairs in `evals/moderation_006.json`, and extend or add an opt-in runner in `scripts/eval_moderation_006.py` to report severity range, pair ordering, verdict accuracy, errors, model calls, and available token usage.
 - [ ] T015 [US2] Run focused checks in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/integration/test_moderation_graph.py`; review the severity contract and results before continuing.
 
@@ -60,11 +60,11 @@ description: "Implementation tasks for moderation response"
 
 ## Dependencies & Execution Order
 
-- T001 → T002 → US1 → US2 → cross-cutting validation. US1 accepts severity as unavailable until US2 is implemented, so the removal and warning flow can be tested independently. US2's node validation can be tested separately, but its graph integration depends on US1.
+- T001 → T002 → US1 → US2 → cross-cutting validation. US2's node validation can be tested separately, but its graph integration depends on US1.
 - US1: T003 and T004 can be prepared in parallel after T002; T005 → T006 → T007 → T008 → T009 → T010.
 - US2: T011 and T012 can be prepared in parallel after US1; T013 and T014 address different files and may be prepared in parallel after the contract is agreed, then T015 verifies the combined result.
 - T016 and T017 follow both stories. Avoid running live evaluations or Discord actions as part of the offline suite.
 
 ## Implementation Strategy
 
-Deliver US1 as the MVP, using an explicitly unavailable severity result until US2 is complete. Review the deletion tool, agent routing, and DM handling as separate steps. Then add severity in the existing verdict call and validate it independently. Finish with representative evaluations and the integration smoke test; record results rather than assuming performance or accuracy.
+Review the deletion tool, agent routing, and DM handling as separate steps. Validate severity in the existing verdict call. Finish with representative evaluations and the integration smoke test; record results rather than assuming performance or accuracy.

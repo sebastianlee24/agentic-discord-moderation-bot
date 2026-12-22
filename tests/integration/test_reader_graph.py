@@ -106,6 +106,7 @@ class FakeModerationModel(FakeReaderModel):
                 verdict="flagged" if messages[-1].content.startswith("Flagged") else "clean",
                 reason="Harassment." if messages[-1].content.startswith("Flagged") else None,
                 confidence=0.9,
+                severity=0.5 if messages[-1].content.startswith("Flagged") else None,
             ))
         return super().with_structured_output(schema, **kwargs)
 

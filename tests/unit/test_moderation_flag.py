@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
+from agentic_discord_moderation_bot.utils.model import ModerationFlag
 
 
 @pytest.mark.parametrize(
@@ -13,7 +13,7 @@ from agentic_discord_moderation_bot.utils.model import ModerationFlag, Moderatio
     ],
 )
 def test_valid_reason_for_verdict(verdict: str, reason: str | None) -> None:
-    flag = ModerationFlag(verdict=verdict, reason=reason, confidence=0.8)
+    flag = ModerationFlag(verdict=verdict, reason=reason, confidence=0.8, severity=0.5 if verdict == "flagged" else None)
 
     assert flag.verdict == verdict
     assert flag.reason == reason
@@ -37,12 +37,12 @@ def test_clean_reason_may_be_omitted() -> None:
 )
 def test_blank_reason_is_invalid(verdict: str, reason: str | None) -> None:
     with pytest.raises(ValidationError):
-        ModerationFlag(verdict=verdict, reason=reason, confidence=0.8)
+        ModerationFlag(verdict=verdict, reason=reason, confidence=0.8, severity=0.5)
 
 
 def test_flagged_reason_cannot_be_omitted() -> None:
     with pytest.raises(ValidationError):
-        ModerationFlag(verdict="flagged", confidence=0.8)
+        ModerationFlag(verdict="flagged", confidence=0.8, severity=0.5)
 
 
 @pytest.mark.parametrize("confidence", [0.0, 1.0])
@@ -62,15 +62,18 @@ def test_unknown_verdict_is_invalid() -> None:
 
 
 @pytest.mark.parametrize("severity", [0.0, 1.0, 0.6])
-def test_outcome_keeps_severity_distinct_from_confidence(severity):
-    verdict = ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8)
-    outcome = ModerationOutcome(verdict=verdict, severity=severity, severity_status="available")
-    assert outcome.severity == severity
-    assert outcome.verdict.confidence == 0.8
+def test_verdict_keeps_severity_distinct_from_confidence(severity):
+    verdict = ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8, severity=severity)
+    assert verdict.severity == severity
+    assert verdict.confidence == 0.8
 
 
-@pytest.mark.parametrize("severity", [-0.1, 1.1, float("nan"), float("inf")])
-def test_outcome_rejects_invalid_severity(severity):
-    verdict = ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8)
+@pytest.mark.parametrize("severity", [None, -0.1, 1.1, float("nan"), float("inf")])
+def test_flagged_verdict_rejects_missing_or_invalid_severity(severity):
     with pytest.raises(ValidationError):
-        ModerationOutcome(verdict=verdict, severity=severity, severity_status="available")
+        ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8, severity=severity)
+
+
+def test_flagged_verdict_requires_severity_when_omitted():
+    with pytest.raises(ValidationError):
+        ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8)
