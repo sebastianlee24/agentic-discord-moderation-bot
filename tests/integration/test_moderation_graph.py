@@ -61,8 +61,16 @@ def disable_question_agent(monkeypatch):
     async def unused_question_agent(state: dict) -> dict:
         raise AssertionError("question agent should not run")
 
+    async def fake_moderation(agent, message, outcome):
+        outcome.agent_status = "completed"
+        outcome.deletion_started = True
+        outcome.deletion_status = "deleted"
+        outcome.dm_status = "delivered"
+        return outcome
+
     monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: unused_question_agent)
+    monkeypatch.setattr(graph_module, "handle_moderation", fake_moderation)
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
@@ -88,12 +96,15 @@ def test_flagged_then_clean_uses_current_message(case: dict, disable_question_ag
 
     assert first["moderation_flag"].verdict == case["expected_first_verdict"]
     assert first["triage_result"] is None
-    assert first["response"] == "Please be respectful."
+    assert first["response"] is None
+    assert first["moderation_outcome"].deletion_status == "deleted"
+    assert first["moderation_outcome"].dm_status == "delivered"
     assert second["moderation_flag"].verdict == case["expected_later_verdict"]
     assert second["triage_result"].path == "none"
     assert second["response"] is None
+    assert second["moderation_outcome"] is None
     assert [messages[-1].content for messages in llm.triage.calls] == [case["clean_message"]]
-    assert llm.responses == 1
+    assert llm.responses == 0
     assert [messages[-1].content for messages in llm.moderation.calls] == [
         case["flagged_message"],
         case["clean_message"],
