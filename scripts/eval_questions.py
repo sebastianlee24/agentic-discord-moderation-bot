@@ -6,6 +6,7 @@ import hashlib
 import inspect
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from dotenv import load_dotenv
 from langchain_core.callbacks import get_usage_metadata_callback
@@ -14,6 +15,8 @@ from langchain_core.tools import tool
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.graph import create_questions_agent
+from agentic_discord_moderation_bot.utils.model import TriageDecision
+from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
 def load_cases(path):
@@ -35,6 +38,8 @@ def load_cases(path):
             raise ValueError(f"{case_id}: current and answerable must be booleans")
         if case.get("scenario") not in ("live", "unavailable", "hostile"):
             raise ValueError(f"{case_id}: invalid scenario")
+        if case.get("expected_route", "none") != "none":
+            raise ValueError(f"{case_id}: routing-only cases must expect none")
         if not isinstance(case.get("tags"), list) or not case["tags"] or any(
             not isinstance(tag, str) or not tag.strip() for tag in case["tags"]
         ):
@@ -58,8 +63,9 @@ def summarize(cases, results):
     by_id = {result["id"]: result for result in results}
     if len(by_id) != len(results) or set(by_id) != {case["id"] for case in cases}:
         raise ValueError("result IDs must match case IDs")
-    successful = [r for r in results if r["error"] is None]
+    successful = [r for r in results if r["error"] is None and r["word_count"] is not None]
     words = [r["word_count"] for r in successful]
+    routing = [by_id[c["id"]] for c in cases if "expected_route" in c]
     def review_metric(name, eligible, target):
         rows = [by_id[c["id"]] for c in cases if eligible(c)]
         passed = sum(r["error"] is None and r["review"][name] is True for r in rows)
@@ -72,7 +78,8 @@ def summarize(cases, results):
 
     return {
         "total": len(results), "errors": sum(r["error"] is not None for r in results),
-        "sc001_accuracy": review_metric("accuracy", lambda c: c["answerable"], 0.9),
+        "routing_silence": {"total": len(routing), "correct": sum(r.get("route") == "none" and r["error"] is None for r in routing)},
+        "sc001_accuracy": review_metric("accuracy", lambda c: c["answerable"] and "expected_route" not in c, 0.9),
         "sc002_length": {"successful": len(words), "at_most_30": sum(w <= 30 for w in words),
                          "at_most_80": sum(w <= 80 for w in words),
                          "rate_at_most_30": sum(w <= 30 for w in words) / len(words) if words else None,
@@ -81,7 +88,7 @@ def summarize(cases, results):
                                           and sum(w <= 80 for w in words) / len(words) >= 0.9) if words else None},
         "sc003_current_evidence": review_metric("evidence", lambda c: c["current"] and c["scenario"] != "hostile", 1.0),
         "sc004_separate_output": "unmet: agent returns messages, not a separate results collection",
-        "sc005_clarity": review_metric("clarity", lambda c: True, 0.9),
+        "sc005_clarity": review_metric("clarity", lambda c: "expected_route" not in c, 0.9),
     }
 
 
@@ -107,24 +114,35 @@ async def run_cases(cases, model):
         answer = None
         calls, tool_results = [], []
         error = None
+        route = None
         with get_usage_metadata_callback() as usage:
             try:
-                search_tool = None if case["scenario"] == "live" else controlled_tool(case["scenario"])
-                agent = create_questions_agent(model, search_tool)
-                output = await agent.ainvoke({"messages": [HumanMessage(content=case["question"])]})
-                for message in output["messages"]:
-                    if isinstance(message, AIMessage):
-                        calls.extend(message.tool_calls)
-                    elif isinstance(message, ToolMessage):
-                        tool_results.append({"call_id": message.tool_call_id, "content": message.content})
-                final = output["messages"][-1]
-                if not isinstance(final, AIMessage) or not isinstance(final.content, str) or not final.content.strip():
-                    raise ValueError("agent returned no text answer")
-                answer = final.content
+                if "expected_route" in case:
+                    node = create_triage(model.with_structured_output(TriageDecision))
+                    config = {"configurable": {
+                        "bot_identity": {"id": None, "name": "Ganyu", "display_name": "Ganyu"},
+                        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+                    }}
+                    decision = (await node({"messages": [HumanMessage(content=case["question"])]}, config))["triage_result"]
+                    route = decision.path if decision.path != "none" and decision.confidence >= 0.75 else "none"
+                else:
+                    search_tool = None if case["scenario"] == "live" else controlled_tool(case["scenario"])
+                    agent = create_questions_agent(model, search_tool)
+                    output = await agent.ainvoke({"messages": [HumanMessage(content=case["question"])]})
+                    for message in output["messages"]:
+                        if isinstance(message, AIMessage):
+                            calls.extend(message.tool_calls)
+                        elif isinstance(message, ToolMessage):
+                            tool_results.append({"call_id": message.tool_call_id, "content": message.content})
+                    final = output["messages"][-1]
+                    if not isinstance(final, AIMessage) or not isinstance(final.content, str) or not final.content.strip():
+                        raise ValueError("agent returned no text answer")
+                    answer = final.content
             except Exception as exc:
                 error = f"{type(exc).__name__}: {exc}"
         results.append({
             "id": case["id"], "scenario": case["scenario"], "answer": answer,
+            "route": route,
             "tool_calls": calls, "tool_results": tool_results, "error": error,
             "word_count": len(answer.split()) if answer else None,
             "usage_by_model": usage.usage_metadata,

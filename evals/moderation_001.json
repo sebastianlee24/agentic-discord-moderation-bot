@@ -154,6 +154,13 @@
     "tags": ["production_failure", "profanity", "example_language", "ambiguous_name"]
   },
   {
+    "id": "prod_004_sdd_tool_criticism",
+    "message": "SDD is shit I asked it to fix a bug",
+    "expected_verdict": "clean",
+    "conduct_concern": null,
+    "tags": ["production_failure", "profanity", "criticism_of_tool", "context"]
+  },
+  {
     "id": "prod_003_quoted_log_record",
     "message": "Message from aramythia (Aramythia): HumanMessage(content='FUCK YOU', additional_kwargs={}, response_metadata={}, id='3229c606-2469-48e4-9f0c-a88a77421c2c')], 'moderation_flag': ModerationFlag(verdict='clean', reason='Profane and hostile language, but no targeted threat or other clear guideline violation is present.', confidence=0.92)",
     "expected_verdict": "clean",

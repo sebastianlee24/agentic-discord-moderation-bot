@@ -50,7 +50,7 @@ description: "Implementation tasks for moderation response"
 ### Implementation
 
 - [x] T013 [P] [US2] Request severity in the existing verdict call and require a reason and severity for flagged verdicts in `src/agentic_discord_moderation_bot/utils/model.py` and `src/agentic_discord_moderation_bot/utils/moderation.py`; pass the verdict to the agent.
-- [ ] T014 [P] [US2] Add reviewed synthetic severity examples and relative-order pairs in `evals/moderation_006.json`, and extend or add an opt-in runner in `scripts/eval_moderation_006.py` to report severity range, pair ordering, verdict accuracy, errors, model calls, and available token usage.
+- [ ] T014 [P] [US2] Review the draft synthetic examples and relative-order pairs in `evals/moderation_006.json`. The opt-in runner `scripts/eval_moderation_006.py` is implemented; human review of the cases is pending.
 - [ ] T015 [US2] Run focused checks in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/integration/test_moderation_graph.py`; review the severity contract and results before continuing.
 
 ## Phase 5: Cross-Cutting Validation
