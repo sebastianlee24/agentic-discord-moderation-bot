@@ -1,5 +1,7 @@
 import discord
+import logging
 import os
+import sys
 from dotenv import load_dotenv
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 
@@ -18,4 +20,5 @@ async def ping(ctx):
 
 # Run the bot
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, stream=sys.stdout, force=True)
     bot.run(TOKEN)

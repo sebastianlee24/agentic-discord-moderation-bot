@@ -125,7 +125,7 @@ def make_moderation_reader(monkeypatch, responses):
     author = SimpleNamespace(id=2, bot=False, send=AsyncMock())
     channel = SimpleNamespace(id=123)
     message = SimpleNamespace(
-        author=author, channel=channel, content="Flagged question?",
+        id=456, author=author, channel=channel, content="Flagged question?",
         reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
     )
     return reader, message
