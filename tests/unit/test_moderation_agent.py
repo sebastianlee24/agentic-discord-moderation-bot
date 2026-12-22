@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
-from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, run_moderation_agent
+from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation, run_moderation_agent
 
 
 class FakeToolModel(FakeMessagesListChatModel):
@@ -111,3 +111,48 @@ def test_reused_agent_keeps_concurrent_message_contexts_separate():
         message.delete.assert_awaited_once()
         assert outcome.agent_status == 'completed'
         assert outcome.deletion_status == 'deleted'
+
+
+def test_wrapper_sends_dm_and_falls_back_when_agent_skips_tool():
+    model = FakeToolModel(responses=[AIMessage(content='Done.')])
+    message = SimpleNamespace(
+        content='Offensive message', delete=AsyncMock(),
+        author=SimpleNamespace(send=AsyncMock(side_effect=RuntimeError('DM blocked'))),
+    )
+    outcome = ModerationOutcome(verdict=ModerationFlag(
+        verdict='flagged', reason='Harassment.', confidence=0.9,
+    ))
+
+    asyncio.run(handle_moderation(create_moderation_agent(model), message, outcome))
+
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    assert outcome.agent_status == 'failed'
+    assert outcome.deletion_status == 'deleted'
+    assert outcome.dm_status == 'failed'
+
+
+def test_wrapper_does_not_retry_unknown_in_flight_deletion(monkeypatch):
+    async def timed_out_agent(agent, message, outcome):
+        outcome.agent_status = 'timed_out'
+        outcome.deletion_started = True
+        outcome.deletion_status = 'unknown'
+        await message.delete()
+
+    monkeypatch.setattr(
+        'agentic_discord_moderation_bot.utils.moderation_agent.run_moderation_agent',
+        timed_out_agent,
+    )
+    message = SimpleNamespace(
+        content='Offensive message', delete=AsyncMock(), author=SimpleNamespace(send=AsyncMock()),
+    )
+    outcome = ModerationOutcome(verdict=ModerationFlag(
+        verdict='flagged', reason='Harassment.', confidence=0.9,
+    ))
+
+    asyncio.run(handle_moderation(object(), message, outcome))
+
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    assert outcome.deletion_status == 'unknown'
+    assert outcome.dm_status == 'delivered'

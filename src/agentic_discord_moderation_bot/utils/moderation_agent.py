@@ -8,7 +8,11 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 
 from agentic_discord_moderation_bot.utils.model import ModerationOutcome
-from agentic_discord_moderation_bot.utils.moderation_tools import ModerationContext, delete_message
+from agentic_discord_moderation_bot.utils.moderation_tools import (
+    ModerationContext,
+    delete_current_message,
+    delete_message,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -60,4 +64,35 @@ async def run_moderation_agent(
     else:
         outcome.agent_status = 'completed' if outcome.deletion_started else 'failed'
 
+    return outcome
+
+
+async def handle_moderation(
+    agent,
+    message: discord.Message,
+    outcome: ModerationOutcome,
+) -> ModerationOutcome:
+    """Run punishment and warning independently for the current flagged message."""
+    if outcome.verdict.verdict != 'flagged':
+        raise ValueError('Moderation requires a flagged verdict')
+
+    async def punish():
+        await run_moderation_agent(agent, message, outcome)
+        if not outcome.deletion_started:
+            try:
+                async with asyncio.timeout(4.0):
+                    await delete_current_message(message, outcome)
+            except TimeoutError:
+                logger.warning('Fallback message deletion timed out')
+
+    async def warn():
+        try:
+            await message.author.send(f'Your message was flagged: {outcome.verdict.reason}')
+        except Exception as exc:
+            logger.warning('Moderation warning delivery failed: %s', type(exc).__name__)
+            outcome.dm_status = 'failed'
+        else:
+            outcome.dm_status = 'delivered'
+
+    await asyncio.gather(punish(), warn())
     return outcome
