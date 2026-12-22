@@ -34,7 +34,7 @@ description: "Implementation tasks for moderation response"
 - [x] T007 [US1] Implement the independent agent/DM wrapper and deletion fallback in `src/agentic_discord_moderation_bot/utils/moderation_agent.py`; on agent termination before tool invocation invoke it once, and report unknown without retry if an in-flight outcome cannot be confirmed. Apply [data-model.md](data-model.md) `Execution results.DM` and `Execution results.deletion`.
 - [x] T008 [US1] Wire flagged verdicts to the moderation agent and clean verdicts to the existing path in `src/agentic_discord_moderation_bot/utils/graph.py`; clear per-message outcomes and ensure flagged questions and agent scratch messages do not reach public synthesis.
 - [x] T009 [US1] Update `src/agentic_discord_moderation_bot/cogs/reader.py` to expose action and agent failures for operational handling while preserving ordinary public replies and never posting a public moderation warning.
-- [ ] T010 [US1] Run the focused fake-based checks in `tests/unit/test_moderation_tools.py`, `tests/unit/test_reader.py`, and `tests/integration/test_reader_graph.py`; review the removal/DM behavior before proceeding.
+- [x] T010 [US1] Run the focused fake-based checks in `tests/unit/test_moderation_tools.py`, `tests/unit/test_reader.py`, and `tests/integration/test_reader_graph.py`; review the removal/DM behavior before proceeding.
 
 ## Phase 4: User Story 2 — Rate severity (P2)
 
@@ -44,8 +44,8 @@ description: "Implementation tasks for moderation response"
 
 ### Tests
 
-- [ ] T011 [P] [US2] Extend `tests/unit/test_moderation_flag.py` and `tests/unit/test_moderation_node.py` to exercise independent verdict/severity validation, clean results, missing/non-finite/out-of-range severity, and unparseable provider responses.
-- [ ] T012 [P] [US2] Extend `tests/integration/test_moderation_graph.py` to verify severity is passed to the agent and a valid flagged verdict still attempts deletion and warning when its severity is invalid.
+- [x] T011 [P] [US2] Extend `tests/unit/test_moderation_flag.py` and `tests/unit/test_moderation_node.py` to exercise independent verdict/severity validation, clean results, missing/non-finite/out-of-range severity, and unparseable provider responses.
+- [x] T012 [P] [US2] Extend `tests/integration/test_moderation_graph.py` to verify severity is passed to the agent and a valid flagged verdict still attempts deletion and warning when its severity is invalid.
 
 ### Implementation
 

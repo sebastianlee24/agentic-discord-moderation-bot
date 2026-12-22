@@ -61,3 +61,42 @@ def test_moderation_check_ignores_earlier_messages_and_verdict(fake_structured_m
     assert len(sent_messages) == 2
     assert isinstance(sent_messages[1], HumanMessage)
     assert sent_messages[1].content == "Good morning, everyone."
+
+
+@pytest.mark.parametrize(
+    ("severity", "expected_status", "expected_score"),
+    [(0.0, "available", 0.0), (1.0, "available", 1.0),
+     (None, "unavailable", None), ("missing", "unavailable", None), ("invalid", "invalid", None),
+     (float("nan"), "invalid", None), (1.1, "invalid", None)],
+)
+def test_moderation_check_validates_severity_independently(
+    fake_structured_model, severity, expected_status, expected_score,
+):
+    fake_structured_model.result = {
+        "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9,
+    }
+    if severity != "missing":
+        fake_structured_model.result["severity"] = severity
+    update = asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+        {"messages": [HumanMessage(content="Flagged message")]}, {},
+    ))
+    assert update["moderation_flag"].verdict == "flagged"
+    assert update["severity"] == expected_score
+    assert update["severity_status"] == expected_status
+
+
+def test_clean_verdict_has_no_severity(fake_structured_model):
+    fake_structured_model.result = {"verdict": "clean", "confidence": 0.9, "severity": 0.6}
+    update = asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+        {"messages": [HumanMessage(content="Hello")]}, {},
+    ))
+    assert update["moderation_flag"].verdict == "clean"
+    assert update["severity"] is None
+
+
+def test_unparseable_model_output_does_not_produce_a_verdict(fake_structured_model):
+    fake_structured_model.result = "not a structured response"
+    with pytest.raises((ValidationError, ValueError)):
+        asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+            {"messages": [HumanMessage(content="Hello")]}, {},
+        ))

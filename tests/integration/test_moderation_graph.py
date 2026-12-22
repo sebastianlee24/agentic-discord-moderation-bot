@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 import json
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -149,3 +150,38 @@ def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
     ))
 
     assert result["moderation_outcome"] is None
+
+
+@pytest.mark.parametrize(
+    ("severity", "expected_score", "expected_status"),
+    [(0.7, 0.7, "available"), ("invalid", None, "invalid")],
+)
+def test_severity_reaches_agent_and_flagged_message_is_handled(
+    monkeypatch, severity, expected_score, expected_status,
+):
+    case = CASES[0]
+    llm = FakeGraphModel(case)
+    llm.moderation.results[case["flagged_message"]] = {
+        "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9,
+        "severity": severity,
+    }
+    agent = SimpleNamespace(ainvoke=AsyncMock(return_value={}))
+    monkeypatch.setattr(graph_module, "create_moderation_agent", lambda model: agent)
+    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
+    monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: lambda state: {})
+    message = SimpleNamespace(
+        content=case["flagged_message"], delete=AsyncMock(),
+        author=SimpleNamespace(send=AsyncMock()),
+    )
+    app = graph_module.create_graph(llm)
+    result = asyncio.run(app.ainvoke(
+        {"messages": [HumanMessage(content=message.content)]},
+        {"configurable": {"thread_id": "severity-test", "message_ctx": message}},
+    ))
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    agent_input = json.loads(agent.ainvoke.await_args.args[0]["messages"][0].content)
+    assert agent_input["severity"] == expected_score
+    assert agent_input["severity_status"] == expected_status
+    assert result["moderation_outcome"].severity == expected_score
+    assert result["moderation_outcome"].severity_status == expected_status

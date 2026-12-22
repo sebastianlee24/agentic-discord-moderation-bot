@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from agentic_discord_moderation_bot.utils.model import ModerationFlag
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
 
 
 @pytest.mark.parametrize(
@@ -59,3 +59,18 @@ def test_confidence_outside_boundaries_is_invalid(confidence: float) -> None:
 def test_unknown_verdict_is_invalid() -> None:
     with pytest.raises(ValidationError):
         ModerationFlag(verdict="uncertain", reason=None, confidence=0.8)
+
+
+@pytest.mark.parametrize("severity", [0.0, 1.0, 0.6])
+def test_outcome_keeps_severity_distinct_from_confidence(severity):
+    verdict = ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8)
+    outcome = ModerationOutcome(verdict=verdict, severity=severity, severity_status="available")
+    assert outcome.severity == severity
+    assert outcome.verdict.confidence == 0.8
+
+
+@pytest.mark.parametrize("severity", [-0.1, 1.1, float("nan"), float("inf")])
+def test_outcome_rejects_invalid_severity(severity):
+    verdict = ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.8)
+    with pytest.raises(ValidationError):
+        ModerationOutcome(verdict=verdict, severity=severity, severity_status="available")
