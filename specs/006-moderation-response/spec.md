@@ -1,6 +1,6 @@
 # Feature Specification: Moderation Response
 
-**Feature Branch**: Not yet created
+**Feature Branch**: `006-moderation-response`
 **Created**: 2026-12-19
 **Status**: Draft
 **Input**: Privately warn users, rate offense severity from 0 to 1, and delete offensive messages.
@@ -47,7 +47,7 @@ As a moderator, I want each offense rated for severity so that future punishment
 
 - **FR-001**: For each valid flagged verdict, the system MUST attempt to delete the associated message and send its author one brief private warning identifying the conduct concern.
 - **FR-002**: The warning MUST be visible only to the author; the bot MUST NOT post a public moderation warning.
-- **FR-003**: Private warning delivery MUST use [NEEDS CLARIFICATION: What private delivery method should be used for ordinary messages?].
+- **FR-003**: Private warning delivery MUST use a direct message to the author.
 - **FR-004**: For each flagged message, the system MUST assess severity as a numeric value between 0 and 1 inclusive, with higher values indicating greater seriousness. Severity MUST be distinct from verdict confidence.
 - **FR-005**: The severity score MUST be associated with the current flagged message and available to the calling workflow; it MUST NOT select additional punishments in this feature.
 - **FR-006**: Clean messages MUST NOT be deleted, warned, or assigned an offense severity by this feature.
@@ -75,5 +75,6 @@ As a moderator, I want each offense rated for severity so that future punishment
 - Spec 001 defines the verdict; spec 004 hands flagged messages to this separate response capability. The existing confidence score is not a severity score.
 - This feature applies to human-authored text messages in the target server. The bot needs permission to delete messages and a functioning private delivery channel.
 - The score is used for future proportional punishments; choosing or applying those punishments is outside this feature.
+- Prioritize response speed, then model cost, while retaining the verdict and severity evaluation targets below. A direct message can persist and may be blocked; do not substitute a public warning on delivery failure.
 - Message content and scores are processed for moderation; no new persistent storage is required. Any later retention and access policy belongs to a separate data specification.
 - Success targets are goals for evaluation, not claims about current behavior.
