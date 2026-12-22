@@ -69,3 +69,25 @@ def test_deletion_tool_records_actual_result(message, flagged_outcome, error, st
     message.delete.assert_awaited_once_with()
     assert flagged_outcome.deletion_started is True
     assert flagged_outcome.deletion_status == status
+
+
+def test_cancelled_deletion_stays_unknown_and_is_not_retried(message, flagged_outcome):
+    async def run():
+        started = asyncio.Event()
+
+        async def delete():
+            started.set()
+            await asyncio.Event().wait()
+
+        message.delete.side_effect = delete
+        tool = deletion_tool(message, flagged_outcome)
+        task = asyncio.create_task(tool.ainvoke({}))
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert await tool.ainvoke({}) == "unknown"
+
+    asyncio.run(run())
+    message.delete.assert_awaited_once()
+    assert flagged_outcome.deletion_status == "unknown"

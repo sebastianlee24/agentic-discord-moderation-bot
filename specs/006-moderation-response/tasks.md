@@ -29,7 +29,7 @@ description: "Implementation tasks for moderation response"
 
 ### Implementation
 
-- [ ] T005 [US1] Implement the async current-message deletion tool in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`; use trusted runtime message context and the [data-model.md](data-model.md) `Execution results.deletion` states, never a model-selected target.
+- [x] T005 [US1] Implement the async current-message deletion tool in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`; use trusted runtime message context and the [data-model.md](data-model.md) `Execution results.deletion` states, never a model-selected target.
 - [ ] T006 [US1] Implement the bounded ReAct moderation agent and its isolated scratch state in `src/agentic_discord_moderation_bot/utils/moderation_agent.py`; supply the verdict and available severity, instruct it to invoke deletion for each flagged message, and expose confirmed tool outcomes rather than agent claims.
 - [ ] T007 [US1] Implement the independent agent/DM wrapper and deletion fallback in `src/agentic_discord_moderation_bot/utils/moderation_agent.py`; on agent termination before tool invocation invoke it once, and report unknown without retry if an in-flight outcome cannot be confirmed. Apply [data-model.md](data-model.md) `Execution results.DM` and `Execution results.deletion`.
 - [ ] T008 [US1] Wire flagged verdicts to the moderation agent and clean verdicts to the existing path in `src/agentic_discord_moderation_bot/utils/graph.py`; clear per-message outcomes and ensure flagged questions and agent scratch messages do not reach public synthesis.
