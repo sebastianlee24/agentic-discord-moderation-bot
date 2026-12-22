@@ -1,5 +1,4 @@
 import asyncio
-from importlib import import_module
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -7,6 +6,7 @@ import discord
 import pytest
 
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
+from agentic_discord_moderation_bot.utils.moderation_tools import delete_current_message, delete_message
 
 
 @pytest.fixture
@@ -21,18 +21,10 @@ def message():
     return SimpleNamespace(id=42, delete=AsyncMock())
 
 
-def deletion_tool(message, outcome):
-    module = import_module("agentic_discord_moderation_bot.utils.moderation_tools")
-    return module.create_deletion_tool(message, outcome)
-
-
 def test_deletion_tool_uses_only_bound_message(message, flagged_outcome):
     other_message = SimpleNamespace(id=99, delete=AsyncMock())
-    tool = deletion_tool(message, flagged_outcome)
-
-    assert "message_id" not in tool.args
-    assert "target" not in tool.args
-    asyncio.run(tool.ainvoke({}))
+    assert delete_message.tool_call_schema.model_json_schema().get("properties", {}) == {}
+    asyncio.run(delete_current_message(message, flagged_outcome))
 
     message.delete.assert_awaited_once_with()
     other_message.delete.assert_not_awaited()
@@ -42,10 +34,8 @@ def test_deletion_tool_uses_only_bound_message(message, flagged_outcome):
 
 def test_deletion_tool_refuses_clean_verdict(message):
     outcome = ModerationOutcome(verdict=ModerationFlag(verdict="clean", confidence=0.9))
-    tool = deletion_tool(message, outcome)
-
     try:
-        asyncio.run(tool.ainvoke({}))
+        asyncio.run(delete_current_message(message, outcome))
     except (ValueError, PermissionError):
         pass
 
@@ -62,9 +52,7 @@ def test_deletion_tool_refuses_clean_verdict(message):
 )
 def test_deletion_tool_records_actual_result(message, flagged_outcome, error, status):
     message.delete.side_effect = error
-    tool = deletion_tool(message, flagged_outcome)
-
-    asyncio.run(tool.ainvoke({}))
+    asyncio.run(delete_current_message(message, flagged_outcome))
 
     message.delete.assert_awaited_once_with()
     assert flagged_outcome.deletion_started is True
@@ -80,13 +68,12 @@ def test_cancelled_deletion_stays_unknown_and_is_not_retried(message, flagged_ou
             await asyncio.Event().wait()
 
         message.delete.side_effect = delete
-        tool = deletion_tool(message, flagged_outcome)
-        task = asyncio.create_task(tool.ainvoke({}))
+        task = asyncio.create_task(delete_current_message(message, flagged_outcome))
         await started.wait()
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
-        assert await tool.ainvoke({}) == "unknown"
+        assert await delete_current_message(message, flagged_outcome) == "unknown"
 
     asyncio.run(run())
     message.delete.assert_awaited_once()
