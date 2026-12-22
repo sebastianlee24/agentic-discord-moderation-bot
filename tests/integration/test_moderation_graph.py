@@ -7,7 +7,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils import graph as graph_module
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
 
 
 CASES_PATH = Path(__file__).resolve().parents[2] / "evals" / "moderation_001_sequences.json"
@@ -115,3 +115,26 @@ def test_moderation_failure_stops_compiled_graph(disable_question_agent, fake_st
 
     assert llm.triage.calls == []
     assert llm.responses == 0
+
+
+def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
+    case = CASES[0]
+    app = graph_module.create_graph(FakeGraphModel(case))
+    outcome = ModerationOutcome(
+        verdict=ModerationFlag(verdict="flagged", reason="Conduct violation.", confidence=0.9),
+        deletion_started=True,
+        deletion_status="deleted",
+        dm_status="delivered",
+    )
+    config = {"configurable": {
+        "thread_id": "outcome-reset",
+        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
+        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+    }}
+
+    result = asyncio.run(app.ainvoke(
+        {"messages": [HumanMessage(content=case["clean_message"])], "moderation_outcome": outcome},
+        config,
+    ))
+
+    assert result["moderation_outcome"] is None

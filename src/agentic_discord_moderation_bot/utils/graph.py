@@ -62,6 +62,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     def reset_state(state: BasicBotState) -> dict:
         return {
             "moderation_flag": None,
+            "moderation_outcome": None,
             "triage_result": None,
             "is_question": None,
             "needs_internet": None,

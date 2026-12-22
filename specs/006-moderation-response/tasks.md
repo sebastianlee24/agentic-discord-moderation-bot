@@ -10,11 +10,11 @@ description: "Implementation tasks for moderation response"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the existing environment and capture the current verdict evaluation and timing baseline described in `specs/006-moderation-response/quickstart.md`; record available model, prompt, calls, tokens, sample sizes, errors, and timings without claiming missing historical metrics.
+- [x] T001 Waived by the user: no baseline research or timing measurement is needed now.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Define per-message moderation outcome and reset behavior in `src/agentic_discord_moderation_bot/utils/model.py` and `src/agentic_discord_moderation_bot/utils/state.py`, including [data-model.md](data-model.md) `Moderation outcome` and `Execution results` and their deletion and DM status fields; keep agent messages out of shared conversation history.
+- [x] T002 Define per-message moderation outcome and reset behavior in `src/agentic_discord_moderation_bot/utils/model.py` and `src/agentic_discord_moderation_bot/utils/state.py`, including [data-model.md](data-model.md) `Moderation outcome` and `Execution results` and their deletion and DM status fields; keep agent messages out of shared conversation history.
 
 ## Phase 3: User Story 1 — Remove violations and warn privately (P1)
 

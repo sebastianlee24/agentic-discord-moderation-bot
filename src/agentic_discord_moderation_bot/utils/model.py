@@ -20,6 +20,24 @@ class ModerationFlag(BaseModel):
         return self
 
 
+class ModerationOutcome(BaseModel):
+    verdict: ModerationFlag
+    severity: float | None = Field(default=None, ge=0.0, le=1.0, allow_inf_nan=False)
+    severity_status: Literal['available', 'unavailable', 'invalid'] = 'unavailable'
+    agent_status: Literal['completed', 'failed', 'timed_out'] | None = None
+    deletion_started: bool = False
+    deletion_status: Literal['deleted', 'already_absent', 'failed', 'unknown'] | None = None
+    dm_status: Literal['delivered', 'failed'] | None = None
+
+    @model_validator(mode='after')
+    def validate_severity(self) -> Self:
+        if (self.severity_status == 'available') != (self.severity is not None):
+            raise ValueError('severity is required only when available')
+        if self.verdict.verdict == 'clean' and self.severity is not None:
+            raise ValueError('clean verdict cannot have offense severity')
+        return self
+
+
 class TriageDecision(BaseModel):
     path: Literal['question', 'moderation_command', 'none'] = Field(
         description=(
