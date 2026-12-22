@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import pytest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableLambda
@@ -96,3 +97,110 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
     assert second["messages"][:-1] == first["messages"]
     assert isinstance(second["messages"][-1], HumanMessage)
     assert second["messages"][-1].content == chat.content
+
+
+class FakeModerationModel(FakeReaderModel):
+    def with_structured_output(self, schema, **kwargs):
+        if schema is ModerationFlag:
+            return RunnableLambda(lambda messages: ModerationFlag(
+                verdict="flagged" if messages[-1].content.startswith("Flagged") else "clean",
+                reason="Harassment." if messages[-1].content.startswith("Flagged") else None,
+                confidence=0.9,
+            ))
+        return super().with_structured_output(schema, **kwargs)
+
+
+def make_moderation_reader(monkeypatch, responses):
+    @tool
+    def search(query: str) -> str:
+        """Search for public information."""
+        return "No results."
+
+    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    model = FakeModerationModel(responses=responses)
+    reader = Reader(SimpleNamespace(
+        user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
+        ai=SimpleNamespace(llm=model),
+    ))
+    author = SimpleNamespace(id=2, bot=False, send=AsyncMock())
+    channel = SimpleNamespace(id=123)
+    message = SimpleNamespace(
+        author=author, channel=channel, content="Flagged question?",
+        reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
+    )
+    return reader, message
+
+
+def delete_call():
+    return AIMessage(content="", tool_calls=[{
+        "name": "delete_message", "args": {}, "id": "delete-1", "type": "tool_call",
+    }])
+
+
+@pytest.mark.parametrize("failure", [None, "delete", "dm"])
+def test_flagged_message_actions_are_independent_and_private(monkeypatch, failure):
+    reader, message = make_moderation_reader(monkeypatch, [delete_call(), AIMessage(content="Done.")])
+    if failure == "delete":
+        message.delete.side_effect = RuntimeError("delete failed")
+    if failure == "dm":
+        message.author.send.side_effect = RuntimeError("DM failed")
+
+    async def run():
+        await reader.on_message(message)
+        return (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
+
+    result = asyncio.run(run())
+
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    assert "Harassment" in message.author.send.await_args.args[0]
+    message.reply.assert_not_awaited()
+    assert result["moderation_outcome"].deletion_status == ("failed" if failure == "delete" else "deleted")
+    assert result["moderation_outcome"].dm_status == ("failed" if failure == "dm" else "delivered")
+    assert result["response"] is None
+    assert all(not isinstance(item, (AIMessage, ToolMessage)) for item in result["messages"])
+
+
+def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monkeypatch):
+    reader, message = make_moderation_reader(monkeypatch, [AIMessage(content="Done.")])
+    clean = SimpleNamespace(
+        author=message.author, channel=message.channel, content="Hello.",
+        reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
+    )
+
+    async def run():
+        await reader.on_message(message)
+        first = (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
+        await reader.on_message(clean)
+        second = (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
+        return first, second
+
+    first, second = asyncio.run(run())
+
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    clean.delete.assert_not_awaited()
+    clean.reply.assert_not_awaited()
+    assert first["moderation_outcome"].agent_status == "failed"
+    assert first["moderation_outcome"].deletion_status == "deleted"
+    assert second["moderation_outcome"] is None
+
+
+def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
+    reader, message = make_moderation_reader(monkeypatch, [delete_call(), AIMessage(content="Done.")])
+
+    async def never_finishes():
+        await asyncio.Event().wait()
+
+    message.delete.side_effect = never_finishes
+
+    async def run():
+        await asyncio.wait_for(reader.on_message(message), timeout=5)
+        return (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
+
+    result = asyncio.run(run())
+
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    assert result["moderation_outcome"].deletion_status == "unknown"
+    assert result["moderation_outcome"].agent_status == "timed_out"

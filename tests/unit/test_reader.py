@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from agentic_discord_moderation_bot.cogs import reader as reader_module
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
 
 
 @pytest.fixture
@@ -90,3 +91,18 @@ def test_reply_delivery_failure_propagates(reader, message):
         asyncio.run(reader.on_message(message))
 
     message.reply.assert_awaited_once_with("Hello there!")
+
+
+def test_flagged_outcome_never_posts_a_public_reply(reader, message):
+    reader.graph.ainvoke.return_value = {
+        "response": "This is a private warning.",
+        "moderation_outcome": ModerationOutcome(
+            verdict=ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.9),
+            agent_status="completed", deletion_started=True,
+            deletion_status="deleted", dm_status="delivered",
+        ),
+    }
+
+    asyncio.run(reader.on_message(message))
+
+    message.reply.assert_not_awaited()

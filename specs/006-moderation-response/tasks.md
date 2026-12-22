@@ -24,8 +24,8 @@ description: "Implementation tasks for moderation response"
 
 ### Tests
 
-- [ ] T003 [P] [US1] Add focused deletion-tool tests in `tests/unit/test_moderation_tools.py` for trusted current-message targeting, flagged-verdict gating, deleted/already absent/failed results, and invocation tracking.
-- [ ] T004 [P] [US1] Add graph and reader tests in `tests/integration/test_reader_graph.py` and `tests/unit/test_reader.py` for flagged/clean routing, private DM, no public warning, independent failures, per-message reset, bounded agent execution, fallback before invocation, and unknown in-flight deletion without duplicate attempts.
+- [x] T003 [P] [US1] Add focused deletion-tool tests in `tests/unit/test_moderation_tools.py` for trusted current-message targeting, flagged-verdict gating, deleted/already absent/failed results, and invocation tracking.
+- [x] T004 [P] [US1] Add graph and reader tests in `tests/integration/test_reader_graph.py` and `tests/unit/test_reader.py` for flagged/clean routing, private DM, no public warning, independent failures, per-message reset, bounded agent execution, fallback before invocation, and unknown in-flight deletion without duplicate attempts.
 
 ### Implementation
 
