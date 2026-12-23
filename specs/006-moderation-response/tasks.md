@@ -50,13 +50,21 @@ description: "Implementation tasks for moderation response"
 ### Implementation
 
 - [x] T013 [P] [US2] Request severity in the existing verdict call and require a reason and severity for flagged verdicts in `src/agentic_discord_moderation_bot/utils/model.py` and `src/agentic_discord_moderation_bot/utils/moderation.py`; pass the verdict to the agent.
-- [ ] T014 [P] [US2] Review the draft synthetic examples and relative-order pairs in `evals/moderation_006.json`. The opt-in runner `scripts/eval_moderation_006.py` is implemented; human review of the cases is pending.
-- [ ] T015 [US2] Run focused checks in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/integration/test_moderation_graph.py`; review the severity contract and results before continuing.
+- [x] T014 [P] [US2] Review the draft synthetic examples and relative-order pairs in `evals/moderation_006.json`. The user accepted the cases on 2026-12-23.
+- [x] T015 [US2] Run focused checks in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/integration/test_moderation_graph.py`; review the severity contract and results before continuing.
+
+T014 review (2026-12-23): 24 cases and 10 valid pairs; all pairs contrast a direct insult with a more serious threat, privacy violation, account theft, or coordinated harassment. The cases are repetitive and cover clear extremes; intermediate severities remain underrepresented. The user accepted the cases.
+
+T015 (2026-12-23): 46 focused tests passed. The model requires severity for flagged verdicts, but currently permits a non-null severity for clean verdicts despite the spec expecting no score for clean messages.
 
 ## Phase 5: Cross-Cutting Validation
 
-- [ ] T016 Execute the opt-in reviewed model and agent evaluation described in `specs/006-moderation-response/quickstart.md`; record verdict and severity metrics, agent tool selection, failures, latency distributions, sample sizes, model versions, and costs where available in `evals/results/`.
-- [ ] T017 Run the targeted offline suite and, when credentials and server permissions are available, the controlled Discord deletion/DM smoke test described in `specs/006-moderation-response/quickstart.md`; record actual results and any blockers in `specs/006-moderation-response/quickstart.md`.
+- [x] T016 Execute the opt-in reviewed model and agent evaluation described in `specs/006-moderation-response/quickstart.md`; record verdict and severity metrics, agent tool selection, failures, latency distributions, sample sizes, model versions, and costs where available in `evals/results/`.
+- [x] T017 Run the targeted offline suite and record its results in `specs/006-moderation-response/quickstart.md`. Live Discord testing is excluded at the user's request.
+
+T016 (2026-12-23): `gpt-6-luna` verdict evaluation: 24/24 correct, 20/20 valid flagged scores, 10/10 severity pairs ordered, zero errors; 20,728 tokens. Separate agent evaluation with mocked Discord deletion and fixed severity 0.5: 20/20 selected deletion, zero errors or timeouts; agent-only p50 1.605s, p95 2.558s, 9,374 tokens. Reports: `evals/results/moderation_006_20261223T160657Z.json` and `evals/results/moderation_agent_006_20261223T160837Z.json`. Dollar cost and verdict-call latency distributions were not captured.
+
+T017 (2026-12-23): 77 targeted offline tests passed, with four thread-ID serialization warnings. The user reported functionality working in a test server and subsequently excluded live Discord testing. No independently recorded live smoke test was run.
 
 ## Dependencies & Execution Order
 
@@ -67,4 +75,4 @@ description: "Implementation tasks for moderation response"
 
 ## Implementation Strategy
 
-Review the deletion tool, agent routing, and DM handling as separate steps. Validate severity in the existing verdict call. Finish with representative evaluations and the integration smoke test; record results rather than assuming performance or accuracy.
+Review the deletion tool, agent routing, and DM handling as separate steps. Validate severity in the existing verdict call. Finish with representative evaluations and offline integration tests; record results rather than assuming performance or accuracy.
