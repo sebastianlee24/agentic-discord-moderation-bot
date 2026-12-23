@@ -17,7 +17,7 @@ Existing moderation workflow provides the foundation; no separate prerequisite t
 **Independent validation**: Unit-test the timeout tool, then use higher-severity cases in the existing evaluation to inspect all three actions, duration, reason, and failure handling.
 
 - [x] T001 [P] [US1] Add focused timeout-tool unit tests in `tests/unit/test_moderation_tools.py` for current-author targeting, valid and invalid inputs, failed Discord calls, and cancellation without duplicate attempts; confirm they fail before implementation.
-- [ ] T002 [US1] Extend `src/agentic_discord_moderation_bot/utils/model.py` with timeout state as specified by [data-model.md](data-model.md) `ModerationOutcome.timeout state`, retaining existing outcomes and distinguishing unselected, unknown, success, and failure.
+- [x] T002 [US1] Extend `src/agentic_discord_moderation_bot/utils/model.py` with timeout state as specified by [data-model.md](data-model.md) `ModerationOutcome.timeout state`, retaining existing outcomes and distinguishing unselected, unknown, success, and failure.
 - [ ] T003 [US1] Implement the timeout tool in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`, using [data-model.md](data-model.md) `ModerationFlag.verdict`, `ModerationFlag.severity`, `Timeout request.minutes`, `Timeout request.reason`, and `Timeout request.target`: validate before calling the current author's `timeout_for` with a minute-based `timedelta`; record failures and avoid duplicate in-flight attempts. Run the timeout unit tests from T001.
 
 **Review checkpoint**: Review the tool and its unit tests before agent integration.

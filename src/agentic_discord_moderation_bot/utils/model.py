@@ -32,6 +32,8 @@ class ModerationOutcome(BaseModel):
     deletion_started: bool = False
     deletion_status: Literal['deleted', 'already_absent', 'failed', 'unknown'] | None = None
     dm_status: Literal['delivered', 'failed'] | None = None
+    timeout_started: bool = False
+    timeout_status: Literal['timed_out', 'failed', 'rejected', 'unknown'] | None = None
 
 class TriageDecision(BaseModel):
     path: Literal['question', 'moderation_command', 'none'] = Field(
