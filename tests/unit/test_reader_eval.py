@@ -61,7 +61,7 @@ class FakeEvalModel(FakeMessagesListChatModel):
         if messages[-1].content == "Fail":
             raise RuntimeError("model unavailable")
         if messages[-1].content == "Violation":
-            return ModerationFlag(verdict="flagged", reason="Conduct violation", confidence=0.9)
+            return ModerationFlag(verdict="flagged", reason="Conduct violation", confidence=0.9, severity=0.5)
         return ModerationFlag(verdict="clean", confidence=0.9)
 
     def bind_tools(self, tools, **kwargs):

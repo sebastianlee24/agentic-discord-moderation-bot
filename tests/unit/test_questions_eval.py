@@ -3,8 +3,10 @@ import json
 
 import pytest
 from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
 
 from scripts import eval_questions
+from agentic_discord_moderation_bot.utils.model import TriageDecision
 
 
 def case():
@@ -52,6 +54,23 @@ def test_run_cases_records_answers_and_errors(monkeypatch):
     assert report["results"][0]["word_count"] == 2
     assert report["results"][1]["error"] == "RuntimeError: unavailable"
     assert report["summary"]["sc001_accuracy"]["failed"] == 1
+
+
+def test_rhetorical_case_tests_routing_without_answering(monkeypatch):
+    class Model:
+        def with_structured_output(self, schema):
+            return RunnableLambda(lambda messages: TriageDecision(path="none", confidence=0.9))
+
+    def unexpected_agent(*args):
+        raise AssertionError("routing-only case should not invoke the question agent")
+
+    monkeypatch.setattr(eval_questions, "create_questions_agent", unexpected_agent)
+    rhetorical = {**case(), "question": "i dont understand how people can vibecode", "expected_route": "none"}
+    report = asyncio.run(eval_questions.run_cases([rhetorical], Model()))
+    assert report["results"][0]["route"] == "none"
+    assert report["results"][0]["answer"] is None
+    assert report["summary"]["routing_silence"] == {"total": 1, "correct": 1}
+    assert report["summary"]["sc005_clarity"]["total"] == 0
 
 
 def test_main_saves_report_before_nonzero_exit(tmp_path, monkeypatch):

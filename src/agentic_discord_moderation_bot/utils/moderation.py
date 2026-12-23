@@ -50,7 +50,12 @@ MODERATION_SYSTEM_PROMPT = (
     "trying to communicate. A phrase that could be offensive in isolation does not make the "
     "message offensive when the full message uses it for a benign purpose, such as discussing "
     "or analyzing text. "
-    "Provide a structured output with the verdict, reason, and confidence score."
+    "Provide a structured output with the verdict, reason, and confidence score. "
+    "For flagged messages, rate severity from 0 to 1, where higher is more serious. "
+    "Severity measures seriousness, not confidence. For clean messages, set severity to null."
+    "A value closer to 0 warrants just message deletion, while a value closer to 1 warrants escalation to Discord support. "
+    "Err on the side of deletion and caution - the average offense is often just an insult or mistake, "
+    "are unintentional or harmless, and don't require escalation."
 )
 
 

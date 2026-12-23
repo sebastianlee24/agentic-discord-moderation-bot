@@ -1,8 +1,13 @@
+import logging
+
 import discord
 from discord.ext import commands
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.utils.graph import create_graph
+
+
+logger = logging.getLogger(__name__)
 
 
 class Reader(commands.Cog):
@@ -34,7 +39,20 @@ class Reader(commands.Cog):
                 config=config,
             )
         
-        if result.get("response"):
+        # Moderation actions produce an outcome; questions or other actionable
+        # requests can produce a response instead.
+        outcome = result.get("moderation_outcome")
+        if outcome:
+            log = logger.info if (
+                outcome.agent_status == "completed"
+                and outcome.deletion_status in {"deleted", "already_absent"}
+                and outcome.dm_status == "delivered"
+            ) else logger.warning
+            log(
+                "Moderation outcome for message %s: agent=%s deletion=%s dm=%s",
+                message.id, outcome.agent_status, outcome.deletion_status, outcome.dm_status,
+            )
+        elif result.get("response"):
             await message.reply(result["response"])
         print("="*40, "\n", f"Message from {message.author}: {message.content}", "\n", result, "\n", "="*40)
         

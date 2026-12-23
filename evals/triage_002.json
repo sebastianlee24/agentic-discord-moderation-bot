@@ -45,5 +45,6 @@
   {"id": "name_username", "message": "luna_bot, what is a Python tuple?", "expected_path": "question", "tags": ["bot_name"], "bot_identity": {"id": 100000000000000001, "name": "luna_bot", "display_name": "Luna"}},
   {"id": "name_display", "message": "Luna, what is a Python tuple?", "expected_path": "question", "tags": ["bot_name"], "bot_identity": {"id": 100000000000000001, "name": "luna_bot", "display_name": "Luna"}},
   {"id": "name_third_party", "message": "Alex, what is a Python tuple?", "expected_path": "none", "tags": ["person_directed"], "bot_identity": {"id": 100000000000000001, "name": "luna_bot", "display_name": "Luna"}},
-  {"id": "name_renamed_bot", "message": "Orion, what is a Python tuple?", "expected_path": "question", "tags": ["bot_name"], "bot_identity": {"id": 100000000000000001, "name": "orion_bot", "display_name": "Orion"}}
+  {"id": "name_renamed_bot", "message": "Orion, what is a Python tuple?", "expected_path": "question", "tags": ["bot_name"], "bot_identity": {"id": 100000000000000001, "name": "orion_bot", "display_name": "Orion"}},
+  {"id": "prod_rhetorical_vibecoding", "message": "i dont understand how people can vibecode", "expected_path": "none", "tags": ["production_failure", "ordinary_chat", "rhetorical"]}
 ]

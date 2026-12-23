@@ -3,6 +3,7 @@ from typing import Literal
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.memory import MemorySaver
@@ -11,8 +12,9 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.graph.state import CompiledStateGraph
 
 from agentic_discord_moderation_bot.utils.state import BasicBotState
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
 from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
+from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -58,10 +60,12 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     moderation_llm = llm.with_structured_output(ModerationFlag)
     triage_llm = llm.with_structured_output(TriageDecision)
     questions_agent = create_questions_agent(llm)
+    moderation_agent = create_moderation_agent(llm)
 
     def reset_state(state: BasicBotState) -> dict:
         return {
             "moderation_flag": None,
+            "moderation_outcome": None,
             "triage_result": None,
             "is_question": None,
             "needs_internet": None,
@@ -70,9 +74,16 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
         }
 
 
-    def route_moderation(state: BasicBotState) -> Literal["triage", "synthesize_response"]:
+    def route_moderation(state: BasicBotState) -> Literal["triage", "handle_violation"]:
         flag: ModerationFlag = state["moderation_flag"]
-        return "synthesize_response" if flag.verdict == "flagged" else "triage"
+        return "handle_violation" if flag.verdict == "flagged" else "triage"
+
+
+    async def handle_violation(state: BasicBotState, config: RunnableConfig) -> dict:
+        message = config["configurable"]["message_ctx"]
+        outcome = ModerationOutcome(verdict=state["moderation_flag"])
+        await handle_moderation(moderation_agent, message, outcome)
+        return {"moderation_outcome": outcome}
 
 
     def route_triage(state: BasicBotState) -> Literal["analyze_question", "synthesize_response", "__end__"]:
@@ -94,8 +105,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
             content=(
                 "You are a Discord moderation assistant. "
                 "Generate a concise, friendly reply to send to the user based on the conversation and state below. "
-                "If the message was flagged as a violation, explain the issue politely. "
-                "Otherwise, respond helpfully to their message. "
+                "Respond helpfully to their message. "
                 "Do not be eager. Don't ask for followup. Just answer the question.\n\n"
                 f"State: {state_summary}"
             )
@@ -118,6 +128,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
 
     builder.add_node("reset_state", reset_state)
     builder.add_node("moderation_check", create_moderation_check(moderation_llm))
+    builder.add_node("handle_violation", handle_violation)
     builder.add_node("triage", create_triage(triage_llm))
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)
@@ -125,6 +136,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     builder.add_edge(START, "reset_state")
     builder.add_edge("reset_state", "moderation_check")
     builder.add_conditional_edges("moderation_check", route_moderation)
+    builder.add_edge("handle_violation", END)
     builder.add_conditional_edges("triage", route_triage)
     builder.add_edge("analyze_question", "synthesize_response")
     builder.add_edge("synthesize_response", END)

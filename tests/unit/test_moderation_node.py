@@ -9,7 +9,7 @@ from agentic_discord_moderation_bot.utils.model import ModerationFlag
 
 
 def test_moderation_check_sends_current_message_and_returns_verdict(fake_structured_model) -> None:
-    expected = ModerationFlag(verdict="flagged", reason="Direct harassment.", confidence=0.9)
+    expected = ModerationFlag(verdict="flagged", reason="Direct harassment.", confidence=0.9, severity=0.5)
     fake_structured_model.result = expected
     node = moderation.create_moderation_check(fake_structured_model)
 
@@ -33,7 +33,7 @@ def test_moderation_check_propagates_model_error(fake_structured_model) -> None:
 
 
 def test_moderation_check_rejects_invalid_model_result(fake_structured_model) -> None:
-    fake_structured_model.result = {"verdict": "flagged", "reason": None, "confidence": 0.9}
+    fake_structured_model.result = {"verdict": "flagged", "reason": None, "confidence": 0.9, "severity": 0.5}
     node = moderation.create_moderation_check(fake_structured_model)
 
     with pytest.raises(ValidationError):
@@ -41,7 +41,7 @@ def test_moderation_check_rejects_invalid_model_result(fake_structured_model) ->
 
 
 def test_moderation_check_ignores_earlier_messages_and_verdict(fake_structured_model) -> None:
-    previous = ModerationFlag(verdict="flagged", reason="Direct harassment.", confidence=0.9)
+    previous = ModerationFlag(verdict="flagged", reason="Direct harassment.", confidence=0.9, severity=0.5)
     current = ModerationFlag(verdict="clean", reason=None, confidence=0.9)
     fake_structured_model.result = current
     node = moderation.create_moderation_check(fake_structured_model)
@@ -61,3 +61,32 @@ def test_moderation_check_ignores_earlier_messages_and_verdict(fake_structured_m
     assert len(sent_messages) == 2
     assert isinstance(sent_messages[1], HumanMessage)
     assert sent_messages[1].content == "Good morning, everyone."
+
+
+@pytest.mark.parametrize("severity", [0.0, 1.0])
+def test_moderation_check_returns_severity_in_verdict(fake_structured_model, severity):
+    fake_structured_model.result = {
+        "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9, "severity": severity,
+    }
+    update = asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+        {"messages": [HumanMessage(content="Flagged message")]}, {},
+    ))
+    assert update["moderation_flag"].verdict == "flagged"
+    assert update["moderation_flag"].severity == severity
+
+
+def test_clean_verdict_has_no_severity(fake_structured_model):
+    fake_structured_model.result = {"verdict": "clean", "confidence": 0.9, "severity": None}
+    update = asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+        {"messages": [HumanMessage(content="Hello")]}, {},
+    ))
+    assert update["moderation_flag"].verdict == "clean"
+    assert update["moderation_flag"].severity is None
+
+
+def test_unparseable_model_output_does_not_produce_a_verdict(fake_structured_model):
+    fake_structured_model.result = "not a structured response"
+    with pytest.raises((ValidationError, ValueError)):
+        asyncio.run(moderation.create_moderation_check(fake_structured_model)(
+            {"messages": [HumanMessage(content="Hello")]}, {},
+        ))

@@ -2,12 +2,13 @@ import asyncio
 from types import SimpleNamespace
 import json
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils import graph as graph_module
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
 
 
 CASES_PATH = Path(__file__).resolve().parents[2] / "evals" / "moderation_001_sequences.json"
@@ -30,7 +31,7 @@ class FakeGraphModel:
         self.moderation = MappingStructuredModel(
             {
                 case["flagged_message"]: ModerationFlag(
-                    verdict="flagged", reason="Conduct violation.", confidence=0.9
+                    verdict="flagged", reason="Conduct violation.", confidence=0.9, severity=0.5
                 ),
                 case["clean_message"]: ModerationFlag(verdict="clean", confidence=0.9),
             }
@@ -61,8 +62,16 @@ def disable_question_agent(monkeypatch):
     async def unused_question_agent(state: dict) -> dict:
         raise AssertionError("question agent should not run")
 
+    async def fake_moderation(agent, message, outcome):
+        outcome.agent_status = "completed"
+        outcome.deletion_started = True
+        outcome.deletion_status = "deleted"
+        outcome.dm_status = "delivered"
+        return outcome
+
     monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: unused_question_agent)
+    monkeypatch.setattr(graph_module, "handle_moderation", fake_moderation)
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
@@ -88,12 +97,15 @@ def test_flagged_then_clean_uses_current_message(case: dict, disable_question_ag
 
     assert first["moderation_flag"].verdict == case["expected_first_verdict"]
     assert first["triage_result"] is None
-    assert first["response"] == "Please be respectful."
+    assert first["response"] is None
+    assert first["moderation_outcome"].deletion_status == "deleted"
+    assert first["moderation_outcome"].dm_status == "delivered"
     assert second["moderation_flag"].verdict == case["expected_later_verdict"]
     assert second["triage_result"].path == "none"
     assert second["response"] is None
+    assert second["moderation_outcome"] is None
     assert [messages[-1].content for messages in llm.triage.calls] == [case["clean_message"]]
-    assert llm.responses == 1
+    assert llm.responses == 0
     assert [messages[-1].content for messages in llm.moderation.calls] == [
         case["flagged_message"],
         case["clean_message"],
@@ -115,3 +127,53 @@ def test_moderation_failure_stops_compiled_graph(disable_question_agent, fake_st
 
     assert llm.triage.calls == []
     assert llm.responses == 0
+
+
+def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
+    case = CASES[0]
+    app = graph_module.create_graph(FakeGraphModel(case))
+    outcome = ModerationOutcome(
+        verdict=ModerationFlag(verdict="flagged", reason="Conduct violation.", confidence=0.9, severity=0.5),
+        deletion_started=True,
+        deletion_status="deleted",
+        dm_status="delivered",
+    )
+    config = {"configurable": {
+        "thread_id": "outcome-reset",
+        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
+        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+    }}
+
+    result = asyncio.run(app.ainvoke(
+        {"messages": [HumanMessage(content=case["clean_message"])], "moderation_outcome": outcome},
+        config,
+    ))
+
+    assert result["moderation_outcome"] is None
+
+
+def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
+    case = CASES[0]
+    llm = FakeGraphModel(case)
+    llm.moderation.results[case["flagged_message"]] = {
+        "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9,
+        "severity": 0.7,
+    }
+    agent = SimpleNamespace(ainvoke=AsyncMock(return_value={}))
+    monkeypatch.setattr(graph_module, "create_moderation_agent", lambda model: agent)
+    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
+    monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: lambda state: {})
+    message = SimpleNamespace(
+        content=case["flagged_message"], delete=AsyncMock(),
+        author=SimpleNamespace(send=AsyncMock()),
+    )
+    app = graph_module.create_graph(llm)
+    result = asyncio.run(app.ainvoke(
+        {"messages": [HumanMessage(content=message.content)]},
+        {"configurable": {"thread_id": "severity-test", "message_ctx": message}},
+    ))
+    message.delete.assert_awaited_once()
+    message.author.send.assert_awaited_once()
+    agent_input = json.loads(agent.ainvoke.await_args.args[0]["messages"][0].content)
+    assert agent_input["verdict"]["severity"] == 0.7
+    assert result["moderation_outcome"].verdict.severity == 0.7

@@ -10,6 +10,10 @@ class ModerationFlag(BaseModel):
         description='Non-blank conduct concern when flagged; null preferred when clean',
     )
     confidence: float = Field(ge=0.0, le=1.0, description='Certainty score, 0 to 1')
+    severity: float | None = Field(
+        default=None, ge=0.0, le=1.0,
+        description='Offense severity from 0 to 1 for flagged messages; null when clean',
+    )
 
     @model_validator(mode='after')
     def validate_reason(self) -> Self:
@@ -17,8 +21,17 @@ class ModerationFlag(BaseModel):
             raise ValueError('reason must not be blank')
         if self.verdict == 'flagged' and self.reason is None:
             raise ValueError('flagged verdict requires a reason')
+        if self.verdict == 'flagged' and self.severity is None:
+            raise ValueError('flagged verdict requires severity')
         return self
 
+
+class ModerationOutcome(BaseModel):
+    verdict: ModerationFlag
+    agent_status: Literal['completed', 'failed', 'timed_out'] | None = None
+    deletion_started: bool = False
+    deletion_status: Literal['deleted', 'already_absent', 'failed', 'unknown'] | None = None
+    dm_status: Literal['delivered', 'failed'] | None = None
 
 class TriageDecision(BaseModel):
     path: Literal['question', 'moderation_command', 'none'] = Field(
