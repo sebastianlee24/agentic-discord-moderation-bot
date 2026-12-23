@@ -1,9 +1,11 @@
 import logging
 from dataclasses import dataclass
+from datetime import timedelta
 
 import discord
 from langchain.tools import ToolRuntime
 from langchain_core.tools import tool
+from pydantic import StrictInt, StrictStr
 
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
 
@@ -45,3 +47,41 @@ async def delete_current_message(message: discord.Message, outcome: ModerationOu
 async def delete_message(runtime: ToolRuntime[ModerationContext]) -> str:
     """Delete the current flagged message and report the result."""
     return await delete_current_message(runtime.context.message, runtime.context.outcome)
+
+
+async def timeout_current_author(
+    message: discord.Message, outcome: ModerationOutcome, minutes: int, reason: str,
+) -> str:
+    """Timeout the current message's author and record the actual outcome."""
+    if outcome.timeout_started:
+        return outcome.timeout_status or 'unknown'
+
+    try:
+        verdict = ModerationFlag.model_validate(outcome.verdict.model_dump())
+        if verdict.verdict != 'flagged':
+            raise PermissionError('Timeout requires a flagged verdict')
+        if type(minutes) is not int or minutes not in (1, 5, 10):
+            raise ValueError('Timeout must be 1, 5, or 10 minutes')
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError('Timeout requires a nonblank reason')
+    except (ValueError, PermissionError):
+        outcome.timeout_status = 'rejected'
+        raise
+
+    outcome.timeout_started = True
+    outcome.timeout_status = 'unknown'
+    try:
+        await message.author.timeout_for(timedelta(minutes=minutes), reason=reason)
+    except Exception as exc:
+        logger.warning('Member timeout failed: %s', type(exc).__name__)
+        outcome.timeout_status = 'failed'
+    else:
+        outcome.timeout_status = 'timed_out'
+
+    return outcome.timeout_status
+
+
+@tool
+async def timeout_member(minutes: StrictInt, reason: StrictStr, runtime: ToolRuntime[ModerationContext]) -> str:
+    """Timeout the current flagged message's author for 1, 5, or 10 minutes with a reason."""
+    return await timeout_current_author(runtime.context.message, runtime.context.outcome, minutes, reason)

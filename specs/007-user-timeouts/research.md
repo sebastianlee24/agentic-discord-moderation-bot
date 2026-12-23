@@ -1,0 +1,5 @@
+﻿# Research: User Timeouts
+
+- **Decision:** Use the current message's author and `timeout_for` with a `timedelta` and reason. **Rationale:** It binds the action to the flagged sender and matches [py-cord's API](https://docs.pycord.dev/en/v2.8.1/api/models.html#discord.Member.timeout_for), which requires the moderate-members permission. **Alternative:** calculate an absolute timeout time; unnecessary for fixed minute durations.
+- **Decision:** Let the existing agent choose timeout and duration from severity, with the tool enforcing the permitted values. **Rationale:** Matches the requested agent-generated decision and avoids inventing fixed severity thresholds. **Alternative:** deterministic score bands; not specified.
+- **Decision:** Extend the existing Spec 006 evaluation with simulated Discord actions. **Rationale:** The current runner assesses only verdict and severity; simulation makes warning and timeout choices visible without acting on real members. **Alternative:** another evaluation suite; explicitly excluded.
