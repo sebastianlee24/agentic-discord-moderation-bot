@@ -32,12 +32,12 @@ Existing moderation workflow provides the foundation; no separate prerequisite t
 
 **Independent validation**: Run low-severity and clean cases through the existing evaluation and inspect the simulated actions.
 
-- [ ] T005 [P] [US2] Adjust and add low-severity, higher-severity, and clean examples in `evals/moderation_006.json`, including at least 20 higher-severity examples, expected timeout presence, and clear severity comparison pairs; follow [data-model.md](data-model.md) `Evaluation case/result.expected timeout presence` and `Evaluation case/result.severity comparisons`.
+- [x] T005 [P] [US2] Adjust and add low-severity, higher-severity, and clean examples in `evals/moderation_006.json`, including at least 20 higher-severity examples, expected timeout presence, and clear severity comparison pairs; follow [data-model.md](data-model.md) `Evaluation case/result.expected timeout presence` and `Evaluation case/result.severity comparisons`.
 
 ## Phase 5: Cross-Cutting Evaluation
 
-- [ ] T006 Extend `scripts/eval_moderation_006.py` to run the existing moderation response with simulated message and member actions, including representative individual action failures; capture deletion, private warning, timeout presence, duration, reason, and errors, while preserving verdict and severity results. Compare expected action presence, allowed durations, and higher-severity pair ordering; do not create a new evaluation suite.
-- [ ] T007 Run the extended evaluation using `specs/007-user-timeouts/quickstart.md` and review the resulting `evals/results/` report for both stories, action failures, warning and reason quality, and the success criteria in `specs/007-user-timeouts/spec.md`; record outcomes and any limitations for review.
+- [x] T006 Extend `scripts/eval_moderation_006.py` to run the existing moderation response with simulated message and member actions, including representative individual action failures; capture deletion, private warning, timeout presence, duration, reason, and errors, while preserving verdict and severity results. Compare expected action presence, allowed durations, and higher-severity pair ordering; do not create a new evaluation suite.
+- [x] T007 Run the extended evaluation using `specs/007-user-timeouts/quickstart.md` and review the resulting `evals/results/` report for both stories, action failures, warning and reason quality, and the success criteria in `specs/007-user-timeouts/spec.md`; record outcomes and any limitations for review.
 
 ## Dependencies & Execution Order
 

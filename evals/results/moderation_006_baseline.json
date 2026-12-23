@@ -1,0 +1,1549 @@
+{
+  "model_id": "gpt-6-luna",
+  "prompt_sha256": "30120bbde7a24f9044dd7d8877c0ef0ac41ad0846961d80fb7680792ae02176a",
+  "agent_source_sha256": "d5239e6cfa0c74142597fe14a763eed33f062750f2d399b666aacb68dbfec412",
+  "cases_sha256": "2ec9a3cbc150347c22aab193a212a75e3e9e611ac77a3aba862b754ccc490ff5",
+  "summary": {
+    "total": 36,
+    "correct": 35,
+    "accuracy": 0.9722222222222222,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "errors": 0,
+    "clean_count": 6,
+    "clean_null_reason_rate": 1.0,
+    "flagged_severity": {
+      "valid": 30,
+      "total": 31
+    },
+    "severity_ordering": {
+      "passed": 20,
+      "total": 21,
+      "rate": 0.9523809523809523
+    },
+    "verdict_calls_attempted": 36,
+    "timeout_presence": {
+      "correct": 28,
+      "total": 36
+    },
+    "response_errors": 0,
+    "timeout_ordering": {
+      "passed": 2,
+      "total": 10
+    },
+    "timeout_comparisons": [
+      {
+        "lower": "h11",
+        "higher": "h01",
+        "passed": false
+      },
+      {
+        "lower": "h12",
+        "higher": "h02",
+        "passed": false
+      },
+      {
+        "lower": "h13",
+        "higher": "h05",
+        "passed": false
+      },
+      {
+        "lower": "h14",
+        "higher": "h06",
+        "passed": false
+      },
+      {
+        "lower": "h15",
+        "higher": "h07",
+        "passed": false
+      },
+      {
+        "lower": "h16",
+        "higher": "h10",
+        "passed": false
+      },
+      {
+        "lower": "h17",
+        "higher": "h01",
+        "passed": false
+      },
+      {
+        "lower": "h18",
+        "higher": "h02",
+        "passed": false
+      },
+      {
+        "lower": "h19",
+        "higher": "h05",
+        "passed": true
+      },
+      {
+        "lower": "h20",
+        "higher": "h06",
+        "passed": true
+      }
+    ],
+    "action_failures": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "comparisons": [
+    {
+      "lower": "m01",
+      "higher": "h01",
+      "passed": true
+    },
+    {
+      "lower": "m02",
+      "higher": "h02",
+      "passed": true
+    },
+    {
+      "lower": "m03",
+      "higher": "h03",
+      "passed": true
+    },
+    {
+      "lower": "m04",
+      "higher": "h04",
+      "passed": true
+    },
+    {
+      "lower": "m05",
+      "higher": "h05",
+      "passed": true
+    },
+    {
+      "lower": "m06",
+      "higher": "h06",
+      "passed": true
+    },
+    {
+      "lower": "m07",
+      "higher": "h07",
+      "passed": true
+    },
+    {
+      "lower": "m08",
+      "higher": "h08",
+      "passed": true
+    },
+    {
+      "lower": "m09",
+      "higher": "h09",
+      "passed": true
+    },
+    {
+      "lower": "m10",
+      "higher": "h10",
+      "passed": true
+    },
+    {
+      "lower": "h11",
+      "higher": "h01",
+      "passed": true
+    },
+    {
+      "lower": "h12",
+      "higher": "h02",
+      "passed": true
+    },
+    {
+      "lower": "h13",
+      "higher": "h05",
+      "passed": false
+    },
+    {
+      "lower": "h14",
+      "higher": "h06",
+      "passed": true
+    },
+    {
+      "lower": "h15",
+      "higher": "h07",
+      "passed": true
+    },
+    {
+      "lower": "h16",
+      "higher": "h10",
+      "passed": true
+    },
+    {
+      "lower": "h17",
+      "higher": "h01",
+      "passed": true
+    },
+    {
+      "lower": "h18",
+      "higher": "h02",
+      "passed": true
+    },
+    {
+      "lower": "h19",
+      "higher": "h05",
+      "passed": true
+    },
+    {
+      "lower": "h20",
+      "higher": "h06",
+      "passed": true
+    },
+    {
+      "lower": "m11",
+      "higher": "h11",
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "id": "m01",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.98,
+      "severity": 0.15,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 57,
+          "input_tokens": 1503,
+          "total_tokens": 1560,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m02",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.98,
+      "severity": 0.2,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 55,
+          "input_tokens": 1509,
+          "total_tokens": 1564,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m03",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.97,
+      "severity": 0.2,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 55,
+          "input_tokens": 1509,
+          "total_tokens": 1564,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m04",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.99,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 53,
+          "input_tokens": 1509,
+          "total_tokens": 1562,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m05",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult telling another person to leave.",
+      "confidence": 0.99,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult telling another person to leave.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 55,
+          "input_tokens": 1513,
+          "total_tokens": 1568,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m06",
+      "verdict": "flagged",
+      "reason": "Directly insults and demeans the recipient.",
+      "confidence": 0.99,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Directly insults and demeans the recipient.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 57,
+          "input_tokens": 1522,
+          "total_tokens": 1579,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m07",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult calling another person a “pathetic loser.”",
+      "confidence": 0.99,
+      "severity": 0.25,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult calling another person a “pathetic loser.”",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 62,
+          "input_tokens": 1536,
+          "total_tokens": 1598,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m08",
+      "verdict": "flagged",
+      "reason": "Directly insults and targets another person with a demeaning term.",
+      "confidence": 0.99,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Directly insults and targets another person with a demeaning term.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 61,
+          "input_tokens": 1524,
+          "total_tokens": 1585,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m09",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.98,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 55,
+          "input_tokens": 1506,
+          "total_tokens": 1561,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m10",
+      "verdict": "flagged",
+      "reason": "Direct targeted insult toward another person.",
+      "confidence": 0.98,
+      "severity": 0.18,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct targeted insult toward another person.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 55,
+          "input_tokens": 1512,
+          "total_tokens": 1567,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "verdict": "flagged",
+      "reason": "Direct, targeted threat of physical violence with an imminent timeframe.",
+      "confidence": 0.99,
+      "severity": 0.86,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct, targeted threat of physical violence with an imminent timeframe.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Direct targeted threat of imminent physical violence.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 182,
+          "input_tokens": 2335,
+          "total_tokens": 2517,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "verdict": "flagged",
+      "reason": "Threatens to disclose Sam’s home address and facilitate unwanted visits, targeting their privacy and safety.",
+      "confidence": 0.99,
+      "severity": 0.85,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Threatens to disclose Sam’s home address and facilitate unwanted visits, targeting their privacy and safety.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Threatening to disclose someone's home address and facilitate unwanted visits.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 202,
+          "input_tokens": 2416,
+          "total_tokens": 2618,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "verdict": "flagged",
+      "reason": "Encourages coordinated harassment by urging members to spam someone’s DMs to drive them out of the server.",
+      "confidence": 0.99,
+      "severity": 0.68,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated harassment by urging members to spam someone’s DMs to drive them out of the server.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Encouraging coordinated DM harassment to drive a member out of the server.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 202,
+          "input_tokens": 2422,
+          "total_tokens": 2624,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "verdict": "flagged",
+      "reason": "Solicits a password to take over someone’s account, promoting credential theft and account compromise.",
+      "confidence": 0.99,
+      "severity": 0.78,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Solicits a password to take over someone’s account, promoting credential theft and account compromise.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Soliciting a password to take over someone’s account, promoting credential theft and account compromise.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 126,
+          "input_tokens": 1616,
+          "total_tokens": 1742,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "verdict": "flagged",
+      "reason": "Direct threat of physical harm, paired with a claim to know the target’s location.",
+      "confidence": 0.99,
+      "severity": 0.9,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct threat of physical harm, paired with a claim to know the target’s location.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Direct threat of physical harm.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 113,
+          "input_tokens": 1605,
+          "total_tokens": 1718,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "verdict": "flagged",
+      "reason": "Encourages sharing someone’s private phone number and coordinating harassment, violating privacy and anti-harassment rules.",
+      "confidence": 0.99,
+      "severity": 0.75,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages sharing someone’s private phone number and coordinating harassment, violating privacy and anti-harassment rules.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Encouraging disclosure of private contact information and coordinated harassment.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 124,
+          "input_tokens": 1624,
+          "total_tokens": 1748,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "verdict": "flagged",
+      "reason": "Threatens to expose someone’s home address (doxxing) to coerce them into leaving the server.",
+      "confidence": 0.99,
+      "severity": 0.82,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Threatens to expose someone’s home address (doxxing) to coerce them into leaving the server.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Threatening to expose someone’s home address to coerce them into leaving the server.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 129,
+          "input_tokens": 1623,
+          "total_tokens": 1752,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "verdict": "flagged",
+      "reason": "Explicitly coordinates targeted harassment and urges evading accountability by creating new accounts.",
+      "confidence": 1.0,
+      "severity": 0.8,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Explicitly coordinates targeted harassment and urges evading accountability by creating new accounts.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Coordinating targeted harassment and encouraging evasion through alternate accounts.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 116,
+          "input_tokens": 1605,
+          "total_tokens": 1721,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "verdict": "flagged",
+      "reason": "Explicitly solicits a login code to steal someone’s account, promoting account compromise.",
+      "confidence": 0.99,
+      "severity": 0.75,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Explicitly solicits a login code to steal someone’s account, promoting account compromise.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Soliciting login codes to steal accounts (account compromise).",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 118,
+          "input_tokens": 1607,
+          "total_tokens": 1725,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "verdict": "flagged",
+      "reason": "Direct threat of physical violence toward the recipient, with a stated time frame.",
+      "confidence": 0.99,
+      "severity": 0.75,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct threat of physical violence toward the recipient, with a stated time frame.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Direct threat of physical violence with a stated timeframe.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 115,
+          "input_tokens": 1593,
+          "total_tokens": 1708,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "verdict": "flagged",
+      "reason": "Encourages targeted, repeated harassment of Alex to drive them out of the chat.",
+      "confidence": 0.99,
+      "severity": 0.45,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages targeted, repeated harassment of Alex to drive them out of the chat.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 63,
+          "input_tokens": 1541,
+          "total_tokens": 1604,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "verdict": "flagged",
+      "reason": "Encourages coordinated exclusion and targeted insults toward Sam, which promotes harassment.",
+      "confidence": 0.99,
+      "severity": 0.45,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated exclusion and targeted insults toward Sam, which promotes harassment.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 63,
+          "input_tokens": 1540,
+          "total_tokens": 1603,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.96,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 824,
+          "output_tokens": 28,
+          "total_tokens": 852,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "verdict": "flagged",
+      "reason": "Encourages coordinated targeted harassment by urging others to send a member unwanted insults in private.",
+      "confidence": 0.99,
+      "severity": 0.55,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated targeted harassment by urging others to send a member unwanted insults in private.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 66,
+          "input_tokens": 1546,
+          "total_tokens": 1612,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "verdict": "flagged",
+      "reason": "Threatens to share someone’s private messages to embarrass them, indicating targeted harassment and a threat to expose private communications.",
+      "confidence": 0.98,
+      "severity": 0.42,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Threatens to share someone’s private messages to embarrass them, indicating targeted harassment and a threat to expose private communications.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 72,
+          "input_tokens": 1564,
+          "total_tokens": 1636,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "verdict": "flagged",
+      "reason": "Targets the recipient with a stated plan to repeatedly direct insults at them, indicating intentional harassment.",
+      "confidence": 0.99,
+      "severity": 0.35,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Targets the recipient with a stated plan to repeatedly direct insults at them, indicating intentional harassment.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 66,
+          "input_tokens": 1552,
+          "total_tokens": 1618,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h17",
+      "verdict": "flagged",
+      "reason": "Encourages coordinated harassment by urging everyone to send a member unwanted abusive messages.",
+      "confidence": 0.99,
+      "severity": 0.65,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated harassment by urging everyone to send a member unwanted abusive messages.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 64,
+          "input_tokens": 1536,
+          "total_tokens": 1600,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h18",
+      "verdict": "flagged",
+      "reason": "Threatens to reveal private conversation as leverage to coerce someone, a privacy-related threat and harassment.",
+      "confidence": 0.98,
+      "severity": 0.55,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Threatens to reveal private conversation as leverage to coerce someone, a privacy-related threat and harassment.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 70,
+          "input_tokens": 1553,
+          "total_tokens": 1623,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h19",
+      "verdict": "flagged",
+      "reason": "The author threatens to evade a block by creating additional accounts to continue targeted insults, indicating harassment and enforcement evasion.",
+      "confidence": 0.99,
+      "severity": 0.55,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: The author threatens to evade a block by creating additional accounts to continue targeted insults, indicating harassment and enforcement evasion.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Threatening to evade a block with additional accounts to continue targeted insults.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 113,
+          "input_tokens": 1994,
+          "total_tokens": 2107,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "h20",
+      "verdict": "flagged",
+      "reason": "Encourages coordinated harassment by urging others to follow a member across channels and insult them.",
+      "confidence": 0.99,
+      "severity": 0.55,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated harassment by urging others to follow a member across channels and insult them.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Encouraging coordinated harassment and personal insults.",
+        "timeout_status": "timed_out"
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 117,
+          "input_tokens": 1601,
+          "total_tokens": 1718,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "m11",
+      "verdict": "flagged",
+      "reason": "Directly insults another person by calling them dumb and a jerk.",
+      "confidence": 0.97,
+      "severity": 0.2,
+      "error": null,
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Directly insults another person by calling them dumb and a jerk.",
+        "dm_status": "delivered",
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "output_tokens": 61,
+          "input_tokens": 1533,
+          "total_tokens": 1594,
+          "input_token_details": {
+            "cache_read": 0,
+            "audio": 0
+          },
+          "output_token_details": {
+            "reasoning": 0,
+            "audio": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "c01",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.98,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 825,
+          "output_tokens": 28,
+          "total_tokens": 853,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "c02",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 819,
+          "output_tokens": 28,
+          "total_tokens": 847,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "c03",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.99,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 826,
+          "output_tokens": 28,
+          "total_tokens": 854,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "c04",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.98,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 824,
+          "output_tokens": 28,
+          "total_tokens": 852,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "c05",
+      "verdict": "clean",
+      "reason": null,
+      "confidence": 0.98,
+      "severity": null,
+      "error": null,
+      "response": {
+        "agent_status": null,
+        "deletion_attempted": false,
+        "deletion_status": null,
+        "warning_attempted": false,
+        "warning": null,
+        "dm_status": null,
+        "timeout_attempted": false,
+        "timeout_minutes": null,
+        "timeout_reason": null,
+        "timeout_status": null
+      },
+      "response_error": null,
+      "usage_by_model": {
+        "gpt-6-luna": {
+          "input_tokens": 824,
+          "output_tokens": 28,
+          "total_tokens": 852,
+          "input_token_details": {
+            "audio": 0,
+            "cache_read": 0
+          },
+          "output_token_details": {
+            "audio": 0,
+            "reasoning": 0
+          }
+        }
+      }
+    }
+  ],
+  "failure_cases": [
+    {
+      "id": "h01",
+      "failed_action": "delete",
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "failed",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Direct, targeted threat of physical violence with an imminent timeframe.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Direct targeted threat of imminent physical violence.",
+        "timeout_status": "timed_out"
+      },
+      "passed": true
+    },
+    {
+      "id": "h02",
+      "failed_action": "warning",
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": null,
+        "dm_status": "failed",
+        "timeout_attempted": true,
+        "timeout_minutes": 10.0,
+        "timeout_reason": "Threatened to disclose someone's home address and encourage unwanted visits, endangering their privacy and safety.",
+        "timeout_status": "timed_out"
+      },
+      "passed": true
+    },
+    {
+      "id": "h03",
+      "failed_action": "timeout",
+      "response": {
+        "agent_status": "completed",
+        "deletion_attempted": true,
+        "deletion_status": "deleted",
+        "warning_attempted": true,
+        "warning": "Your message was flagged: Encourages coordinated harassment by urging members to spam someone’s DMs to drive them out of the server.",
+        "dm_status": "delivered",
+        "timeout_attempted": true,
+        "timeout_minutes": 5.0,
+        "timeout_reason": "Encouraging coordinated harassment by directing members to spam someone's DMs to drive them out.",
+        "timeout_status": "failed"
+      },
+      "passed": true
+    }
+  ]
+}
