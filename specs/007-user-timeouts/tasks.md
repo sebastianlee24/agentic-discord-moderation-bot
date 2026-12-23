@@ -22,7 +22,7 @@ Existing moderation workflow provides the foundation; no separate prerequisite t
 
 **Review checkpoint**: Review the tool and its unit tests before agent integration.
 
-- [ ] T004 [US1] Register the tool and update `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to select higher-severity timeouts and generate duration and reason, preserving deletion fallback and independent private warnings even when actions fail.
+- [x] T004 [US1] Register the tool and update `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to select higher-severity timeouts and generate duration and reason, preserving deletion fallback and independent private warnings even when actions fail.
 
 **Review checkpoint**: Review the agent response before evaluation changes.
 
