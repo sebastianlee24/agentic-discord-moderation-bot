@@ -1,4 +1,5 @@
 import asyncio
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -6,6 +7,7 @@ import discord
 import pytest
 
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
+from agentic_discord_moderation_bot.utils import moderation_tools
 from agentic_discord_moderation_bot.utils.moderation_tools import delete_current_message, delete_message
 
 
@@ -78,3 +80,85 @@ def test_cancelled_deletion_stays_unknown_and_is_not_retried(message, flagged_ou
     asyncio.run(run())
     message.delete.assert_awaited_once()
     assert flagged_outcome.deletion_status == "unknown"
+
+
+@pytest.fixture
+def timeout_message():
+    return SimpleNamespace(author=SimpleNamespace(timeout_for=AsyncMock()))
+
+
+@pytest.mark.parametrize("minutes", [1, 5, 10])
+def test_timeout_targets_current_author(timeout_message, flagged_outcome, minutes):
+    other_author = SimpleNamespace(timeout_for=AsyncMock())
+    properties = moderation_tools.timeout_member.tool_call_schema.model_json_schema()["properties"]
+    assert set(properties) == {"minutes", "reason"}
+
+    asyncio.run(moderation_tools.timeout_current_author(
+        timeout_message, flagged_outcome, minutes, "Harassment."
+    ))
+
+    timeout_message.author.timeout_for.assert_awaited_once_with(
+        timedelta(minutes=minutes), reason="Harassment."
+    )
+    other_author.timeout_for.assert_not_awaited()
+    assert flagged_outcome.timeout_status == "timed_out"
+
+
+@pytest.mark.parametrize("minutes, reason", [
+    (0, "Harassment."), (2, "Harassment."), (11, "Harassment."),
+    (True, "Harassment."), (1.5, "Harassment."), (1, ""), (1, "   "),
+])
+def test_timeout_rejects_invalid_request(timeout_message, flagged_outcome, minutes, reason):
+    with pytest.raises((ValueError, TypeError)):
+        asyncio.run(moderation_tools.timeout_current_author(
+            timeout_message, flagged_outcome, minutes, reason
+        ))
+    timeout_message.author.timeout_for.assert_not_awaited()
+
+
+@pytest.mark.parametrize("verdict", ["clean", "missing_severity", "invalid_severity"])
+def test_timeout_requires_valid_flagged_verdict(timeout_message, flagged_outcome, verdict):
+    if verdict == "clean":
+        flagged_outcome.verdict = ModerationFlag(verdict="clean", confidence=0.9)
+    else:
+        flagged_outcome.verdict.severity = None if verdict == "missing_severity" else 2.0
+
+    with pytest.raises((ValueError, PermissionError)):
+        asyncio.run(moderation_tools.timeout_current_author(
+            timeout_message, flagged_outcome, 1, "Harassment."
+        ))
+    timeout_message.author.timeout_for.assert_not_awaited()
+
+
+def test_timeout_records_discord_failure(timeout_message, flagged_outcome):
+    timeout_message.author.timeout_for.side_effect = discord.Forbidden(
+        SimpleNamespace(status=403, reason="Forbidden"), "Missing Permissions"
+    )
+    asyncio.run(moderation_tools.timeout_current_author(
+        timeout_message, flagged_outcome, 5, "Harassment."
+    ))
+    timeout_message.author.timeout_for.assert_awaited_once()
+    assert flagged_outcome.timeout_status == "failed"
+
+
+def test_cancelled_timeout_stays_unknown_and_is_not_retried(timeout_message, flagged_outcome):
+    async def run():
+        started = asyncio.Event()
+
+        async def timeout_for(*args, **kwargs):
+            started.set()
+            await asyncio.Event().wait()
+
+        timeout_message.author.timeout_for.side_effect = timeout_for
+        task = asyncio.create_task(moderation_tools.timeout_current_author(
+            timeout_message, flagged_outcome, 1, "Harassment."
+        ))
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await moderation_tools.timeout_current_author(timeout_message, flagged_outcome, 1, "Harassment.")
+
+    asyncio.run(run())
+    timeout_message.author.timeout_for.assert_awaited_once()
+    assert flagged_outcome.timeout_status == "unknown"
