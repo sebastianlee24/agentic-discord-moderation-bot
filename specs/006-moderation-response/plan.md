@@ -44,7 +44,7 @@ Add severity to the existing moderation model call. Route flagged messages to a 
 3. Implement and review the scoped deletion tool and its actual outcome reporting.
 4. Implement and review the ReAct agent, flagged routing, bounded execution, fallback and per-message reset; check clean paths and flagged questions.
 5. Implement and review independent DM delivery and outcome reporting.
-6. Run targeted offline tests and reviewed synthetic evaluations, including agent tool choice and failure cases. Compare model calls, tokens, and elapsed time to a recorded baseline, including time from message receipt to confirmed deletion; record p50/p95, sample size, failures and environment. If suitable credentials and permissions exist, perform a controlled live Discord smoke test.
+6. Run targeted offline tests and reviewed synthetic evaluations, including agent tool choice and failure cases. Record available model calls, tokens, elapsed time, sample sizes, failures, and environment. Live Discord testing is excluded at the user's request.
 
 ## Post-design Constitution Check
 
