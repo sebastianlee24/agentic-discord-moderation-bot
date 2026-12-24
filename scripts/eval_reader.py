@@ -164,12 +164,15 @@ async def run_cases(cases, model=None):
         if model is None:
             model = AIService().llm
         reader = Reader(SimpleNamespace(
-            user=SimpleNamespace(id=0, name="bot", display_name="Bot", bot=True),
+            user=SimpleNamespace(id=0, name="Ganyu", display_name="Ganyu", bot=True),
             ai=SimpleNamespace(llm=model)
         ))
         graph = reader.graph
     except Exception as exc:
         setup_error = f"{type(exc).__name__}: {exc}"
+
+    async def simulate_discord_action(*args, **kwargs):
+        pass
 
     results = []
     for channel_id, case in enumerate(cases, start=1):
@@ -184,7 +187,10 @@ async def run_cases(cases, model=None):
 
             message = SimpleNamespace(
                 id=len(results) + 1,
-                author=SimpleNamespace(id=1, bot=False), channel=channel,
+                author=SimpleNamespace(
+                    id=1, bot=False, send=simulate_discord_action, timeout_for=simulate_discord_action,
+                ),
+                channel=channel, delete=simulate_discord_action,
                 content=turn["text"], reply=reply,
                 raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", turn["text"])],
                 raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", turn["text"])],

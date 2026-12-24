@@ -116,8 +116,8 @@ Reuse the existing environment and the recorded 129-pass, four-failure offline b
 
 ### Phase 5 / Verification
 
-- [ ] T031 Run the targeted and full offline suites in `tests/` per `specs/004-automatic-replies/quickstart.md`. Compare against the four known eval failures and check `src/`, `scripts/`, and `tests/` for stale `BasicBotState` or Reader checkpoint callers.
-- [ ] T032 Run `scripts/eval_reader.py` with `evals/reader_004.json` and separate synthetic follow-up and long-history cases. Simulate Discord delivery, compare routes and outcomes per case apart from the removed reset step, and write the new report under `evals/results/` using the [validation guide](quickstart.md#reader-state-redesign).
+- [X] T031 Run the targeted and full offline suites in `tests/` per `specs/004-automatic-replies/quickstart.md`. Compare against the four known eval failures and check `src/`, `scripts/`, and `tests/` for stale `BasicBotState` or Reader checkpoint callers.
+- [X] T032 Run `scripts/eval_reader.py` with `evals/reader_004.json` and separate synthetic follow-up and long-history cases. Simulate Discord delivery, compare routes and outcomes per case apart from the removed reset step, and write the new report under `evals/results/` using the [validation guide](quickstart.md#reader-state-redesign).
 
 ### Dependencies and delivery
 
