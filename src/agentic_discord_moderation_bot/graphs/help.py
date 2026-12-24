@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderState
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -32,7 +32,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
     triage_llm = llm.with_structured_output(TriageDecision)
     questions_agent = create_questions_agent(llm)
 
-    def route_triage(state: BasicBotState) -> Literal["analyze_question", "synthesize_response", "__end__"]:
+    def route_triage(state: ReaderState) -> Literal["analyze_question", "synthesize_response", "__end__"]:
         result = state["triage_result"]
         if result.path == "none" or result.confidence < 0.75:
             return END
@@ -41,7 +41,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
         return "synthesize_response"  # moderation_command
 
 
-    async def synthesize_response(state: BasicBotState) -> BasicBotState:
+    async def synthesize_response(state: ReaderState) -> ReaderState:
         state_summary = {
             k: (v.model_dump() if hasattr(v, "model_dump") else v)
             for k, v in state.items()
@@ -69,7 +69,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
             "messages": AIMessage(content=result.content, id=answer_id),
         }
 
-    builder = StateGraph(BasicBotState)
+    builder = StateGraph(ReaderState)
     builder.add_node("triage", create_triage(triage_llm))
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)

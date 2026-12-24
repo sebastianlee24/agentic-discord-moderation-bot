@@ -17,7 +17,7 @@ from langgraph.graph import END, START, StateGraph
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderState
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -100,7 +100,7 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
     llm = AIService().llm
     model = PromptCapture(llm.with_structured_output(TriageDecision))
     node = create_triage(model)
-    builder = StateGraph(BasicBotState)
+    builder = StateGraph(ReaderState)
     builder.add_node("triage", node)
     builder.add_edge(START, "triage")
     builder.add_edge("triage", END)

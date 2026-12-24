@@ -4,7 +4,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable, RunnableConfig
 
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderState
 
 
 TRIAGE_SYSTEM_PROMPT = (
@@ -28,7 +28,7 @@ TRIAGE_SYSTEM_PROMPT = (
 
 
 def create_triage(triage_llm: Runnable):
-    async def triage(state: BasicBotState, config: RunnableConfig) -> dict:
+    async def triage(state: ReaderState, config: RunnableConfig) -> dict:
         configurable = config["configurable"]
         identity = configurable["bot_identity"]
         message = configurable["message_ctx"]

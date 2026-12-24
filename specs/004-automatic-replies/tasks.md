@@ -97,7 +97,7 @@ Reuse the existing environment and the recorded 129-pass, four-failure offline b
 
 ### Phase 2 / Foundation
 
-- [ ] T021 Rename `BasicBotState` to `ReaderState` in `src/agentic_discord_moderation_bot/utils/state.py` and update its imports in `src/agentic_discord_moderation_bot/graphs/`, `src/agentic_discord_moderation_bot/utils/moderation.py`, `src/agentic_discord_moderation_bot/utils/triage.py`, and `scripts/eval_triage.py`. Keep the current state fields and graph behavior for this rename.
+- [X] T021 Rename `BasicBotState` to `ReaderState` in `src/agentic_discord_moderation_bot/utils/state.py` and update its imports in `src/agentic_discord_moderation_bot/graphs/`, `src/agentic_discord_moderation_bot/utils/moderation.py`, `src/agentic_discord_moderation_bot/utils/triage.py`, and `scripts/eval_triage.py`. Keep the current state fields and graph behavior for this rename.
 
 ### Phase 3 / US3: Process each human message once (P3)
 

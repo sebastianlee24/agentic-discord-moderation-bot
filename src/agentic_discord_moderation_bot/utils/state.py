@@ -4,7 +4,7 @@ from langgraph.graph import MessagesState
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
 
 
-class BasicBotState(MessagesState):
+class ReaderState(MessagesState):
     moderation_flag: Optional[ModerationFlag]
     moderation_outcome: Optional[ModerationOutcome]
     triage_result: Optional[TriageDecision]

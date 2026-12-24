@@ -8,7 +8,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from agentic_discord_moderation_bot.graphs.help import create_help_graph
 from agentic_discord_moderation_bot.graphs.moderation import create_moderation_graph
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderState
 from agentic_discord_moderation_bot.utils.model import ModerationFlag
 from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
 
@@ -34,7 +34,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     help_graph = create_help_graph(llm)
     moderation_graph = create_moderation_graph(llm)
 
-    def reset_state(state: BasicBotState) -> dict:
+    def reset_state(state: ReaderState) -> dict:
         return {
             "moderation_flag": None,
             "moderation_outcome": None,
@@ -46,12 +46,12 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
         }
 
 
-    def route_moderation(state: BasicBotState) -> Literal["help", "moderation"]:
+    def route_moderation(state: ReaderState) -> Literal["help", "moderation"]:
         flag: ModerationFlag = state["moderation_flag"]
         return "moderation" if flag.verdict == "flagged" else "help"
 
 
-    builder = StateGraph(BasicBotState)
+    builder = StateGraph(ReaderState)
 
     builder.add_node("reset_state", reset_state)
     builder.add_node("moderation_check", create_moderation_check(moderation_llm))

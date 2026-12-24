@@ -2,7 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable, RunnableConfig
 
 from agentic_discord_moderation_bot.utils.model import ModerationFlag
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderState
 
 
 DISCORD_COMMUNITY_GUIDELINES = "\n".join(
@@ -61,7 +61,7 @@ MODERATION_SYSTEM_PROMPT = (
 
 def create_moderation_check(moderation_llm: Runnable):
     async def moderation_check(
-        state: BasicBotState, config: RunnableConfig
+        state: ReaderState, config: RunnableConfig
     ) -> dict[str, ModerationFlag]:
         message_content = state["messages"][-1].content
         system = SystemMessage(content=MODERATION_SYSTEM_PROMPT)
