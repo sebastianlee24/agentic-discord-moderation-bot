@@ -44,7 +44,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
     async def analyze_question(state: ReaderState) -> dict:
         messages = [*state["recent_history"], HumanMessage(content=state["current_message"])]
         result = await questions_agent.ainvoke({"messages": messages})
-        return {"question_work": result["messages"][len(messages):]}
+        return {"agent_work": result["messages"][len(messages):]}
 
     async def synthesize_response(state: ReaderState) -> dict:
         triage = state["triage_result"]
@@ -61,7 +61,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
             system,
             *state["recent_history"],
             HumanMessage(content=state["current_message"]),
-            *state.get("question_work", []),
+            *state.get("agent_work", []),
         ])
         return {"response": result.content}
 

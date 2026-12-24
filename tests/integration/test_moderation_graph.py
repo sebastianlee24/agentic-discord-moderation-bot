@@ -65,7 +65,7 @@ def disable_question_agent(monkeypatch):
     async def unused_question_agent(state: dict) -> dict:
         raise AssertionError("question agent should not run")
 
-    async def fake_moderation(agent, message, outcome):
+    async def fake_moderation(agent, message, outcome, *, agent_work=None):
         outcome.agent_status = "completed"
         outcome.deletion_started = True
         outcome.deletion_status = "deleted"

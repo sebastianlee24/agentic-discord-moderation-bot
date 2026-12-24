@@ -116,7 +116,7 @@ def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails
 
     assert first["triage_result"].path == "question"
     assert first["response"] == "It closes at 6 pm."
-    tool_call, tool_result, draft = first["question_work"]
+    tool_call, tool_result, draft = first["agent_work"]
     assert tool_call.tool_calls[0]["id"] == "call-1"
     assert isinstance(tool_result, ToolMessage)
     assert tool_result.tool_call_id == "call-1"
@@ -124,7 +124,7 @@ def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails
     assert second["moderation_flag"].verdict == "clean"
     assert second["triage_result"].path == "none"
     assert "response" not in second
-    assert "question_work" not in second
+    assert "agent_work" not in second
     assert first["recent_history"] == []
     assert second["current_message"] == chat.content
     expected_history = [HumanMessage(content=question.content)]
@@ -197,6 +197,12 @@ def test_flagged_message_actions_are_independent_and_private(monkeypatch, failur
     message.reply.assert_not_awaited()
     assert result["moderation_outcome"].deletion_status == ("failed" if failure == "delete" else "deleted")
     assert result["moderation_outcome"].dm_status == ("failed" if failure == "dm" else "delivered")
+    tool_call, tool_result, summary = result["agent_work"]
+    assert tool_call.tool_calls[0]["name"] == "delete_message"
+    assert isinstance(tool_result, ToolMessage)
+    assert tool_result.tool_call_id == tool_call.tool_calls[0]["id"]
+    assert tool_result.content == result["moderation_outcome"].deletion_status
+    assert summary.content == "Done."
     assert "response" not in result
     assert "messages" not in result
 
@@ -223,6 +229,7 @@ def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monk
     assert first["moderation_outcome"].agent_status == "failed"
     assert first["moderation_outcome"].deletion_status == "deleted"
     assert "moderation_outcome" not in second
+    assert "agent_work" not in second
     assert second["recent_history"] == [HumanMessage(content=message.content)]
 
 
@@ -245,3 +252,4 @@ def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
     message.author.send.assert_awaited_once()
     assert result["moderation_outcome"].deletion_status == "unknown"
     assert result["moderation_outcome"].agent_status == "timed_out"
+    assert "agent_work" not in result

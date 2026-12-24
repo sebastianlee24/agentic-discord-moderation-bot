@@ -13,7 +13,7 @@ class ReaderState(TypedDict):
     moderation_flag: NotRequired[ModerationFlag]
     moderation_outcome: NotRequired[ModerationOutcome]
     triage_result: NotRequired[TriageDecision]
-    question_work: NotRequired[list[AnyMessage]]
+    agent_work: NotRequired[list[AnyMessage]]
     response: NotRequired[str]
 
 
