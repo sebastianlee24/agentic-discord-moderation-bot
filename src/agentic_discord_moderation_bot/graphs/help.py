@@ -2,7 +2,7 @@ from typing import Literal
 
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import BaseTool
 from langchain_tavily import TavilySearch
 from langgraph.graph import END, START, StateGraph
@@ -41,9 +41,13 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
         return "synthesize_response"  # moderation_command
 
 
+    async def analyze_question(state: ReaderState) -> dict:
+        messages = [*state["recent_history"], HumanMessage(content=state["current_message"])]
+        result = await questions_agent.ainvoke({"messages": messages})
+        return {"question_work": result["messages"][len(messages):]}
+
     async def synthesize_response(state: ReaderState) -> dict:
         triage = state["triage_result"]
-        messages = state["messages"]
         system = SystemMessage(
             content=(
                 "You are a Discord moderation assistant. "
@@ -53,21 +57,17 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
                 f"Triage decision: {triage.model_dump()}"
             )
         )
-        result = await llm.ainvoke([system, *messages])
-        last_message = messages[-1]
-        answer_id = (
-            last_message.id
-            if triage.path == "question" and isinstance(last_message, AIMessage)
-            else None
-        )
-        return {
-            "response": result.content,
-            "messages": AIMessage(content=result.content, id=answer_id),
-        }
+        result = await llm.ainvoke([
+            system,
+            *state["recent_history"],
+            HumanMessage(content=state["current_message"]),
+            *state.get("question_work", []),
+        ])
+        return {"response": result.content}
 
     builder = StateGraph(ReaderState)
     builder.add_node("triage", create_triage(triage_llm))
-    builder.add_node("analyze_question", questions_agent)
+    builder.add_node("analyze_question", analyze_question)
     builder.add_node("synthesize_response", synthesize_response)
 
     builder.add_edge(START, "triage")

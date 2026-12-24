@@ -2,7 +2,8 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
 from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.graphs import help as help_module
@@ -58,21 +59,21 @@ def test_triage_route_in_compiled_graph(monkeypatch, mention_config, path, confi
 
     async def question_agent(state):
         calls.append(True)
-        return {}
+        return {"messages": [*state["messages"], AIMessage(content="Draft")]}
 
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
-    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: question_agent)
+    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: RunnableLambda(question_agent))
     model = FakeGraphModel(TriageDecision(path=path, confidence=confidence))
     app = graph_module.create_graph(model)
 
     result = asyncio.run(app.ainvoke(
-        {"current_message": "Hello", "recent_history": [], "messages": [HumanMessage(content="Hello")]},
-        {"configurable": {"thread_id": "triage", **mention_config}},
+        {"current_message": "Hello", "recent_history": []},
+        {"configurable": mention_config},
     ))
 
     assert len(calls) == question_calls
     assert model.responses == responses
-    assert result["response"] == ("Response" if responses else None)
+    assert result.get("response") == ("Response" if responses else None)
 
 
 def test_invalid_triage_stops_compiled_graph(monkeypatch, mention_config):
@@ -80,13 +81,13 @@ def test_invalid_triage_stops_compiled_graph(monkeypatch, mention_config):
         raise AssertionError("question agent should not run")
 
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
-    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: question_agent)
+    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: RunnableLambda(question_agent))
     model = FakeGraphModel({"path": "question", "confidence": 2.0})
     app = graph_module.create_graph(model)
 
     with pytest.raises(ValidationError):
         asyncio.run(app.ainvoke(
-            {"current_message": "Hello", "recent_history": [], "messages": [HumanMessage(content="Hello")]},
-            {"configurable": {"thread_id": "invalid", **mention_config}},
+            {"current_message": "Hello", "recent_history": []},
+            {"configurable": mention_config},
         ))
     assert model.responses == 0

@@ -50,14 +50,12 @@ class Reader(commands.Cog):
             "configurable": {
                 "message_ctx": message,
                 "bot_identity": bot_identity,
-                "thread_id": message.channel.id,
             }
         }
         result = await self.graph.ainvoke(
             {
                 "current_message": message.content,
                 "recent_history": recent_history,
-                "messages": [message.content],
             },
             config=config,
         )
