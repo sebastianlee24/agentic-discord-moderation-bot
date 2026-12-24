@@ -74,12 +74,12 @@ T001 -> unit tests (T002-T003) -> integration tests (T004-T006) -> eval suite (T
 
 **Independent check** `tests/unit/test_reader.py` and `tests/integration/test_reader_graph.py` verify bot filtering, one invocation per human message, and same-channel silence after a reply. An offline probe checks isolation across two channel IDs.
 
-- [ ] T018 [US3] Run the existing Reader checks in `tests/unit/test_reader.py` and `tests/integration/test_reader_graph.py`. Use the probe in [the validation guide](quickstart.md#workflow-extraction) to confirm that the parent's channel thread ID isolates [`BasicBotState.messages` and per-message results](data-model.md#state-during-workflow-extraction) while both children use shared state.
+- [X] T018 [US3] Run the existing Reader checks in `tests/unit/test_reader.py` and `tests/integration/test_reader_graph.py`. Use the probe in [the validation guide](quickstart.md#workflow-extraction) to confirm that the parent's channel thread ID isolates [`BasicBotState.messages` and per-message results](data-model.md#state-during-workflow-extraction) while both children use shared state.
 
 ### Phase 6 / Cross-cutting verification
 
-- [ ] T019 Update callback filtering in `scripts/eval_reader.py` to include workflow nodes one level inside the subgraphs and exclude wrapper nodes and agent internals. Preserve [`Eval result.observed route`](data-model.md#data-model-automatic-replies-verification), the existing scoring, and historical reports.
-- [ ] T020 Search `src/`, `scripts/`, and `tests/` for stale `utils.graph` imports. Run the full offline suite and compare against the four known failures in `tests/unit/test_moderation_006_eval.py` and `tests/unit/test_reader_eval.py` listed in [the validation guide](quickstart.md#workflow-extraction). Review the final diff for application behavior changes and confirm test edits are limited to imports and patch targets.
+- [X] T019 Update callback filtering in `scripts/eval_reader.py` to include workflow nodes one level inside the subgraphs and exclude wrapper nodes and agent internals. Preserve [`Eval result.observed route`](data-model.md#data-model-automatic-replies-verification), the existing scoring, and historical reports.
+- [X] T020 Search `src/`, `scripts/`, and `tests/` for stale `utils.graph` imports. Run the full offline suite and compare against the four known failures in `tests/unit/test_moderation_006_eval.py` and `tests/unit/test_reader_eval.py` listed in [the validation guide](quickstart.md#workflow-extraction). Review the final diff for application behavior changes and confirm test edits are limited to imports and patch targets.
 
 ### Dependencies and delivery
 
