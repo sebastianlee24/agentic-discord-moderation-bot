@@ -9,6 +9,7 @@ from agentic_discord_moderation_bot.graphs.moderation import create_moderation_g
 from agentic_discord_moderation_bot.utils.state import ReaderState
 from agentic_discord_moderation_bot.utils.model import ModerationFlag
 from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
+from agentic_discord_moderation_bot.utils.run_trace import RunTrace
 
 
 def create_graph(llm: BaseChatModel) -> CompiledStateGraph:
@@ -22,7 +23,7 @@ def create_graph(llm: BaseChatModel) -> CompiledStateGraph:
         return "moderation" if flag.verdict == "flagged" else "help"
 
 
-    builder = StateGraph(ReaderState)
+    builder = StateGraph(ReaderState, context_schema=RunTrace)
 
     builder.add_node("moderation_check", create_moderation_check(moderation_llm))
     builder.add_node("moderation", moderation_graph)
