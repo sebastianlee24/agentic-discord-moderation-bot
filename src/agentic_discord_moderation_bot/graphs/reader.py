@@ -3,7 +3,6 @@ from typing import Literal
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, SystemMessage
-from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.memory import MemorySaver
@@ -11,10 +10,10 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.state import CompiledStateGraph
 
+from agentic_discord_moderation_bot.graphs.moderation import create_moderation_graph
 from agentic_discord_moderation_bot.utils.state import BasicBotState
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 from agentic_discord_moderation_bot.utils.moderation import create_moderation_check
-from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -60,7 +59,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     moderation_llm = llm.with_structured_output(ModerationFlag)
     triage_llm = llm.with_structured_output(TriageDecision)
     questions_agent = create_questions_agent(llm)
-    moderation_agent = create_moderation_agent(llm)
+    moderation_graph = create_moderation_graph(llm)
 
     def reset_state(state: BasicBotState) -> dict:
         return {
@@ -74,16 +73,9 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
         }
 
 
-    def route_moderation(state: BasicBotState) -> Literal["triage", "handle_violation"]:
+    def route_moderation(state: BasicBotState) -> Literal["triage", "moderation"]:
         flag: ModerationFlag = state["moderation_flag"]
-        return "handle_violation" if flag.verdict == "flagged" else "triage"
-
-
-    async def handle_violation(state: BasicBotState, config: RunnableConfig) -> dict:
-        message = config["configurable"]["message_ctx"]
-        outcome = ModerationOutcome(verdict=state["moderation_flag"])
-        await handle_moderation(moderation_agent, message, outcome)
-        return {"moderation_outcome": outcome}
+        return "moderation" if flag.verdict == "flagged" else "triage"
 
 
     def route_triage(state: BasicBotState) -> Literal["analyze_question", "synthesize_response", "__end__"]:
@@ -128,7 +120,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
 
     builder.add_node("reset_state", reset_state)
     builder.add_node("moderation_check", create_moderation_check(moderation_llm))
-    builder.add_node("handle_violation", handle_violation)
+    builder.add_node("moderation", moderation_graph)
     builder.add_node("triage", create_triage(triage_llm))
     builder.add_node("analyze_question", questions_agent)
     builder.add_node("synthesize_response", synthesize_response)
@@ -136,7 +128,7 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
     builder.add_edge(START, "reset_state")
     builder.add_edge("reset_state", "moderation_check")
     builder.add_conditional_edges("moderation_check", route_moderation)
-    builder.add_edge("handle_violation", END)
+    builder.add_edge("moderation", END)
     builder.add_conditional_edges("triage", route_triage)
     builder.add_edge("analyze_question", "synthesize_response")
     builder.add_edge("synthesize_response", END)

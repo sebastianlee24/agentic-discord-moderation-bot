@@ -59,8 +59,8 @@ T001 -> unit tests (T002-T003) -> integration tests (T004-T006) -> eval suite (T
 
 **Independent check** `tests/integration/test_moderation_graph.py` and the moderation cases in `tests/integration/test_reader_graph.py` verify that a flagged message reaches enforcement, bypasses help, and retains its existing action outcomes.
 
-- [ ] T013 [US1] Move `handle_violation` and moderation-agent construction from `src/agentic_discord_moderation_bot/graphs/reader.py` to `src/agentic_discord_moderation_bot/graphs/moderation.py`. Compile the single-node branch with `BasicBotState` and `checkpointer=False`, and register it as the flagged destination in the parent. Preserve [`BasicBotState.moderation_flag` and `BasicBotState.moderation_outcome`](data-model.md#state-during-workflow-extraction).
-- [ ] T014 [US1] Retarget the `create_moderation_agent` and `handle_moderation` patches in `tests/integration/test_moderation_graph.py` to `graphs.moderation`. Run the existing moderation and Reader checks and review the extraction.
+- [X] T013 [US1] Move `handle_violation` and moderation-agent construction from `src/agentic_discord_moderation_bot/graphs/reader.py` to `src/agentic_discord_moderation_bot/graphs/moderation.py`. Compile the single-node branch with `BasicBotState` and `checkpointer=False`, and register it as the flagged destination in the parent. Preserve [`BasicBotState.moderation_flag` and `BasicBotState.moderation_outcome`](data-model.md#state-during-workflow-extraction).
+- [X] T014 [US1] Retarget the `create_moderation_agent` and `handle_moderation` patches in `tests/integration/test_moderation_graph.py` to `graphs.moderation`. Run the existing moderation and Reader checks and review the extraction.
 
 ### Phase 4 / US2: Help when a clean message warrants it (P2)
 

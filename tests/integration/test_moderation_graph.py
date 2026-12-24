@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
+from agentic_discord_moderation_bot.graphs import moderation as moderation_module
 from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
 
@@ -71,7 +72,7 @@ def disable_question_agent(monkeypatch):
 
     monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: unused_question_agent)
-    monkeypatch.setattr(graph_module, "handle_moderation", fake_moderation)
+    monkeypatch.setattr(moderation_module, "handle_moderation", fake_moderation)
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
@@ -160,7 +161,7 @@ def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
         "severity": 0.7,
     }
     agent = SimpleNamespace(ainvoke=AsyncMock(return_value={}))
-    monkeypatch.setattr(graph_module, "create_moderation_agent", lambda model: agent)
+    monkeypatch.setattr(moderation_module, "create_moderation_agent", lambda model: agent)
     monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: lambda state: {})
     message = SimpleNamespace(
