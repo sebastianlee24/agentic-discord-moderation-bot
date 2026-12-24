@@ -39,9 +39,6 @@ def create_graph(llm: BaseChatModel, checkpointer: MemorySaver | None = None) ->
             "moderation_flag": None,
             "moderation_outcome": None,
             "triage_result": None,
-            "is_question": None,
-            "needs_internet": None,
-            "is_command": None,
             "response": None,
         }
 
