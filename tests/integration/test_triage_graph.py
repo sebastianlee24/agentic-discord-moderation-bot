@@ -5,7 +5,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import ValidationError
 
-from agentic_discord_moderation_bot.utils import graph as graph_module
+from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 

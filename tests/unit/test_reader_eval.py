@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import tool
 
 from scripts import eval_reader
-from agentic_discord_moderation_bot.utils import graph as graph_module
+from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 

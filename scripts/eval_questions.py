@@ -14,7 +14,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
-from agentic_discord_moderation_bot.utils.graph import create_questions_agent
+from agentic_discord_moderation_bot.graphs.reader import create_questions_agent
 from agentic_discord_moderation_bot.utils.model import TriageDecision
 from agentic_discord_moderation_bot.utils.triage import create_triage
 

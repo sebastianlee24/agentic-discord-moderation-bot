@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
-from agentic_discord_moderation_bot.utils.graph import create_graph
+from agentic_discord_moderation_bot.graphs.reader import create_graph
 
 
 logger = logging.getLogger(__name__)

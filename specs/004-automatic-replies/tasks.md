@@ -49,11 +49,11 @@ T001 -> unit tests (T002-T003) -> integration tests (T004-T006) -> eval suite (T
 
 ### Phase 1 / Setup
 
-- [ ] T011 Create the package marker `src/agentic_discord_moderation_bot/graphs/__init__.py` for the three graph builders.
+- [X] T011 Create the package marker `src/agentic_discord_moderation_bot/graphs/__init__.py` for the three graph builders.
 
 ### Phase 2 / Shared groundwork
 
-- [ ] T012 Move `src/agentic_discord_moderation_bot/utils/graph.py` to `src/agentic_discord_moderation_bot/graphs/reader.py` with its existing wiring. Retarget imports to `graphs.reader` in `src/agentic_discord_moderation_bot/cogs/reader.py`, `scripts/eval_questions.py`, `tests/unit/test_questions_agent.py`, `tests/unit/test_reader_eval.py`, `tests/integration/test_moderation_graph.py`, `tests/integration/test_triage_graph.py`, and `tests/integration/test_reader_graph.py`.
+- [X] T012 Move `src/agentic_discord_moderation_bot/utils/graph.py` to `src/agentic_discord_moderation_bot/graphs/reader.py` with its existing wiring. Retarget imports to `graphs.reader` in `src/agentic_discord_moderation_bot/cogs/reader.py`, `scripts/eval_questions.py`, `tests/unit/test_questions_agent.py`, `tests/unit/test_reader_eval.py`, `tests/integration/test_moderation_graph.py`, `tests/integration/test_triage_graph.py`, and `tests/integration/test_reader_graph.py`.
 
 ### Phase 3 / US1: Respond to a violation (P1)
 

@@ -10,7 +10,7 @@ from langchain_core.tools import tool
 from pydantic import Field
 
 from agentic_discord_moderation_bot.cogs.reader import Reader
-from agentic_discord_moderation_bot.utils import graph as graph_module
+from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
