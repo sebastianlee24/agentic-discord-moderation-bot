@@ -2,7 +2,7 @@
 
 **Feature Branch**: `setup`
 **Created**: 2026-12-16
-**Status**: Approved baseline. State redesign amendment drafted 2026-12-24 on `subgraph-refactor`.
+**Status**: Approved. State redesign amendment approved 2026-12-24 on `subgraph-refactor`.
 **Input**: User description: "Handle all human messages, check acceptability using the moderation verdict, moderate unacceptable messages according to severity, help when other enabled features apply, and remain silent for most messages."
 
 ## User Scenarios & Testing *(mandatory)*
@@ -65,7 +65,7 @@ As a server member, I want the bot to understand a follow-up in my channel while
 **Acceptance Scenarios**:
 
 1. **Given** a recent human message and delivered bot reply in the same channel, **when** the bot answers a follow-up, **then** both are available as context in chronological order.
-2. **Given** that adding to history exceeds either limit, **when** the next answer is prepared, **then** the oldest prior entries are discarded until both limits are met. The current message remains available in full, and the other channel's history stays independent.
+2. **Given** more than 20 eligible prior messages, **when** the next answer is prepared, **then** only the newest 20 are available. The current message remains available in full, and the other channel's history stays independent.
 3. **Given** a failed public reply or an internal tool result, **when** the next message is handled, **then** neither appears in its conversation history.
 
 ### User Story 5 - Inspect what happened on one message (Priority P3)
@@ -88,7 +88,7 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - If an answering feature cannot supply an answer, the handler does not send a fabricated response.
 - If sending a reply or executing a moderation outcome fails, the handler must expose the failure for operational handling; it must not report that the outcome succeeded.
 - Non-text messages require a separate policy for how attachments and other content are assessed; this specification covers text visible to the handler.
-- A channel with no prior messages is handled from the current message alone. A prior entry larger than the history budget may leave the window empty.
+- A channel with no prior messages is handled from the current message alone.
 
 ## Requirements *(mandatory)*
 
@@ -105,7 +105,7 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - **FR-009**: The handler MUST distinguish failures in verdict, downstream handling, reply delivery, or moderation execution from a successful no-action outcome.
 - **FR-010**: The handler MUST not claim that a moderation action succeeded unless the action capability confirms it.
 - **FR-011**: The handler MUST make the current message available throughout processing and pass the relevant verdict, triage decision, and prepared answer to the steps that use them. Per-message decisions MUST expire at the next run. Moderation and triage MUST continue to assess the current message.
-- **FR-012**: Question answering and reply preparation MUST use a bounded per-channel window of prior human messages and confirmed public replies from this handler. The window MUST retain the newest entries in chronological order, up to 20 entries and 2,000 tokens of prior conversation. The current message and the current answer's working material are outside this history budget.
+- **FR-012**: Question answering and reply preparation MUST use a per-channel window of up to 20 prior human messages and confirmed public replies from this handler, keeping the newest entries in chronological order. The current message and the current answer's working material are separate from this window.
 - **FR-013**: The handler MUST make run details available in memory for later instrumentation, keyed by run ID and originating message ID, with author, message timestamp, server, and channel IDs. Details MUST include the decisions reached and their reported scores or reasons where applicable, plus observed tool and Discord action attempts with their results or failure status. Reply preparation and confirmed delivery MUST be distinguishable. Steps observed before a failure MUST still be inspectable while handling that failure.
 
 ### Key Entities *(include if feature involves data)*
@@ -126,7 +126,7 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - **SC-003**: In at least 10 reviewed sequences where an actionable message is followed by non-actionable chat, the later message receives no stale reply.
 - **SC-004**: In at least 20 reviewed cases that warrant a reply, at least 95% receive no more than one reply that addresses the current message.
 - **SC-005**: 100% of reviewed bot-authored messages are ignored by this handler.
-- **SC-006**: In a test with at least 40 eligible prior entries and a separate long-message test, every inspected answer stays within both history limits, preserves the current message, and uses zero entries from another channel. A reviewed same-channel follow-up correctly uses a recent reply.
+- **SC-006**: In a test with at least 40 eligible prior entries, every inspected answer receives at most the newest 20 prior entries in order, preserves the current message, and uses zero entries from another channel. A reviewed same-channel follow-up correctly uses a recent reply.
 - **SC-007**: In reviewed reply, silence, violation, and interrupted cases, 100% of the observed decisions and attempts can be traced to the initiating message and run. No failed or unfinished attempt is represented as successful.
 
 ## Assumptions
@@ -134,7 +134,7 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - This spec covers the message handler's end-to-end decision to reply, stay silent, or hand off a violation. The verdict, triage, and question-answering behavior are defined in specs 001, 002, and 003.
 - Selecting severity levels, obtaining human approval for harsh penalties, and executing moderation actions require a separate moderation response specification. This handler is responsible for invoking that capability and respecting its confirmed outcome.
 - The handler delegates flagged messages to the moderation response and timeout capabilities defined in Specs 006 and 007.
-- The proposed history defaults are 20 prior entries and 2,000 tokens per channel. Conversation history is held in memory for recent follow-ups and expires as entries are evicted or the process restarts. The automatic handler uses it only within the originating channel.
+- Conversation history is held in memory for recent follow-ups and expires as entries are evicted or the process restarts. The automatic handler uses it only within the originating channel.
 - The amendment covers the private server's automatic message handler. Moderation policy, decision schemas, available actions, and the direct query command keep their existing scope.
 - Run details are available to the handler while processing the message and its success or failure. Tool details cover observable calls and outcomes. Persistent logging, database work, retention of audit records, and broader message ingestion belong to a separate data specification.
 - Success targets describe intended behavior for future evaluation, not measured current performance.
