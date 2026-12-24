@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import json
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -184,7 +183,7 @@ async def run_cases(cases, model=None):
                 replies.append(content)
 
             message = SimpleNamespace(
-                id=len(results) + 1, guild=None, created_at=datetime(2026, 1, 1, tzinfo=UTC),
+                id=len(results) + 1,
                 author=SimpleNamespace(id=1, bot=False), channel=channel,
                 content=turn["text"], reply=reply,
                 raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", turn["text"])],

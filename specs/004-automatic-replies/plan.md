@@ -66,21 +66,20 @@ The state findings and follow-up sequencing are in [data-model.md](data-model.md
 
 ## Reader state redesign
 
-**Branch** `subgraph-refactor` · **Date** 2026-12-24 · **Spec** [FR-011–013](spec.md#functional-requirements)
+**Branch** `subgraph-refactor` · **Date** 2026-12-24 · **Spec** [FR-011–012](spec.md#functional-requirements)
 
 ### Summary and technical context
 
-Rename `BasicBotState` to `ReaderState`. Each graph invocation receives the full `current_message` and a snapshot of earlier messages from the same channel. Reader owns the bounded conversation window and passes a per-run trace through runtime context. The existing compiled help and moderation subgraphs remain the two workflow branches.
+Rename `BasicBotState` to `ReaderState`. Each graph invocation receives the full `current_message` and a snapshot of earlier messages from the same channel. Reader owns the bounded conversation window and passes the live Discord message and bot user through runtime context. The existing compiled help and moderation subgraphs remain the two workflow branches.
 
-Use Python 3.12, LangGraph 1.1.6, LangChain 1.2.15, and py-cord 2.7.1 as installed. History and run details are process-local. Retain up to 20 prior messages by count. Use offline pytest and a representative synthetic Reader eval with the configured model and simulated Discord delivery. See [research](research.md#reader-state-redesign) for the checkpoint and schema decisions.
+Use Python 3.12, LangGraph 1.1.6, LangChain 1.2.15, and py-cord 2.7.1 as installed. Retain up to 20 prior messages per channel in memory. Use offline pytest and a representative synthetic Reader eval with the configured model and simulated Discord delivery. See [research](research.md#reader-state-redesign) for the checkpoint and schema decisions.
 
 ### Constitution check
 
-Pass before research and after design. Moderation policy, action guards, and triage thresholds stay as defined in their owning specs. History serves same-channel follow-ups and expires on eviction or restart. Run details remain local to one handler invocation. Tests cover changed boundaries and representative model behavior. The design uses installed libraries and introduces no database, logging sink, or external interface changes.
+Pass before research and after design. Moderation policy, action guards, and triage thresholds stay as defined in their owning specs. History serves same-channel follow-ups and expires on eviction or restart. Tests cover changed boundaries and representative model behavior.
 
 ### Project structure and review increments
 
 1. **State and invocation.** Update `utils/state.py`, the Reader and its graph builders, and the triage and moderation node inputs. Require `current_message`, remove the three unused flags, and use explicit synthesis inputs. Start each graph invocation with fresh state so the prior message's verdict, triage result, and reply cannot carry over. Remove the reset node after that change. Update direct callers, including `eval_moderation.py`, `eval_moderation_006.py`, `eval_triage.py`, and `eval_questions.py`. Keep the query cog and the standalone question-agent factory contract intact.
 2. **Conversation history.** Keep the last 20 prior messages in Reader by channel ID and pass a snapshot as graph input. This supplies context across invocations without restoring the previous invocation's entire state. Give the help branch an adapter for the question agent. Serialize same-channel processing through reply delivery so overlapping events cannot overwrite the window or reuse an unsent reply. Different channels can still proceed independently.
-3. **Run details.** Add a caller-owned `RunTrace` to Reader's runtime context. Capture the decisions, tool lifecycle, and Discord action attempts using the [data model](data-model.md#reader-state-redesign). Update Reader eval fixtures with message metadata and simulated reply IDs. Preserve existing failure propagation and review an interrupted run before proceeding.
-4. **Verification.** Follow the [validation guide](quickstart.md#reader-state-redesign). Compare case-level behavior with the extraction baseline, accounting for removal of the reset step. Keep historical reports and dataset labels intact.
+3. **Verification.** Follow the [validation guide](quickstart.md#reader-state-redesign). Compare case-level behavior with the extraction baseline, accounting for removal of the reset step. Keep historical reports and dataset labels intact.

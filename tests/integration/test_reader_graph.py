@@ -1,5 +1,4 @@
 import asyncio
-from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -13,9 +12,6 @@ from pydantic import Field
 from agentic_discord_moderation_bot.cogs.reader import Reader
 from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
-
-
-CREATED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 class FakeReaderModel(FakeMessagesListChatModel):
@@ -82,18 +78,15 @@ def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails
     author = SimpleNamespace(id=2, bot=False)
     channel = SimpleNamespace(id=123)
     question = SimpleNamespace(
-        id=1, guild=None, created_at=CREATED_AT,
         author=author, channel=channel,
         content="What time does the museum close today?", reply=AsyncMock(),
         raw_mentions=[], raw_role_mentions=[],
     )
     chat = SimpleNamespace(
-        id=2, guild=None, created_at=CREATED_AT,
         author=author, channel=channel, content="I like museums.", reply=AsyncMock(),
         raw_mentions=[], raw_role_mentions=[],
     )
     followup = SimpleNamespace(
-        id=3, guild=None, created_at=CREATED_AT,
         author=author, channel=channel, content="What about Sundays?", reply=AsyncMock(),
         raw_mentions=[], raw_role_mentions=[],
     )
@@ -174,7 +167,6 @@ def make_moderation_reader(monkeypatch, responses):
     author = SimpleNamespace(id=2, bot=False, send=AsyncMock())
     channel = SimpleNamespace(id=123)
     message = SimpleNamespace(
-        guild=None, created_at=CREATED_AT,
         id=456, author=author, channel=channel, content="Flagged question?",
         reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
     )
@@ -212,7 +204,6 @@ def test_flagged_message_actions_are_independent_and_private(monkeypatch, failur
 def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monkeypatch):
     reader, message = make_moderation_reader(monkeypatch, [AIMessage(content="Done.")])
     clean = SimpleNamespace(
-        id=457, guild=None, created_at=CREATED_AT,
         author=message.author, channel=message.channel, content="Hello.",
         reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
     )

@@ -68,19 +68,6 @@ As a server member, I want the bot to understand a follow-up in my channel while
 2. **Given** more than 20 eligible prior messages, **when** the next answer is prepared, **then** only the newest 20 are available. The current message remains available in full, and the other channel's history stays independent.
 3. **Given** a failed public reply or an internal tool result, **when** the next message is handled, **then** neither appears in its conversation history.
 
-### User Story 5 - Inspect what happened on one message (Priority P3)
-
-As a developer, I want to inspect the decisions, tool activity, and action outcomes for a message so they can later be analyzed.
-
-**Why this priority**: A future logging system needs to correlate events and tell a failure apart from an intentional no-action outcome.
-
-**Independent Test**: Inspect one successful reply, one silent message, one flagged message with an action failure, and one run interrupted after a tool starts.
-
-**Acceptance Scenarios**:
-
-1. **Given** a completed run, **when** its details are inspected, **then** the message and run identifiers connect the applicable verdict, triage decision, tools, actions, and reply outcome.
-2. **Given** a run interrupted after a tool or action starts, **when** its details are inspected, **then** the steps observed before interruption remain available and the unfinished attempt has no confirmed success.
-
 ### Edge Cases
 
 - A message that asks a useful question but is flagged is handled as a violation first.
@@ -106,7 +93,6 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - **FR-010**: The handler MUST not claim that a moderation action succeeded unless the action capability confirms it.
 - **FR-011**: The handler MUST make the current message available throughout processing and pass the relevant verdict, triage decision, and prepared answer to the steps that use them. Per-message decisions MUST expire at the next run. Moderation and triage MUST continue to assess the current message.
 - **FR-012**: Question answering and reply preparation MUST use a per-channel window of up to 20 prior human messages and confirmed public replies from this handler, keeping the newest entries in chronological order. The current message and the current answer's working material are separate from this window.
-- **FR-013**: The handler MUST make run details available in memory for later instrumentation, keyed by run ID and originating message ID, with author, message timestamp, server, and channel IDs. Details MUST include the decisions reached and their reported scores or reasons where applicable, plus observed tool and Discord action attempts with their results or failure status. Reply preparation and confirmed delivery MUST be distinguishable. Steps observed before a failure MUST still be inspectable while handling that failure.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -115,7 +101,6 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - **Downstream outcome**: A request to act, a prepared reply, no action, or a failure from an enabled feature.
 - **Handler outcome**: The reply or moderation result actually delivered for the current message, or no action.
 - **Recent conversation**: Prior human messages and successfully sent public replies from the same channel, used for follow-up answers.
-- **Run details**: Message identity and origin, decisions reached, and observed tool, action, and reply outcomes for one processing attempt.
 
 ## Success Criteria *(mandatory)*
 
@@ -127,7 +112,6 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - **SC-004**: In at least 20 reviewed cases that warrant a reply, at least 95% receive no more than one reply that addresses the current message.
 - **SC-005**: 100% of reviewed bot-authored messages are ignored by this handler.
 - **SC-006**: In a test with at least 40 eligible prior entries, every inspected answer receives at most the newest 20 prior entries in order, preserves the current message, and uses zero entries from another channel. A reviewed same-channel follow-up correctly uses a recent reply.
-- **SC-007**: In reviewed reply, silence, violation, and interrupted cases, 100% of the observed decisions and attempts can be traced to the initiating message and run. No failed or unfinished attempt is represented as successful.
 
 ## Assumptions
 
@@ -136,5 +120,5 @@ As a developer, I want to inspect the decisions, tool activity, and action outco
 - The handler delegates flagged messages to the moderation response and timeout capabilities defined in Specs 006 and 007.
 - Conversation history is held in memory for recent follow-ups and expires as entries are evicted or the process restarts. The automatic handler uses it only within the originating channel.
 - The amendment covers the private server's automatic message handler. Moderation policy, decision schemas, available actions, and the direct query command keep their existing scope.
-- Run details are available to the handler while processing the message and its success or failure. Tool details cover observable calls and outcomes. Persistent logging, database work, retention of audit records, and broader message ingestion belong to a separate data specification.
+- The handler can inspect completed runs through the graph result. Dedicated run tracing, persistent logging, and database work belong to a future data specification.
 - Success targets describe intended behavior for future evaluation, not measured current performance.

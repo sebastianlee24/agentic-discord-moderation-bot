@@ -50,7 +50,6 @@ Include these cases in the Reader and graph checks:
 
 - Interleave two channels and overlap two turns in one channel. Feed at least 40 eligible entries and verify each snapshot contains at most the newest 20 prior entries in order, with independent windows and full current-message input to both classifiers.
 - Answer with a search tool, then ask a same-channel follow-up. Verify the first synthesis can use its own tool evidence and the follow-up sees the delivered reply without the prior draft or tool messages. Repeat with failed delivery and verify the failed reply is absent from history.
-- Inspect traces for a reply, silence, a violation with a failed action, and an interrupted attempt. Check run and source message IDs, confirmed versus unknown outcomes, and the absence of stale decisions on consecutive turns.
 
 For model-dependent checks, use reviewed synthetic cases and configured model/search credentials. Simulate Discord delivery and save the report under a new filename:
 

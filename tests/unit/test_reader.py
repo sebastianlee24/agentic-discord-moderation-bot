@@ -1,5 +1,4 @@
 import asyncio
-from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -26,8 +25,6 @@ def make_message(content, channel_id):
         id=456,
         author=SimpleNamespace(id=2, bot=False),
         channel=SimpleNamespace(id=channel_id),
-        guild=SimpleNamespace(id=789),
-        created_at=datetime(2026, 1, 1, tzinfo=UTC),
         content=content,
         reply=AsyncMock(),
     )
@@ -54,20 +51,12 @@ def test_human_message_invokes_graph_once(reader, message):
     asyncio.run(reader.on_message(message))
 
     context = reader.graph.ainvoke.await_args.kwargs["context"]
-    trace = context.trace
     assert context.message is message
     assert context.bot_user is reader.bot.user
     reader.graph.ainvoke.assert_awaited_once_with(
         {"current_message": message.content, "recent_history": []},
-        config={"run_id": trace.run_id},
         context=context,
     )
-    assert trace.message_id == message.id
-    assert trace.author_id == message.author.id
-    assert trace.channel_id == message.channel.id
-    assert trace.guild_id == message.guild.id
-    assert trace.message_timestamp == message.created_at
-    assert trace.status == "completed"
     message.reply.assert_not_awaited()
 
 
@@ -155,7 +144,6 @@ def test_graph_failure_propagates_without_reply(reader, message):
     with pytest.raises(RuntimeError, match="graph failed"):
         asyncio.run(reader.on_message(message))
 
-    assert reader.graph.ainvoke.await_args.kwargs["context"].trace.status == "failed"
     message.reply.assert_not_awaited()
 
 
@@ -166,7 +154,6 @@ def test_reply_delivery_failure_propagates(reader, message):
     with pytest.raises(RuntimeError, match="delivery failed"):
         asyncio.run(reader.on_message(message))
 
-    assert reader.graph.ainvoke.await_args.kwargs["context"].trace.status == "failed"
     message.reply.assert_awaited_once_with("Hello there!")
 
 

@@ -9,7 +9,6 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
-from agentic_discord_moderation_bot.utils.run_trace import RunTrace
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -36,29 +35,12 @@ class Reader(commands.Cog):
 
         conversation = self._conversations[message.channel.id]
         async with conversation.lock:
-            trace = RunTrace(
-                message_id=message.id,
-                author_id=message.author.id,
-                message_timestamp=message.created_at,
-                channel_id=message.channel.id,
-                guild_id=message.guild.id if message.guild is not None else None,
-            )
-            try:
-                await self._process_message(message, conversation.history, trace)
-            except asyncio.CancelledError:
-                trace.status = "cancelled"
-                raise
-            except Exception:
-                trace.status = "failed"
-                raise
-            else:
-                trace.status = "completed"
+            await self._process_message(message, conversation.history)
 
     async def _process_message(
         self,
         message: discord.Message,
         history: deque[HumanMessage | AIMessage],
-        trace: RunTrace,
     ) -> None:
         recent_history = [entry.model_copy(deep=True) for entry in history]
         history.append(HumanMessage(content=message.content))
@@ -68,8 +50,7 @@ class Reader(commands.Cog):
                 "current_message": message.content,
                 "recent_history": recent_history,
             },
-            config={"run_id": trace.run_id},
-            context=ReaderContext(message=message, bot_user=self.bot.user, trace=trace),
+            context=ReaderContext(message=message, bot_user=self.bot.user),
         )
         
         # Moderation actions produce an outcome; questions or other actionable
