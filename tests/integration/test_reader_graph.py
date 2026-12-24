@@ -48,7 +48,8 @@ def capture_graph_results(monkeypatch, reader):
     return results
 
 
-def test_reader_answers_question_then_stays_silent(monkeypatch):
+@pytest.mark.parametrize("delivery_fails", [False, True], ids=["delivered", "delivery-failed"])
+def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails):
     search_queries = []
 
     @tool
@@ -67,6 +68,8 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         }]),
         AIMessage(content="The museum closes at 6 pm today."),
         AIMessage(content="It closes at 6 pm."),
+        AIMessage(content="Sunday draft."),
+        AIMessage(content="Check the museum's Sunday schedule."),
     ])
     reader = Reader(SimpleNamespace(
         user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
@@ -83,22 +86,33 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         author=author, channel=channel, content="I like museums.", reply=AsyncMock(),
         raw_mentions=[], raw_role_mentions=[],
     )
+    followup = SimpleNamespace(
+        author=author, channel=channel, content="What about Sundays?", reply=AsyncMock(),
+        raw_mentions=[], raw_role_mentions=[],
+    )
     results = capture_graph_results(monkeypatch, reader)
 
     async def invoke_sequence():
-        await reader.on_message(question)
+        if delivery_fails:
+            question.reply.side_effect = RuntimeError("delivery failed")
+            with pytest.raises(RuntimeError, match="delivery failed"):
+                await reader.on_message(question)
+        else:
+            await reader.on_message(question)
         await reader.on_message(chat)
+        await reader.on_message(followup)
 
     asyncio.run(invoke_sequence())
-    first, second = results
+    first, second, third = results
 
     assert search_queries == ["museum hours"]
-    assert len(model.calls) == 3
+    assert len(model.calls) == 5
     assert model.calls[0][-1].content == question.content
-    assert any(isinstance(message, ToolMessage) for message in model.calls[-1])
-    assert model.calls[-1][-1].content == "The museum closes at 6 pm today."
+    assert any(isinstance(message, ToolMessage) for message in model.calls[2])
+    assert model.calls[2][-1].content == "The museum closes at 6 pm today."
     question.reply.assert_awaited_once_with("It closes at 6 pm.")
     chat.reply.assert_not_awaited()
+    followup.reply.assert_awaited_once_with("Check the museum's Sunday schedule.")
 
     assert first["triage_result"].path == "question"
     assert first["response"] == "It closes at 6 pm."
@@ -113,10 +127,17 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
     assert "question_work" not in second
     assert first["recent_history"] == []
     assert second["current_message"] == chat.content
-    assert second["recent_history"] == [
-        HumanMessage(content=question.content),
-        AIMessage(content="It closes at 6 pm."),
+    expected_history = [HumanMessage(content=question.content)]
+    if not delivery_fails:
+        expected_history.append(AIMessage(content="It closes at 6 pm."))
+    assert second["recent_history"] == expected_history
+    expected_history.append(HumanMessage(content=chat.content))
+    assert [(type(message), message.content) for message in third["recent_history"]] == [
+        (type(message), message.content) for message in expected_history
     ]
+    expected_context = [message.content for message in expected_history] + [followup.content]
+    assert [message.content for message in model.calls[3][1:]] == expected_context
+    assert [message.content for message in model.calls[4][1:]] == [*expected_context, "Sunday draft."]
 
 
 class FakeModerationModel(FakeReaderModel):
