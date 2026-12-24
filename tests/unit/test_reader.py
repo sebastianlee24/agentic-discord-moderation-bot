@@ -46,7 +46,7 @@ def test_human_message_invokes_graph_once(reader, message):
     asyncio.run(reader.on_message(message))
 
     reader.graph.ainvoke.assert_awaited_once_with(
-        {"current_message": message.content, "messages": [message.content]},
+        {"current_message": message.content, "recent_history": [], "messages": [message.content]},
         config={
             "configurable": {
                 "message_ctx": message,
