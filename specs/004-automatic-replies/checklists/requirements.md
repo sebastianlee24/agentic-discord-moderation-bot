@@ -32,4 +32,4 @@
 ## Notes
 
 - Checks assess the specification only; they do not claim implementation or tests are complete.
-- Severity-based action execution and stale-reply prevention are intended requirements and current gaps.
+- Reviewed the state redesign amendment on 2026-12-24. The new scenarios cover current-message handoffs, bounded channel history, and inspection of successful and interrupted runs. The amendment defines an in-memory lifetime and leaves persistent logging to a later specification.
