@@ -86,3 +86,48 @@ T001 -> unit tests (T002-T003) -> integration tests (T004-T006) -> eval suite (T
 T011-T012 precede US1. Review US1 before extracting US2. After T015, T016 and T017 can run in parallel because the script import and test edits touch different files. US1 and US3 use sequential steps because their checks depend on the parent wiring. Complete US3 before final trace and suite verification.
 
 The first reviewable increment is the parent move and flagged subgraph (T011-T014). The complete migration includes the help subgraph and verification (T015-T020).
+
+## Reader state redesign on `subgraph-refactor`
+
+**Input** [plan](plan.md#reader-state-redesign), [spec](spec.md#functional-requirements), [data model](data-model.md#reader-state-redesign), [research](research.md#reader-state-redesign), and [validation guide](quickstart.md#reader-state-redesign).
+
+### Phase 1 / Setup
+
+Reuse the existing environment and the recorded 129-pass, four-failure offline baseline in [quickstart.md](quickstart.md#reader-state-redesign).
+
+### Phase 2 / Foundation
+
+- [ ] T021 Rename `BasicBotState` to `ReaderState` in `src/agentic_discord_moderation_bot/utils/state.py` and update its imports in `src/agentic_discord_moderation_bot/graphs/`, `src/agentic_discord_moderation_bot/utils/moderation.py`, `src/agentic_discord_moderation_bot/utils/triage.py`, and `scripts/eval_triage.py`. Keep the current state fields and graph behavior for this rename.
+
+### Phase 3 / US3: Process each human message once (P3)
+
+**Independent check** Send a violation or question followed by ordinary chat and verify both classifiers assess their current input, moderation stays private, and no stale reply is sent.
+
+- [ ] T022 [US3] Add required [`ReaderState.current_message`](data-model.md#reader-state-redesign) in `src/agentic_discord_moderation_bot/utils/state.py`, populate it in `src/agentic_discord_moderation_bot/cogs/reader.py`, and read it directly in `src/agentic_discord_moderation_bot/utils/moderation.py` and `src/agentic_discord_moderation_bot/utils/triage.py`. Remove the three unused flags from the state and `src/agentic_discord_moderation_bot/graphs/reader.py`, and replace the state dump with explicit synthesis inputs in `src/agentic_discord_moderation_bot/graphs/help.py`. Retain the existing history until T025. Migrate input fixtures in `tests/unit/test_reader.py`, `tests/unit/test_moderation_node.py`, `tests/unit/test_triage.py`, `tests/integration/test_moderation_graph.py`, and `tests/integration/test_triage_graph.py`.
+- [ ] T023 [P] [US3] Update direct classifier invocations in `scripts/eval_moderation.py`, `scripts/eval_moderation_006.py`, `scripts/eval_triage.py`, and `scripts/eval_questions.py` to send `current_message`. Give the triage sequence runner its own minimal state schema and preserve its sequence checks and report fields. Adapt affected evaluator tests in `tests/unit/`.
+
+### Phase 4 / US4: Keep useful recent context (P2)
+
+**Independent check** Interleave channels, exceed the capacity, and verify a follow-up sees a recent delivered reply. Exercise failed delivery and verify its reply is absent on the next turn.
+
+- [ ] T024 [P] [US4] Add the per-channel queue in `src/agentic_discord_moderation_bot/cogs/reader.py` and type its snapshot in `src/agentic_discord_moderation_bot/utils/state.py`, following [`ReaderState.recent_history` and `Channel window.entries`](data-model.md#reader-state-redesign). Serialize same-channel turns through reply delivery, snapshot history before appending the incoming message, and append public bot replies after confirmed delivery.
+- [ ] T025 [US4] In `src/agentic_discord_moderation_bot/graphs/help.py`, adapt the question agent to use the prior snapshot plus current message, and keep the draft and this turn's tool exchanges in [`Help working material`](data-model.md#reader-state-redesign) for synthesis. Preserve the standalone question-agent factory. Remove the legacy `messages` channel from `src/agentic_discord_moderation_bot/utils/state.py`, stop compiling the parent with a saver in `src/agentic_discord_moderation_bot/graphs/reader.py`, and switch `src/agentic_discord_moderation_bot/cogs/reader.py` to fresh graph input. Remove `reset_state` and preserve fresh [`ReaderState.moderation_flag`, `ReaderState.triage_result`, `ReaderState.moderation_outcome`, and `ReaderState.response`](data-model.md#reader-state-redesign) across invocations.
+- [ ] T026 [US4] Replace checkpoint assertions with invocation or delivery assertions in `tests/integration/test_reader_graph.py` and migrate the graph input fixtures in `tests/integration/test_moderation_graph.py`, `tests/integration/test_triage_graph.py`, and `tests/unit/test_reader.py`. Cover overlapping same-channel runs, channel isolation, oldest-first eviction, current-turn search evidence, and follow-ups after both confirmed and failed delivery.
+
+### Phase 5 / US5: Inspect what happened on one message (P3)
+
+**Independent check** Inspect a reply, silence, a failed moderation action, and an interrupted attempt. Verify that each trace belongs to its source message and that unfinished work has no confirmed success.
+
+- [ ] T027 [US5] Add the typed trace in `src/agentic_discord_moderation_bot/utils/run_trace.py`, create it at the Reader boundary in `src/agentic_discord_moderation_bot/cogs/reader.py`, and pass it by reference through typed runtime context in `src/agentic_discord_moderation_bot/graphs/reader.py`. Follow [`RunTrace.run ID`, `RunTrace.originating message ID`, `RunTrace.author ID`, `RunTrace.message timestamp`, `RunTrace.channel ID`, `RunTrace.guild ID`, and `RunTrace.terminal run status`](data-model.md#reader-state-redesign). Keep partial traces available in success and failure handling while preserving exception propagation.
+- [ ] T028 [US5] Capture [`RunTrace.observed verdict and triage values`](data-model.md#reader-state-redesign) at their producing steps in `src/agentic_discord_moderation_bot/utils/moderation.py` and `src/agentic_discord_moderation_bot/utils/triage.py`. In `src/agentic_discord_moderation_bot/utils/run_trace.py`, correlate tool starts, results, and errors as [`RunTrace.correlated tool attempts`](data-model.md#reader-state-redesign). Attach callbacks at the question and enforcement agent invocations in `src/agentic_discord_moderation_bot/graphs/help.py`, `src/agentic_discord_moderation_bot/graphs/moderation.py`, and `src/agentic_discord_moderation_bot/utils/moderation_agent.py` while retaining evaluator callbacks.
+- [ ] T029 [US5] Capture [`RunTrace.Discord action attempts` and `RunTrace.reply preparation and delivery`](data-model.md#reader-state-redesign) in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`, `src/agentic_discord_moderation_bot/utils/moderation_agent.py`, and `src/agentic_discord_moderation_bot/cogs/reader.py`. Cover deletion including fallback, timeout, private warning, and public reply. Record the returned reply ID on success and retain unknown outcomes for interrupted attempts. Keep existing moderation action guards.
+- [ ] T030 [US5] Update the simulated Discord messages and reply IDs in `scripts/eval_reader.py` and its fixtures in `tests/unit/test_reader_eval.py`, and verify trace correlation, distinct reply and action outcomes, and partial traces after failure in `tests/integration/test_reader_graph.py` and `tests/unit/test_reader.py`.
+
+### Phase 6 / Verification
+
+- [ ] T031 Run the targeted and full offline suites in `tests/` per `specs/004-automatic-replies/quickstart.md`. Compare against the four known eval failures and check `src/`, `scripts/`, and `tests/` for stale `BasicBotState` or Reader checkpoint callers.
+- [ ] T032 Run `scripts/eval_reader.py` with `evals/reader_004.json` and separate synthetic follow-up and long-history cases. Simulate Discord delivery, compare routes and outcomes per case apart from the removed reset step, and write the new report under `evals/results/` using the [validation guide](quickstart.md#reader-state-redesign).
+
+### Dependencies and delivery
+
+T021 precedes T022. After T022, the component eval migration (T023) and channel queue (T024) can proceed in parallel. T025 switches the history source and depends on both. Review the working state and history increment after T026. Review tracing after T027-T030, then run offline verification (T031) before the model eval (T032). T021-T023 are the first reviewable increment. T021-T026 are the MVP with fresh graph state and bounded history.
