@@ -5,6 +5,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import ValidationError
 
+from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
@@ -59,8 +60,8 @@ def test_triage_route_in_compiled_graph(monkeypatch, mention_config, path, confi
         calls.append(True)
         return {}
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
-    monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: question_agent)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
+    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: question_agent)
     model = FakeGraphModel(TriageDecision(path=path, confidence=confidence))
     app = graph_module.create_graph(model)
 
@@ -78,8 +79,8 @@ def test_invalid_triage_stops_compiled_graph(monkeypatch, mention_config):
     async def question_agent(state):
         raise AssertionError("question agent should not run")
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: object())
-    monkeypatch.setattr(graph_module, "create_agent", lambda *args, **kwargs: question_agent)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
+    monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: question_agent)
     model = FakeGraphModel({"path": "question", "confidence": 2.0})
     app = graph_module.create_graph(model)
 

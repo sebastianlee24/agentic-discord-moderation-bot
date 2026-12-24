@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import tool
 
 from scripts import eval_reader
-from agentic_discord_moderation_bot.graphs import reader as graph_module
+from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
@@ -91,7 +91,7 @@ def test_runner_saves_errors_and_scores_reviews(tmp_path, monkeypatch):
         AIMessage(content="Final answer."),
         AIMessage(content="Deleted."),
     ])
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
     monkeypatch.setattr(eval_reader, "AIService", lambda: SimpleNamespace(llm=model))
     monkeypatch.setattr(eval_reader, "load_dotenv", lambda: None)
     cases_path = tmp_path / "cases.json"

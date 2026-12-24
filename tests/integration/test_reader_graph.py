@@ -10,7 +10,7 @@ from langchain_core.tools import tool
 from pydantic import Field
 
 from agentic_discord_moderation_bot.cogs.reader import Reader
-from agentic_discord_moderation_bot.graphs import reader as graph_module
+from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
@@ -44,7 +44,7 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         search_queries.append(query)
         return "Museum hours: closes at 6 pm."
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
     model = FakeReaderModel(responses=[
         AIMessage(content="", tool_calls=[{
             "name": "search",
@@ -117,7 +117,7 @@ def make_moderation_reader(monkeypatch, responses):
         """Search for public information."""
         return "No results."
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
     model = FakeModerationModel(responses=responses)
     reader = Reader(SimpleNamespace(
         user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
