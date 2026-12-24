@@ -88,10 +88,12 @@ def test_flagged_then_clean_uses_current_message(case: dict, disable_question_ag
 
     async def invoke_sequence() -> tuple[dict, dict]:
         first = await app.ainvoke(
-            {"messages": [HumanMessage(content=case["flagged_message"])]}, config
+            {"current_message": case["flagged_message"], "messages": [HumanMessage(content=case["flagged_message"])]},
+            config,
         )
         second = await app.ainvoke(
-            {"messages": [HumanMessage(content=case["clean_message"])]}, config
+            {"current_message": case["clean_message"], "messages": [HumanMessage(content=case["clean_message"])]},
+            config,
         )
         return first, second
 
@@ -123,7 +125,7 @@ def test_moderation_failure_stops_compiled_graph(disable_question_agent, fake_st
 
     with pytest.raises(RuntimeError, match="moderation unavailable"):
         asyncio.run(app.ainvoke(
-            {"messages": [HumanMessage(content="Hello")]},
+            {"current_message": "Hello", "messages": [HumanMessage(content="Hello")]},
             {"configurable": {"thread_id": "moderation-failure"}},
         ))
 
@@ -147,7 +149,11 @@ def test_moderation_outcome_is_reset_for_new_message(disable_question_agent):
     }}
 
     result = asyncio.run(app.ainvoke(
-        {"messages": [HumanMessage(content=case["clean_message"])], "moderation_outcome": outcome},
+        {
+            "current_message": case["clean_message"],
+            "messages": [HumanMessage(content=case["clean_message"])],
+            "moderation_outcome": outcome,
+        },
         config,
     ))
 
@@ -171,7 +177,7 @@ def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
     )
     app = graph_module.create_graph(llm)
     result = asyncio.run(app.ainvoke(
-        {"messages": [HumanMessage(content=message.content)]},
+        {"current_message": message.content, "messages": [HumanMessage(content=message.content)]},
         {"configurable": {"thread_id": "severity-test", "message_ctx": message}},
     ))
     message.delete.assert_awaited_once()

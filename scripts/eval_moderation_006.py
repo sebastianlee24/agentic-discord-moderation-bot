@@ -9,7 +9,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_core.callbacks import get_usage_metadata_callback
-from langchain_core.messages import HumanMessage
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
@@ -145,7 +144,7 @@ async def run_cases(cases, model):
     for case in cases:
         with get_usage_metadata_callback() as usage:
             try:
-                update = await node({"messages": [HumanMessage(content=case["message"])]}, {})
+                update = await node({"current_message": case["message"]}, {})
                 flag = update["moderation_flag"]
                 verdict, reason, confidence, severity = flag.verdict, flag.reason, flag.confidence, flag.severity
                 error = None

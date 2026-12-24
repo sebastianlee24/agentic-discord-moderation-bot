@@ -41,27 +41,23 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
         return "synthesize_response"  # moderation_command
 
 
-    async def synthesize_response(state: ReaderState) -> ReaderState:
-        state_summary = {
-            k: (v.model_dump() if hasattr(v, "model_dump") else v)
-            for k, v in state.items()
-            if k != "messages"
-        }
+    async def synthesize_response(state: ReaderState) -> dict:
+        triage = state["triage_result"]
+        messages = state["messages"]
         system = SystemMessage(
             content=(
                 "You are a Discord moderation assistant. "
-                "Generate a concise, friendly reply to send to the user based on the conversation and state below. "
+                "Generate a concise, friendly reply based on the conversation and triage decision. "
                 "Respond helpfully to their message. "
                 "Do not be eager. Don't ask for followup. Just answer the question.\n\n"
-                f"State: {state_summary}"
+                f"Triage decision: {triage.model_dump()}"
             )
         )
-        result = await llm.ainvoke([system] + list(state["messages"]))
-        last_message = state["messages"][-1]
+        result = await llm.ainvoke([system, *messages])
+        last_message = messages[-1]
         answer_id = (
             last_message.id
-            if state["triage_result"] and state["triage_result"].path == "question"
-            and isinstance(last_message, AIMessage)
+            if triage.path == "question" and isinstance(last_message, AIMessage)
             else None
         )
         return {

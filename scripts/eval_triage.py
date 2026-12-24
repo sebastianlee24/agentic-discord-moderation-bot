@@ -122,7 +122,7 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
                     "message_ctx": context,
                     "bot_identity": case.get("bot_identity", DEFAULT_IDENTITY),
                 }}
-                state = {"messages": [HumanMessage(content=message)]}
+                state = {"current_message": message, "messages": [HumanMessage(content=message)]}
                 if "sequence_id" in case:
                     config["configurable"]["thread_id"] = case["sequence_id"]
                     update = await sequence_graph.ainvoke(state, config)

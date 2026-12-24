@@ -123,7 +123,7 @@ async def run_cases(cases, model):
                         "bot_identity": {"id": None, "name": "Ganyu", "display_name": "Ganyu"},
                         "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
                     }}
-                    decision = (await node({"messages": [HumanMessage(content=case["question"])]}, config))["triage_result"]
+                    decision = (await node({"current_message": case["question"]}, config))["triage_result"]
                     route = decision.path if decision.path != "none" and decision.confidence >= 0.75 else "none"
                 else:
                     search_tool = None if case["scenario"] == "live" else controlled_tool(case["scenario"])

@@ -35,9 +35,9 @@ class Reader(commands.Cog):
             }
         }
         result = await self.graph.ainvoke(
-                {"messages": [message.content]},
-                config=config,
-            )
+            {"current_message": message.content, "messages": [message.content]},
+            config=config,
+        )
         
         # Moderation actions produce an outcome; questions or other actionable
         # requests can produce a response instead.

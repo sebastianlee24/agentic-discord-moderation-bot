@@ -63,7 +63,7 @@ def create_moderation_check(moderation_llm: Runnable):
     async def moderation_check(
         state: ReaderState, config: RunnableConfig
     ) -> dict[str, ModerationFlag]:
-        message_content = state["messages"][-1].content
+        message_content = state["current_message"]
         system = SystemMessage(content=MODERATION_SYSTEM_PROMPT)
         result = await moderation_llm.ainvoke([system, HumanMessage(content=message_content)])
         return {"moderation_flag": ModerationFlag.model_validate(result)}

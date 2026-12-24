@@ -43,7 +43,7 @@ def create_triage(triage_llm: Runnable):
             content=f"{TRIAGE_SYSTEM_PROMPT}\n\nCurrent context: {json.dumps(context)}"
         )
         result = await triage_llm.ainvoke(
-            [system, HumanMessage(content=state["messages"][-1].content)]
+            [system, HumanMessage(content=state["current_message"])]
         )
         return {"triage_result": TriageDecision.model_validate(result)}
 

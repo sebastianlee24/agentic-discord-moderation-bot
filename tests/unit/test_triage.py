@@ -44,10 +44,10 @@ def test_triage_uses_current_message_and_ignores_previous_result(fake_structured
     expected = TriageDecision(path="question", confidence=0.9)
     fake_structured_model.result = expected
     state = {
+        "current_message": "What is Python?",
         "messages": [
             HumanMessage(content="Ban that user."),
             AIMessage(content="Previous response."),
-            HumanMessage(content="What is Python?"),
         ],
         "triage_result": TriageDecision(path="moderation_command", confidence=1.0),
     }
@@ -72,7 +72,7 @@ def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, t
     }
 
     asyncio.run(create_triage(fake_structured_model)(
-        {"messages": [HumanMessage(content="Hello")]}, triage_config
+        {"current_message": "Hello"}, triage_config
     ))
 
     prompt = fake_structured_model.calls[0][0]
@@ -85,10 +85,10 @@ def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, t
 def test_triage_propagates_model_error(fake_structured_model, triage_config) -> None:
     fake_structured_model.error = RuntimeError("model unavailable")
     with pytest.raises(RuntimeError, match="model unavailable"):
-        asyncio.run(create_triage(fake_structured_model)({"messages": [HumanMessage(content="Hi")]}, triage_config))
+        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_config))
 
 
 def test_triage_rejects_invalid_model_result(fake_structured_model, triage_config) -> None:
     fake_structured_model.result = {"path": "question", "confidence": 1.5}
     with pytest.raises(ValidationError):
-        asyncio.run(create_triage(fake_structured_model)({"messages": [HumanMessage(content="Hi")]}, triage_config))
+        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_config))

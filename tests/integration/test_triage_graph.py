@@ -66,7 +66,7 @@ def test_triage_route_in_compiled_graph(monkeypatch, mention_config, path, confi
     app = graph_module.create_graph(model)
 
     result = asyncio.run(app.ainvoke(
-        {"messages": [HumanMessage(content="Hello")]},
+        {"current_message": "Hello", "messages": [HumanMessage(content="Hello")]},
         {"configurable": {"thread_id": "triage", **mention_config}},
     ))
 
@@ -86,7 +86,7 @@ def test_invalid_triage_stops_compiled_graph(monkeypatch, mention_config):
 
     with pytest.raises(ValidationError):
         asyncio.run(app.ainvoke(
-            {"messages": [HumanMessage(content="Hello")]},
+            {"current_message": "Hello", "messages": [HumanMessage(content="Hello")]},
             {"configurable": {"thread_id": "invalid", **mention_config}},
         ))
     assert model.responses == 0
