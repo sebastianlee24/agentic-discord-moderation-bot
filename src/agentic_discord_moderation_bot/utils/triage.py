@@ -1,10 +1,11 @@
 import json
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.runnables import Runnable, RunnableConfig
+from langchain_core.runnables import Runnable
+from langgraph.runtime import Runtime
 
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import ReaderState
+from agentic_discord_moderation_bot.utils.state import ReaderContext, ReaderState
 
 
 TRIAGE_SYSTEM_PROMPT = (
@@ -28,14 +29,13 @@ TRIAGE_SYSTEM_PROMPT = (
 
 
 def create_triage(triage_llm: Runnable):
-    async def triage(state: ReaderState, config: RunnableConfig) -> dict:
-        configurable = config["configurable"]
-        identity = configurable["bot_identity"]
-        message = configurable["message_ctx"]
+    async def triage(state: ReaderState, runtime: Runtime[ReaderContext]) -> dict:
+        bot_user = runtime.context.bot_user
+        message = runtime.context.message
         context = {
-            "bot_id": identity["id"],
-            "bot_name": identity["name"],
-            "bot_display_name": identity["display_name"],
+            "bot_id": bot_user.id,
+            "bot_name": bot_user.name,
+            "bot_display_name": bot_user.display_name,
             "mentioned_user_ids": message.raw_mentions,
             "mentioned_role_ids": message.raw_role_mentions,
         }

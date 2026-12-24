@@ -3,18 +3,20 @@ from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.utils.model import TriageDecision
+from agentic_discord_moderation_bot.utils.state import ReaderContext
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
 @pytest.fixture
-def triage_config():
-    return {"configurable": {
-        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
-        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
-    }}
+def triage_runtime():
+    return Runtime(context=ReaderContext(
+        message=SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+        bot_user=SimpleNamespace(id=1, name="bot", display_name="Bot"),
+    ))
 
 
 @pytest.mark.parametrize("path", ["question", "moderation_command", "none"])
@@ -40,7 +42,7 @@ def test_triage_decision_rejects_invalid_or_missing_fields(values) -> None:
         TriageDecision.model_validate(values)
 
 
-def test_triage_uses_current_message_and_ignores_previous_result(fake_structured_model, triage_config) -> None:
+def test_triage_uses_current_message_and_ignores_previous_result(fake_structured_model, triage_runtime) -> None:
     expected = TriageDecision(path="question", confidence=0.9)
     fake_structured_model.result = expected
     state = {
@@ -52,7 +54,7 @@ def test_triage_uses_current_message_and_ignores_previous_result(fake_structured
         "triage_result": TriageDecision(path="moderation_command", confidence=1.0),
     }
 
-    update = asyncio.run(create_triage(fake_structured_model)(state, triage_config))
+    update = asyncio.run(create_triage(fake_structured_model)(state, triage_runtime))
 
     assert update == {"triage_result": expected}
     assert len(fake_structured_model.calls) == 1
@@ -63,16 +65,15 @@ def test_triage_uses_current_message_and_ignores_previous_result(fake_structured
     assert sent[1].content == "What is Python?"
 
 
-def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, triage_config) -> None:
+def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, triage_runtime) -> None:
     fake_structured_model.result = TriageDecision(path="none", confidence=0.9)
-    triage_config["configurable"]["bot_identity"] = {
-        "id": 430763435916001291,
-        "name": "example_bot",
-        "display_name": "Example Bot",
-    }
+    bot_user = triage_runtime.context.bot_user
+    bot_user.id = 430763435916001291
+    bot_user.name = "example_bot"
+    bot_user.display_name = "Example Bot"
 
     asyncio.run(create_triage(fake_structured_model)(
-        {"current_message": "Hello"}, triage_config
+        {"current_message": "Hello"}, triage_runtime
     ))
 
     prompt = fake_structured_model.calls[0][0]
@@ -82,13 +83,13 @@ def test_triage_injects_bot_identity_into_system_prompt(fake_structured_model, t
     assert '"bot_display_name": "Example Bot"' in prompt.content
 
 
-def test_triage_propagates_model_error(fake_structured_model, triage_config) -> None:
+def test_triage_propagates_model_error(fake_structured_model, triage_runtime) -> None:
     fake_structured_model.error = RuntimeError("model unavailable")
     with pytest.raises(RuntimeError, match="model unavailable"):
-        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_config))
+        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_runtime))
 
 
-def test_triage_rejects_invalid_model_result(fake_structured_model, triage_config) -> None:
+def test_triage_rejects_invalid_model_result(fake_structured_model, triage_runtime) -> None:
     fake_structured_model.result = {"path": "question", "confidence": 1.5}
     with pytest.raises(ValidationError):
-        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_config))
+        asyncio.run(create_triage(fake_structured_model)({"current_message": "Hi"}, triage_runtime))

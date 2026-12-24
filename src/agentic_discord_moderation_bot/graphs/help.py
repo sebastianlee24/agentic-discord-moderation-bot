@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import ReaderState
+from agentic_discord_moderation_bot.utils.state import ReaderContext, ReaderState
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -65,7 +65,7 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
         ])
         return {"response": result.content}
 
-    builder = StateGraph(ReaderState)
+    builder = StateGraph(ReaderState, context_schema=ReaderContext)
     builder.add_node("triage", create_triage(triage_llm))
     builder.add_node("analyze_question", analyze_question)
     builder.add_node("synthesize_response", synthesize_response)

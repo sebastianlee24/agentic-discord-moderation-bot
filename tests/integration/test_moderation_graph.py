@@ -11,6 +11,7 @@ from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.graphs import moderation as moderation_module
 from agentic_discord_moderation_bot.graphs import reader as graph_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
 CASES_PATH = Path(__file__).resolve().parents[2] / "evals" / "moderation_001_sequences.json"
@@ -80,19 +81,19 @@ def disable_question_agent(monkeypatch):
 def test_flagged_then_clean_uses_current_message(case: dict, disable_question_agent) -> None:
     llm = FakeGraphModel(case)
     app = graph_module.create_graph(llm)
-    config = {"configurable": {
-        "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
-        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
-    }}
+    context = ReaderContext(
+        message=SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+        bot_user=SimpleNamespace(id=1, name="bot", display_name="Bot"),
+    )
 
     async def invoke_sequence() -> tuple[dict, dict]:
         first = await app.ainvoke(
             {"current_message": case["flagged_message"], "recent_history": []},
-            config,
+            context=context,
         )
         second = await app.ainvoke(
             {"current_message": case["clean_message"], "recent_history": []},
-            config,
+            context=context,
         )
         return first, second
 
@@ -147,7 +148,7 @@ def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
     app = graph_module.create_graph(llm)
     result = asyncio.run(app.ainvoke(
         {"current_message": message.content, "recent_history": []},
-        {"configurable": {"message_ctx": message}},
+        context=ReaderContext(message=message, bot_user=SimpleNamespace(id=1, name="bot", display_name="Bot")),
     ))
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()

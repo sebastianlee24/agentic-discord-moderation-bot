@@ -10,6 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.utils.run_trace import RunTrace
+from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
 logger = logging.getLogger(__name__)
@@ -62,26 +63,13 @@ class Reader(commands.Cog):
         recent_history = [entry.model_copy(deep=True) for entry in history]
         history.append(HumanMessage(content=message.content))
 
-        bot_user = self.bot.user
-        bot_identity = {
-            "id": bot_user.id,
-            "name": bot_user.name,
-            "display_name": bot_user.display_name,
-        }
-        config = {
-            "run_id": trace.run_id,
-            "configurable": {
-                "message_ctx": message,
-                "bot_identity": bot_identity,
-            }
-        }
         result = await self.graph.ainvoke(
             {
                 "current_message": message.content,
                 "recent_history": recent_history,
             },
-            config=config,
-            context=trace,
+            config={"run_id": trace.run_id},
+            context=ReaderContext(message=message, bot_user=self.bot.user, trace=trace),
         )
         
         # Moderation actions produce an outcome; questions or other actionable

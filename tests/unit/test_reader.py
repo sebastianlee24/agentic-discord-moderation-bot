@@ -53,17 +53,14 @@ def test_bot_messages_are_ignored(reader, message, self_authored):
 def test_human_message_invokes_graph_once(reader, message):
     asyncio.run(reader.on_message(message))
 
-    trace = reader.graph.ainvoke.await_args.kwargs["context"]
+    context = reader.graph.ainvoke.await_args.kwargs["context"]
+    trace = context.trace
+    assert context.message is message
+    assert context.bot_user is reader.bot.user
     reader.graph.ainvoke.assert_awaited_once_with(
         {"current_message": message.content, "recent_history": []},
-        config={
-            "run_id": trace.run_id,
-            "configurable": {
-                "message_ctx": message,
-                "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
-            }
-        },
-        context=trace,
+        config={"run_id": trace.run_id},
+        context=context,
     )
     assert trace.message_id == message.id
     assert trace.author_id == message.author.id
@@ -158,7 +155,7 @@ def test_graph_failure_propagates_without_reply(reader, message):
     with pytest.raises(RuntimeError, match="graph failed"):
         asyncio.run(reader.on_message(message))
 
-    assert reader.graph.ainvoke.await_args.kwargs["context"].status == "failed"
+    assert reader.graph.ainvoke.await_args.kwargs["context"].trace.status == "failed"
     message.reply.assert_not_awaited()
 
 
@@ -169,7 +166,7 @@ def test_reply_delivery_failure_propagates(reader, message):
     with pytest.raises(RuntimeError, match="delivery failed"):
         asyncio.run(reader.on_message(message))
 
-    assert reader.graph.ainvoke.await_args.kwargs["context"].status == "failed"
+    assert reader.graph.ainvoke.await_args.kwargs["context"].trace.status == "failed"
     message.reply.assert_awaited_once_with("Hello there!")
 
 
