@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+import discord
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -24,7 +25,7 @@ def make_message(content, channel_id):
     return SimpleNamespace(
         id=456,
         author=SimpleNamespace(id=2, bot=False),
-        channel=SimpleNamespace(id=channel_id),
+        channel=Mock(spec=discord.TextChannel, id=channel_id),
         content=content,
         reply=AsyncMock(),
     )
@@ -40,6 +41,16 @@ def test_bot_messages_are_ignored(reader, message, self_authored):
     message.author = (
         reader.bot.user if self_authored else SimpleNamespace(id=3, bot=True)
     )
+
+    asyncio.run(reader.on_message(message))
+
+    reader.graph.ainvoke.assert_not_awaited()
+    message.reply.assert_not_awaited()
+
+
+@pytest.mark.parametrize("channel_type", [discord.DMChannel, discord.GroupChannel, discord.Thread])
+def test_non_text_channels_are_ignored(reader, message, channel_type):
+    message.channel = Mock(spec=channel_type, id=123)
 
     asyncio.run(reader.on_message(message))
 

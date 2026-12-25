@@ -1,7 +1,8 @@
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
+import discord
 import pytest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -76,7 +77,7 @@ def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails
         ai=SimpleNamespace(llm=model)
     ))
     author = SimpleNamespace(id=2, bot=False)
-    channel = SimpleNamespace(id=123)
+    channel = Mock(spec=discord.TextChannel, id=123)
     question = SimpleNamespace(
         author=author, channel=channel,
         content="What time does the museum close today?", reply=AsyncMock(),
@@ -165,7 +166,7 @@ def make_moderation_reader(monkeypatch, responses):
         ai=SimpleNamespace(llm=model),
     ))
     author = SimpleNamespace(id=2, bot=False, send=AsyncMock())
-    channel = SimpleNamespace(id=123)
+    channel = Mock(spec=discord.TextChannel, id=123)
     message = SimpleNamespace(
         id=456, author=author, channel=channel, content="Flagged question?",
         reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],

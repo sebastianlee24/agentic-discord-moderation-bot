@@ -30,6 +30,9 @@ class Reader(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
+        if not isinstance(message.channel, discord.TextChannel):
+            return
+
         if message.author == self.bot.user or message.author.bot:
             return
 
