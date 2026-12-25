@@ -48,7 +48,7 @@ def load_cases(path):
 
 
 class RouteTrace(BaseCallbackHandler):
-    """Capture outer graph nodes and the current moderation verdict."""
+    """Capture workflow nodes and the current moderation verdict."""
 
     def __init__(self):
         self.route = []
@@ -59,7 +59,15 @@ class RouteTrace(BaseCallbackHandler):
     def on_chain_start(self, serialized, inputs, *, name=None, metadata=None, run_id, **kwargs):
         metadata = metadata or {}
         namespace = metadata.get("langgraph_checkpoint_ns", "")
-        if name and name == metadata.get("langgraph_node") and namespace and "|" not in namespace:
+        if not name or name != metadata.get("langgraph_node") or not namespace:
+            return
+
+        workflow_branches = {"help", "moderation"}
+        path = namespace.split("|")
+        parent = path[0].partition(":")[0]
+        is_outer_step = len(path) == 1 and name not in workflow_branches
+        is_branch_step = len(path) == 2 and parent in workflow_branches
+        if is_outer_step or is_branch_step:
             self.route.append(name)
             if name == "moderation_check":
                 self.moderation_run_id = run_id
@@ -156,12 +164,15 @@ async def run_cases(cases, model=None):
         if model is None:
             model = AIService().llm
         reader = Reader(SimpleNamespace(
-            user=SimpleNamespace(id=0, name="bot", display_name="Bot", bot=True),
+            user=SimpleNamespace(id=0, name="Ganyu", display_name="Ganyu", bot=True),
             ai=SimpleNamespace(llm=model)
         ))
         graph = reader.graph
     except Exception as exc:
         setup_error = f"{type(exc).__name__}: {exc}"
+
+    async def simulate_discord_action(*args, **kwargs):
+        pass
 
     results = []
     for channel_id, case in enumerate(cases, start=1):
@@ -175,7 +186,11 @@ async def run_cases(cases, model=None):
                 replies.append(content)
 
             message = SimpleNamespace(
-                author=SimpleNamespace(id=1, bot=False), channel=channel,
+                id=len(results) + 1,
+                author=SimpleNamespace(
+                    id=1, bot=False, send=simulate_discord_action, timeout_for=simulate_discord_action,
+                ),
+                channel=channel, delete=simulate_discord_action,
                 content=turn["text"], reply=reply,
                 raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", turn["text"])],
                 raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", turn["text"])],

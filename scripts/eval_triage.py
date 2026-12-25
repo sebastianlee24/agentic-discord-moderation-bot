@@ -7,17 +7,17 @@ import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 from langchain_core.callbacks import get_usage_metadata_callback
-from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.model import TriageDecision
-from agentic_discord_moderation_bot.utils.state import BasicBotState
+from agentic_discord_moderation_bot.utils.state import ReaderContext
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -96,11 +96,16 @@ class PromptCapture:
         return await self.model.ainvoke(messages)
 
 
+class TriageSequenceState(TypedDict):
+    current_message: str
+    triage_result: NotRequired[TriageDecision]
+
+
 async def run_cases(cases: list[dict[str, Any]]) -> dict:
     llm = AIService().llm
     model = PromptCapture(llm.with_structured_output(TriageDecision))
     node = create_triage(model)
-    builder = StateGraph(BasicBotState)
+    builder = StateGraph(TriageSequenceState, context_schema=ReaderContext)
     builder.add_node("triage", node)
     builder.add_edge(START, "triage")
     builder.add_edge("triage", END)
@@ -114,23 +119,22 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict:
         with get_usage_metadata_callback() as usage:
             try:
                 message = case["message"]
-                context = SimpleNamespace(
-                    raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", message)],
-                    raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", message)],
+                context = ReaderContext(
+                    message=SimpleNamespace(
+                        raw_mentions=[int(value) for value in re.findall(r"<@!?(\d+)>", message)],
+                        raw_role_mentions=[int(value) for value in re.findall(r"<@&(\d+)>", message)],
+                    ),
+                    bot_user=SimpleNamespace(**case.get("bot_identity", DEFAULT_IDENTITY)),
                 )
-                config = {"configurable": {
-                    "message_ctx": context,
-                    "bot_identity": case.get("bot_identity", DEFAULT_IDENTITY),
-                }}
-                state = {"messages": [HumanMessage(content=message)]}
+                state = {"current_message": message}
                 if "sequence_id" in case:
-                    config["configurable"]["thread_id"] = case["sequence_id"]
-                    update = await sequence_graph.ainvoke(state, config)
+                    config = {"configurable": {"thread_id": case["sequence_id"]}}
+                    update = await sequence_graph.ainvoke(state, config, context=context)
                 else:
-                    update = await node(state, config)
+                    update = await node(state, Runtime(context=context))
                 decision = update["triage_result"]
                 path, confidence = decision.path, decision.confidence
-                # Mirrors graph.py's gate; compiled-graph tests check routing separately.
+                # Mirrors the help graph's gate; compiled-graph tests check routing separately.
                 effective_path = path if path != "none" and confidence >= 0.75 else "none"
                 error = None
             except Exception as exc:

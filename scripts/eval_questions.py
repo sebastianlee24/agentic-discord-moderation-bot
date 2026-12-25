@@ -12,10 +12,12 @@ from dotenv import load_dotenv
 from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
+from langgraph.runtime import Runtime
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
-from agentic_discord_moderation_bot.utils.graph import create_questions_agent
+from agentic_discord_moderation_bot.graphs.help import create_questions_agent
 from agentic_discord_moderation_bot.utils.model import TriageDecision
+from agentic_discord_moderation_bot.utils.state import ReaderContext
 from agentic_discord_moderation_bot.utils.triage import create_triage
 
 
@@ -119,11 +121,12 @@ async def run_cases(cases, model):
             try:
                 if "expected_route" in case:
                     node = create_triage(model.with_structured_output(TriageDecision))
-                    config = {"configurable": {
-                        "bot_identity": {"id": None, "name": "Ganyu", "display_name": "Ganyu"},
-                        "message_ctx": SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
-                    }}
-                    decision = (await node({"messages": [HumanMessage(content=case["question"])]}, config))["triage_result"]
+                    context = ReaderContext(
+                        message=SimpleNamespace(raw_mentions=[], raw_role_mentions=[]),
+                        bot_user=SimpleNamespace(id=None, name="Ganyu", display_name="Ganyu"),
+                    )
+                    update = await node({"current_message": case["question"]}, Runtime(context=context))
+                    decision = update["triage_result"]
                     route = decision.path if decision.path != "none" and decision.confidence >= 0.75 else "none"
                 else:
                     search_tool = None if case["scenario"] == "live" else controlled_tool(case["scenario"])

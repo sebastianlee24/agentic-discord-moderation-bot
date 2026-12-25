@@ -5,7 +5,7 @@ import logging
 import discord
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import AnyMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils.model import ModerationOutcome
 from agentic_discord_moderation_bot.utils.moderation_tools import (
@@ -43,10 +43,11 @@ async def run_moderation_agent(
     message: discord.Message,
     outcome: ModerationOutcome,
     *,
+    agent_work: list[AnyMessage] | None = None,
     timeout_seconds: float = 4.0,
     recursion_limit: int = 8,
 ) -> ModerationOutcome:
-    """Run a bounded moderation agent without returning its working messages."""
+    """Run a bounded moderation agent and optionally collect its generated messages."""
     if outcome.verdict.verdict != 'flagged':
         raise ValueError('Moderation agent requires a flagged verdict')
 
@@ -56,7 +57,7 @@ async def run_moderation_agent(
             'verdict': outcome.verdict.model_dump(),
         }
         async with asyncio.timeout(timeout_seconds):
-            await agent.ainvoke(
+            result = await agent.ainvoke(
                 {'messages': [HumanMessage(content=json.dumps(context))]},
                 config={'recursion_limit': recursion_limit},
                 context=ModerationContext(message=message, outcome=outcome),
@@ -68,6 +69,8 @@ async def run_moderation_agent(
         outcome.agent_status = 'failed'
     else:
         outcome.agent_status = 'completed' if outcome.deletion_started else 'failed'
+        if agent_work is not None:
+            agent_work.extend(result.get('messages', [])[1:])
 
     return outcome
 
@@ -76,13 +79,15 @@ async def handle_moderation(
     agent,
     message: discord.Message,
     outcome: ModerationOutcome,
+    *,
+    agent_work: list[AnyMessage] | None = None,
 ) -> ModerationOutcome:
     """Run punishment and warning independently for the current flagged message."""
     if outcome.verdict.verdict != 'flagged':
         raise ValueError('Moderation requires a flagged verdict')
 
     async def punish():
-        await run_moderation_agent(agent, message, outcome)
+        await run_moderation_agent(agent, message, outcome, agent_work=agent_work)
         if not outcome.deletion_started:
             try:
                 async with asyncio.timeout(4.0):

@@ -32,4 +32,4 @@
 ## Notes
 
 - Checks assess the specification only; they do not claim implementation or tests are complete.
-- Severity-based action execution and stale-reply prevention are intended requirements and current gaps.
+- The state redesign covers current-message handoffs and bounded channel history. Dedicated tracing and persistent logging belong to a later specification.

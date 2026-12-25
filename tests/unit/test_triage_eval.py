@@ -26,7 +26,8 @@ def test_summary_counts_errors_and_uses_gated_outcome_for_chat():
         eval_triage.summarize_results(cases, results[::-1])
 
 
-def test_run_cases_records_gate_and_model_errors(monkeypatch):
+@pytest.mark.parametrize("sequence_id", [None, "same-channel"])
+def test_run_cases_records_gate_and_model_errors(monkeypatch, sequence_id):
     class FakeModel:
         model_name = "fake"
 
@@ -43,6 +44,10 @@ def test_run_cases_records_gate_and_model_errors(monkeypatch):
         {"id": "a", "message": "Hello", "expected_path": "none", "tags": ["ordinary_chat"]},
         {"id": "b", "message": "failure", "expected_path": "question", "tags": ["question"]},
     ]
+    if sequence_id is not None:
+        for case in cases:
+            case["sequence_id"] = sequence_id
+
     report = asyncio.run(eval_triage.run_cases(cases))
     assert report["results"][0]["effective_path"] == "none"
     assert report["results"][1]["error"] == "RuntimeError: unavailable"

@@ -10,7 +10,7 @@ from langchain_core.tools import tool
 from pydantic import Field
 
 from agentic_discord_moderation_bot.cogs.reader import Reader
-from agentic_discord_moderation_bot.utils import graph as graph_module
+from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
@@ -35,7 +35,21 @@ class FakeReaderModel(FakeMessagesListChatModel):
         return super()._generate(messages, stop, run_manager, **kwargs)
 
 
-def test_reader_answers_question_then_stays_silent(monkeypatch):
+def capture_graph_results(monkeypatch, reader):
+    results = []
+    invoke = reader.graph.ainvoke
+
+    async def capture(*args, **kwargs):
+        result = await invoke(*args, **kwargs)
+        results.append(result)
+        return result
+
+    monkeypatch.setattr(reader.graph, "ainvoke", capture)
+    return results
+
+
+@pytest.mark.parametrize("delivery_fails", [False, True], ids=["delivered", "delivery-failed"])
+def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails):
     search_queries = []
 
     @tool
@@ -44,7 +58,7 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         search_queries.append(query)
         return "Museum hours: closes at 6 pm."
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
     model = FakeReaderModel(responses=[
         AIMessage(content="", tool_calls=[{
             "name": "search",
@@ -54,6 +68,8 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         }]),
         AIMessage(content="The museum closes at 6 pm today."),
         AIMessage(content="It closes at 6 pm."),
+        AIMessage(content="Sunday draft."),
+        AIMessage(content="Check the museum's Sunday schedule."),
     ])
     reader = Reader(SimpleNamespace(
         user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
@@ -70,33 +86,58 @@ def test_reader_answers_question_then_stays_silent(monkeypatch):
         author=author, channel=channel, content="I like museums.", reply=AsyncMock(),
         raw_mentions=[], raw_role_mentions=[],
     )
-    config = {"configurable": {"thread_id": channel.id}}
+    followup = SimpleNamespace(
+        author=author, channel=channel, content="What about Sundays?", reply=AsyncMock(),
+        raw_mentions=[], raw_role_mentions=[],
+    )
+    results = capture_graph_results(monkeypatch, reader)
 
     async def invoke_sequence():
-        await reader.on_message(question)
-        first = await reader.graph.aget_state(config)
+        if delivery_fails:
+            question.reply.side_effect = RuntimeError("delivery failed")
+            with pytest.raises(RuntimeError, match="delivery failed"):
+                await reader.on_message(question)
+        else:
+            await reader.on_message(question)
         await reader.on_message(chat)
-        second = await reader.graph.aget_state(config)
-        return first.values, second.values
+        await reader.on_message(followup)
 
-    first, second = asyncio.run(invoke_sequence())
+    asyncio.run(invoke_sequence())
+    first, second, third = results
 
     assert search_queries == ["museum hours"]
-    assert len(model.calls) == 3
+    assert len(model.calls) == 5
     assert model.calls[0][-1].content == question.content
-    assert any(isinstance(message, ToolMessage) for message in model.calls[-1])
-    assert model.calls[-1][-1].content == "The museum closes at 6 pm today."
+    assert any(isinstance(message, ToolMessage) for message in model.calls[2])
+    assert model.calls[2][-1].content == "The museum closes at 6 pm today."
     question.reply.assert_awaited_once_with("It closes at 6 pm.")
     chat.reply.assert_not_awaited()
+    followup.reply.assert_awaited_once_with("Check the museum's Sunday schedule.")
 
     assert first["triage_result"].path == "question"
     assert first["response"] == "It closes at 6 pm."
+    tool_call, tool_result, draft = first["agent_work"]
+    assert tool_call.tool_calls[0]["id"] == "call-1"
+    assert isinstance(tool_result, ToolMessage)
+    assert tool_result.tool_call_id == "call-1"
+    assert draft.content == "The museum closes at 6 pm today."
     assert second["moderation_flag"].verdict == "clean"
     assert second["triage_result"].path == "none"
-    assert second["response"] is None
-    assert second["messages"][:-1] == first["messages"]
-    assert isinstance(second["messages"][-1], HumanMessage)
-    assert second["messages"][-1].content == chat.content
+    assert "response" not in second
+    assert "agent_work" not in second
+    assert first["recent_history"] == []
+    assert second["current_message"] == chat.content
+    expected_history = [HumanMessage(content=question.content)]
+    if not delivery_fails:
+        expected_history.append(AIMessage(content="It closes at 6 pm."))
+    assert second["recent_history"] == expected_history
+    expected_history.append(HumanMessage(content=chat.content))
+    assert [(type(message), message.content) for message in third["recent_history"]] == [
+        (type(message), message.content) for message in expected_history
+    ]
+    expected_context = [message.content for message in expected_history] + [followup.content]
+    assert [message.content for message in model.calls[3][1:]] == expected_context
+    assert [message.content for message in model.calls[4][1:]] == [*expected_context, "Sunday draft."]
 
 
 class FakeModerationModel(FakeReaderModel):
@@ -117,7 +158,7 @@ def make_moderation_reader(monkeypatch, responses):
         """Search for public information."""
         return "No results."
 
-    monkeypatch.setattr(graph_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
     model = FakeModerationModel(responses=responses)
     reader = Reader(SimpleNamespace(
         user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
@@ -146,11 +187,9 @@ def test_flagged_message_actions_are_independent_and_private(monkeypatch, failur
     if failure == "dm":
         message.author.send.side_effect = RuntimeError("DM failed")
 
-    async def run():
-        await reader.on_message(message)
-        return (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
-
-    result = asyncio.run(run())
+    results = capture_graph_results(monkeypatch, reader)
+    asyncio.run(reader.on_message(message))
+    result, = results
 
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
@@ -158,8 +197,14 @@ def test_flagged_message_actions_are_independent_and_private(monkeypatch, failur
     message.reply.assert_not_awaited()
     assert result["moderation_outcome"].deletion_status == ("failed" if failure == "delete" else "deleted")
     assert result["moderation_outcome"].dm_status == ("failed" if failure == "dm" else "delivered")
-    assert result["response"] is None
-    assert all(not isinstance(item, (AIMessage, ToolMessage)) for item in result["messages"])
+    tool_call, tool_result, summary = result["agent_work"]
+    assert tool_call.tool_calls[0]["name"] == "delete_message"
+    assert isinstance(tool_result, ToolMessage)
+    assert tool_result.tool_call_id == tool_call.tool_calls[0]["id"]
+    assert tool_result.content == result["moderation_outcome"].deletion_status
+    assert summary.content == "Done."
+    assert "response" not in result
+    assert "messages" not in result
 
 
 def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monkeypatch):
@@ -168,15 +213,14 @@ def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monk
         author=message.author, channel=message.channel, content="Hello.",
         reply=AsyncMock(), delete=AsyncMock(), raw_mentions=[], raw_role_mentions=[],
     )
+    results = capture_graph_results(monkeypatch, reader)
 
     async def run():
         await reader.on_message(message)
-        first = (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
         await reader.on_message(clean)
-        second = (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
-        return first, second
 
-    first, second = asyncio.run(run())
+    asyncio.run(run())
+    first, second = results
 
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
@@ -184,7 +228,9 @@ def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monk
     clean.reply.assert_not_awaited()
     assert first["moderation_outcome"].agent_status == "failed"
     assert first["moderation_outcome"].deletion_status == "deleted"
-    assert second["moderation_outcome"] is None
+    assert "moderation_outcome" not in second
+    assert "agent_work" not in second
+    assert second["recent_history"] == [HumanMessage(content=message.content)]
 
 
 def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
@@ -194,14 +240,16 @@ def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
         await asyncio.Event().wait()
 
     message.delete.side_effect = never_finishes
+    results = capture_graph_results(monkeypatch, reader)
 
     async def run():
         await asyncio.wait_for(reader.on_message(message), timeout=5)
-        return (await reader.graph.aget_state({"configurable": {"thread_id": 123}})).values
 
-    result = asyncio.run(run())
+    asyncio.run(run())
+    result, = results
 
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
     assert result["moderation_outcome"].deletion_status == "unknown"
     assert result["moderation_outcome"].agent_status == "timed_out"
+    assert "agent_work" not in result

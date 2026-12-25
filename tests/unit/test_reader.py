@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.cogs import reader as reader_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
@@ -19,15 +20,19 @@ def reader(monkeypatch):
     return reader_module.Reader(bot)
 
 
-@pytest.fixture
-def message():
+def make_message(content, channel_id):
     return SimpleNamespace(
         id=456,
         author=SimpleNamespace(id=2, bot=False),
-        channel=SimpleNamespace(id=123),
-        content="Hello!",
+        channel=SimpleNamespace(id=channel_id),
+        content=content,
         reply=AsyncMock(),
     )
+
+
+@pytest.fixture
+def message():
+    return make_message("Hello!", 123)
 
 
 @pytest.mark.parametrize("self_authored", [True, False], ids=["self", "other-bot"])
@@ -45,17 +50,75 @@ def test_bot_messages_are_ignored(reader, message, self_authored):
 def test_human_message_invokes_graph_once(reader, message):
     asyncio.run(reader.on_message(message))
 
+    context = reader.graph.ainvoke.await_args.kwargs["context"]
+    assert context.message is message
+    assert context.bot_user is reader.bot.user
     reader.graph.ainvoke.assert_awaited_once_with(
-        {"messages": [message.content]},
-        config={
-            "configurable": {
-                "message_ctx": message,
-                "bot_identity": {"id": 1, "name": "bot", "display_name": "Bot"},
-                "thread_id": message.channel.id,
-            }
-        },
+        {"current_message": message.content, "recent_history": []},
+        context=context,
     )
     message.reply.assert_not_awaited()
+
+
+def test_reader_keeps_last_twenty_prior_messages_per_channel(reader):
+    async def run():
+        await reader.on_message(make_message("Other channel", 456))
+        for index in range(41):
+            await reader.on_message(make_message(f"Message {index}", 123))
+        await reader.on_message(make_message("Other channel follow-up", 456))
+
+    asyncio.run(run())
+
+    inputs = [call.args[0] for call in reader.graph.ainvoke.await_args_list]
+    other_first, *turns, other_followup = inputs
+    assert len(turns) == 41
+    assert other_first["recent_history"] == []
+    for index, turn in enumerate(turns):
+        assert turn["current_message"] == f"Message {index}"
+        assert turn["recent_history"] == [
+            HumanMessage(content=f"Message {prior}") for prior in range(max(0, index - 20), index)
+        ]
+    assert other_followup["recent_history"] == [HumanMessage(content="Other channel")]
+
+
+def test_same_channel_turn_waits_for_reply_delivery(reader):
+    first = make_message("First", 123)
+    second = make_message("Second", 123)
+    other = make_message("Other channel", 456)
+    reader.graph.ainvoke.side_effect = [{"response": "First reply"}, {}, {}]
+
+    async def run():
+        delivery_started = asyncio.Event()
+        release_delivery = asyncio.Event()
+        second_started = asyncio.Event()
+
+        async def deliver(content):
+            delivery_started.set()
+            await release_delivery.wait()
+
+        async def process_second():
+            second_started.set()
+            await reader.on_message(second)
+
+        first.reply.side_effect = deliver
+        async with asyncio.TaskGroup() as tasks:
+            tasks.create_task(reader.on_message(first))
+            await delivery_started.wait()
+            tasks.create_task(process_second())
+            await second_started.wait()
+            await reader.on_message(other)
+            assert reader.graph.ainvoke.await_count == 2
+            assert reader.graph.ainvoke.await_args.args[0] == {
+                "current_message": other.content, "recent_history": [],
+            }
+            release_delivery.set()
+
+    asyncio.run(asyncio.wait_for(run(), timeout=5))
+
+    assert reader.graph.ainvoke.await_args.args[0] == {
+        "current_message": second.content,
+        "recent_history": [HumanMessage(content=first.content), AIMessage(content="First reply")],
+    }
 
 
 def test_reader_sends_one_reply(reader, message):

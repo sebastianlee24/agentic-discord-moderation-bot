@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.callbacks import get_usage_metadata_callback
-from langchain_core.messages import HumanMessage
 
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.moderation import (
@@ -92,7 +91,7 @@ async def run_cases(cases: list[dict[str, Any]]) -> dict[str, Any]:
     for case in cases:
         with get_usage_metadata_callback() as usage_callback:
             try:
-                update = await node({"messages": [HumanMessage(content=case["message"])]}, {})
+                update = await node({"current_message": case["message"]}, {})
                 flag = update["moderation_flag"]
                 verdict, reason, confidence = flag.verdict, flag.reason, flag.confidence
                 error = None

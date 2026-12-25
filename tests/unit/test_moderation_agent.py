@@ -133,7 +133,7 @@ def test_wrapper_sends_dm_and_falls_back_when_agent_skips_tool():
 
 
 def test_wrapper_does_not_retry_unknown_in_flight_deletion(monkeypatch):
-    async def timed_out_agent(agent, message, outcome):
+    async def timed_out_agent(agent, message, outcome, *, agent_work=None):
         outcome.agent_status = 'timed_out'
         outcome.deletion_started = True
         outcome.deletion_status = 'unknown'

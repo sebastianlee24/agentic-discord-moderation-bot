@@ -5,3 +5,19 @@
 - Score reply counts, paths and silence automatically; review relevance and moderation explanations manually. Severity-based execution remains unsupported.
 
 References: [LangGraph testing](https://docs.langchain.com/oss/python/langgraph/test), [OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
+
+## Workflow extraction
+
+- **Graph boundaries.** Use the top-level `graphs/` package for the three builders. A package under `utils/` would also work, but orchestration is a primary application component and has clear callers in Reader and evaluation scripts.
+- **Composition and checkpointing.** Add each compiled child directly with `add_node` using shared channels. Compile the children with `checkpointer=False` so the parent remains the only checkpoint owner. Default child checkpointing would inherit the parent checkpointer within each invocation and save additional child checkpoints. A wrapper with independent state is an option once the state contracts change. An offline LangGraph 1.1.6 probe confirmed that the shared-channel approach with stateless children forwards invocation config, preserves channel history, and replaces a draft answer by message ID. [LangGraph subgraphs](https://docs.langchain.com/oss/python/langgraph/use-subgraphs#subgraph-persistence)
+- **Trace compatibility.** Keep the existing flat trace format. A local callback probe showed that wrapper nodes appear at the root, workflow nodes appear one level deeper, and agent internals appear below them. Adapt the existing filter to skip the new wrapper labels and collect the workflow leaves. The Reader eval's obsolete flagged synthesis expectation predates the migration. [LangGraph subgraph streaming](https://docs.langchain.com/oss/python/langgraph/streaming#subgraph-outputs)
+
+## Reader state redesign
+
+| Decision | Rationale | Alternatives considered |
+| --- | --- | --- |
+| Store `current_message` in `ReaderState` and provide a separate bounded channel-history snapshot. Compile the Reader graph without a saver. | Moderation and triage consume the current input directly. Reader can add a reply only after delivery, and eviction removes old history from future turns. A local probe confirmed the evaluator's nested node callback namespace still appears without a saver. | Trimming `MessagesState` limits prompt size but leaves earlier snapshots in `MemorySaver`. Updating checkpoints after reply delivery adds another state write and still requires snapshot retention. |
+| Keep the last 20 prior messages by count. | A chronological window bounds the number of messages and keeps the newest context available. | A token budget also controls text volume but adds counting logic. LRU eviction can discard recent chronological context. |
+| Keep the selected agent's generated messages in shared per-run state. | Returning `agent_work` lets the caller inspect tool exchanges from either branch, and gives synthesis the question agent's draft. | A separate field per branch would require callers to look in two places for the same kind of output. |
+| Keep assistant and tool working messages in the question turn, and pass explicit inputs to synthesis. | The current answer can use tool evidence while later turns see only conversation entries. Graph state stays separate from the agent's `MessagesState`. | Carrying the full agent transcript into future turns bloats context. Passing only the final draft to synthesis loses current tool evidence. |
+| Inspect completed runs through the graph result. | The result already contains decisions and question tool exchanges for the current turn. | A separate trace could capture partial failures and confirmed delivery. That belongs with future logging work. |
