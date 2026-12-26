@@ -3,12 +3,14 @@ import logging
 from collections import defaultdict, deque
 from dataclasses import dataclass, field, replace
 from time import time_ns
+from uuid import UUID
 
 import discord
 from discord.ext import commands
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage
 
+from agentic_discord_moderation_bot.cogs.tool_events import TOOL_ARGUMENTS, ToolCallEvent
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.messages import record_receipt
@@ -20,6 +22,7 @@ from agentic_discord_moderation_bot.storage.runs import (
     save_triage_decision,
     start_run,
 )
+from agentic_discord_moderation_bot.storage.tool_calls import finish_tool_call, start_tool_call
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
@@ -41,6 +44,7 @@ class _InvocationEvents(BaseCallbackHandler):
     def __init__(self) -> None:
         self.stage = "graph"
         self.outputs: dict = {}
+        self.tool_calls: dict[UUID, ToolCallEvent] = {}
 
     def on_chain_start(self, serialized, inputs, *, name=None, metadata=None, **kwargs):
         if name in self._stages and name == (metadata or {}).get("langgraph_node"):
@@ -49,6 +53,30 @@ class _InvocationEvents(BaseCallbackHandler):
     def on_chain_end(self, outputs, **kwargs):
         if isinstance(outputs, dict):
             self.outputs.update({key: outputs[key] for key in self._output_fields if key in outputs})
+
+    def on_tool_start(self, serialized, input_str, *, run_id, inputs=None, tool_call_id=None, **kwargs):
+        name = (serialized or {}).get("name")
+        if not isinstance(name, str):
+            return
+
+        inputs = inputs or {}
+        arguments = {
+            key: inputs[key] for key, kind in TOOL_ARGUMENTS.get(name, {}).items()
+            if type(inputs.get(key)) is kind
+        }
+        self.tool_calls[run_id] = ToolCallEvent(
+            self.stage, name, arguments, time_ns() // 1_000_000, tool_call_id,
+        )
+
+    def on_tool_end(self, output, *, run_id, **kwargs):
+        call = self.tool_calls.get(run_id)
+        if call is not None:
+            call.finish(output)
+
+    def on_tool_error(self, error, *, run_id, **kwargs):
+        call = self.tool_calls.get(run_id)
+        if call is not None and not isinstance(error, asyncio.CancelledError):
+            call.fail("tool_exception")
 
 
 @dataclass(frozen=True)
@@ -132,7 +160,7 @@ class Reader(commands.Cog):
                 if result.get("response") and not result.get("moderation_outcome"):
                     stage = "reply"
                 await self._handle_result(message, conversation.history, entry, result)
-            except Exception as exc:
+            except (Exception, asyncio.CancelledError) as exc:
                 failure = exc
                 failure_code = f"{stage}_error"
                 if stage == "graph":
@@ -140,6 +168,26 @@ class Reader(commands.Cog):
 
         ended_at = time_ns() // 1_000_000
         try:
+            for call in events.tool_calls.values():
+                tool_call_id = await start_tool_call(
+                    database,
+                    message.id,
+                    stage=call.stage,
+                    tool_name=call.name,
+                    arguments=call.arguments,
+                    started_at=call.started_at,
+                    provider_call_id=call.provider_call_id,
+                )
+                await finish_tool_call(
+                    database,
+                    tool_call_id,
+                    status=call.status,
+                    ended_at=call.ended_at if call.ended_at is not None else ended_at,
+                    result=call.result,
+                    error_code=call.error_code,
+                )
+            if isinstance(failure, asyncio.CancelledError):
+                raise failure
             await save_input_snapshot(
                 database,
                 message.id,
