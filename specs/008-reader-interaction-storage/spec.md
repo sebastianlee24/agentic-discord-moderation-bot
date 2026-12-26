@@ -17,7 +17,7 @@ As the bot operator, I want a durable receipt for each human server message Read
 **Independent Test** Send server messages before shutdown, during downtime, and after startup, then inspect the stored receipts.
 
 1. **Given** Reader accepts a human server message, **when** graph execution starts, **then** its receipt is already saved, even if the bot ultimately stays silent.
-2. **Given** the bot restarts, **when** it finishes startup, **then** it retains committed records and captures new server messages sent after startup. Messages sent during downtime or startup are missed and are outside recovery.
+2. **Given** the bot restarts, **when** it finishes startup, **then** it retains committed records within the retention window and captures new server messages sent after startup. Messages sent during downtime or startup are missed and are outside recovery.
 
 ### User Story 2 - Audit decisions and delivery (Priority P2)
 
@@ -36,7 +36,7 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 **Independent Test** Edit and delete a tracked message after it is out of the Discord client cache, then inspect its stored row and graph inputs.
 
 1. **Given** a tracked server message, **when** a text edit is observed, **then** its stored current text is updated and its previous assessment remains linked to the text used at the time.
-2. **Given** one or more tracked messages, **when** a single or bulk deletion is observed, **then** each affected row is marked deleted and retained through its normal retention window.
+2. **Given** one or more tracked messages, **when** a single or bulk deletion is observed, **then** each affected row is marked deleted and retained until it qualifies for startup cleanup.
 
 ### Edge Cases
 
@@ -56,7 +56,7 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 - **FR-005** Record the generated reply and whether delivery succeeded, failed, or is unknown. Record the resulting Discord reply ID on confirmed delivery.
 - **FR-006** Preserve the graph inputs used for a run, including the current message, ordered conversation context, and bot identity and mentions used in routing. Record the model identifier, structured triage result, and a correlated tool trace with tool name, arguments, result or error, and attempt order when available. Preserve partial evidence from failed runs and explicitly identify unavailable results. Limit traces to workflow-relevant data and exclude credentials, hidden reasoning, and raw provider request envelopes.
 - **FR-007** Restrict access to the bot and authorized host operators. Keep guild, channel, author, and message attribution on stored interactions and their related records so downstream consumers can enforce access.
-- **FR-008** Retain messages and related data for 90 days from receipt, then expire them together.
+- **FR-008** At bot startup, expire messages received at least 90 days earlier and their related data together. Records that cross the cutoff while the bot is running remain until the next startup.
 - **FR-009** Update the current text and edit timestamp of a tracked message on an observed text edit. Preserve the text used by the original graph run. Mark tracked messages as deleted on observed single or bulk deletions and retain their rows and linked outcomes through normal expiration.
 
 ### Key Entities
@@ -69,10 +69,10 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 
 ### Measurable Outcomes
 
-- **SC-001** A startup and restart test preserves all committed records, captures every eligible fixture message sent after full startup, and creates zero receipts for incoming DMs or messages sent during downtime. Attempting a second insert for a retained Discord message ID leaves one row and triggers zero repeat actions.
+- **SC-001** A startup and restart test preserves all committed records inside the retention window, captures every eligible fixture message sent after full startup, and creates zero receipts for incoming DMs or messages sent during downtime. Attempting a second insert for a retained Discord message ID leaves one row and triggers zero repeat actions.
 - **SC-002** Every planned failure case preserves the correct observed, assessed, and flagged counts, including failure before assessment, failure after assessment, and interruption during delivery.
 - **SC-003** For a fixture with delivered and failed warnings across users and guilds, the confirmed-delivery count matches the expected total for each guild and user. Every retained conversation item has an identifiable guild and channel.
-- **SC-004** A retention test verifies that expired receipts and their linked data are removed together and that records inside the retention window remain available.
+- **SC-004** A retention test verifies that records crossing the cutoff stay available until the next startup, when expired receipts and linked data are removed together. Records inside the window remain available.
 - **SC-005** A lifecycle test updates current text for each observed text edit, preserves the assessed text, and retains and marks every tracked message affected by an observed deletion, including messages outside the client cache.
 
 ## Assumptions
