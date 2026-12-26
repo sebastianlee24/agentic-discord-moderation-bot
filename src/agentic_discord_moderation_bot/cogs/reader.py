@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from time import time_ns
 from typing import Literal
 from uuid import UUID
@@ -18,7 +19,7 @@ from agentic_discord_moderation_bot.cogs.tool_events import TOOL_ARGUMENTS, Tool
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.actions import finish_action, prepare_action, start_action
-from agentic_discord_moderation_bot.storage.messages import record_receipt
+from agentic_discord_moderation_bot.storage.messages import record_receipt, update_message_text
 from agentic_discord_moderation_bot.storage.runs import (
     finish_run,
     save_input_snapshot,
@@ -206,6 +207,29 @@ class Reader(commands.Cog):
                 source_created_at=created_at,
             )
             await self._process_stored_message(message, entry)
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent) -> None:
+        guild_id = payload.guild_id
+        content = payload.data.get("content")
+        timestamp = payload.data.get("edited_timestamp")
+        if guild_id is None or not isinstance(content, str) or not isinstance(timestamp, str):
+            return
+
+        try:
+            edited_at = datetime.fromisoformat(timestamp)
+        except ValueError:
+            return
+        if edited_at.tzinfo is None:
+            return
+
+        await update_message_text(
+            self.bot.reader_database,
+            message_id=payload.message_id,
+            guild_id=guild_id,
+            edited_at=round(edited_at.timestamp() * 1_000),
+            content=content,
+        )
 
     async def _process_stored_message(self, message: discord.Message, entry: _HistoryEntry) -> None:
         database = self.bot.reader_database

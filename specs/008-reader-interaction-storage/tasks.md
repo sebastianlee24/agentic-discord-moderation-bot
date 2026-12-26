@@ -78,7 +78,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 **Independent check** Edit and delete a tracked row outside the Discord client cache. Confirm the updated text, unchanged assessed input, and retained row marked deleted.
 
 - [X] T033 [US3] Implement the text edit writer in `src/agentic_discord_moderation_bot/storage/messages.py` using data-model.md `messages.current_text` and `messages.edited_at`. Update tracked rows only and reject older edit timestamps. Handle empty text as a valid update.
-- [ ] T034 [US3] Add the raw edit listener in `src/agentic_discord_moderation_bot/cogs/reader.py`. Pass eligible guild edits to the writer when the payload contains text.
+- [X] T034 [US3] Add the raw edit listener in `src/agentic_discord_moderation_bot/cogs/reader.py`. Pass eligible guild edits to the writer when the payload contains text.
 - [ ] T035 [US3] Implement a shared deletion writer for single and bulk IDs in `src/agentic_discord_moderation_bot/storage/messages.py` using data-model.md `messages.deleted_at`. Mark retained guild rows without removing them or creating new receipts.
 - [ ] T036 [US3] Add raw single and bulk deletion listeners in `src/agentic_discord_moderation_bot/cogs/reader.py`. Route both through the deletion writer.
 - [ ] T037 [US3] Implement the 90-day cleanup transaction in `src/agentic_discord_moderation_bot/storage/retention.py`. Apply the cutoff to data-model.md `messages.created_at`, delete expired rows with their dependents, and redact expired prior-message entries in surviving `reader_runs.context_json` as specified in data-model.md.
