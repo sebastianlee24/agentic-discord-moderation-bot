@@ -57,7 +57,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 
 ### Tool call writer
 
-- [ ] T023 [US2] Implement tool start and result writes in `src/agentic_discord_moderation_bot/storage/tool_calls.py`. Allocate the start ordinal under the write lock and use data-model.md `tool_calls.ordinal`, `tool_calls.provider_call_id`, `tool_calls.arguments_json`, `tool_calls.status`, `tool_calls.result_json`, and `tool_calls.error_code`.
+- [X] T023 [US2] Implement tool start and result writes in `src/agentic_discord_moderation_bot/storage/tool_calls.py`. Allocate the start ordinal under the write lock and use data-model.md `tool_calls.ordinal`, `tool_calls.provider_call_id`, `tool_calls.arguments_json`, `tool_calls.status`, `tool_calls.result_json`, and `tool_calls.error_code`.
 - [ ] T024 [US2] Map tool invocation events to the tool writer at the Reader boundary. Use allowlisted arguments and workflow-relevant results. Associate each completion with its recorded start, including explicit tool errors, exceptions, and unknown outcomes on interruption.
 - [ ] T025 [US2] Capture question-agent tool events through Reader's invocation of the graph after T024.
 - [ ] T026 [US2] Capture moderation-agent tool events through Reader's invocation of the graph after T024.
