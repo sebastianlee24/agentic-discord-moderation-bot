@@ -97,11 +97,11 @@ def test_reader_followup_uses_only_delivered_replies(monkeypatch, delivery_fails
         if delivery_fails:
             question.reply.side_effect = RuntimeError("delivery failed")
             with pytest.raises(RuntimeError, match="delivery failed"):
-                await reader.on_message(question)
+                await reader.test_entrypoint_on_message(question)
         else:
-            await reader.on_message(question)
-        await reader.on_message(chat)
-        await reader.on_message(followup)
+            await reader.test_entrypoint_on_message(question)
+        await reader.test_entrypoint_on_message(chat)
+        await reader.test_entrypoint_on_message(followup)
 
     asyncio.run(invoke_sequence())
     first, second, third = results
@@ -189,7 +189,7 @@ def test_flagged_message_actions_are_independent_and_private(monkeypatch, failur
         message.author.send.side_effect = RuntimeError("DM failed")
 
     results = capture_graph_results(monkeypatch, reader)
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
     result, = results
 
     message.delete.assert_awaited_once()
@@ -217,8 +217,8 @@ def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monk
     results = capture_graph_results(monkeypatch, reader)
 
     async def run():
-        await reader.on_message(message)
-        await reader.on_message(clean)
+        await reader.test_entrypoint_on_message(message)
+        await reader.test_entrypoint_on_message(clean)
 
     asyncio.run(run())
     first, second = results
@@ -244,7 +244,7 @@ def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
     results = capture_graph_results(monkeypatch, reader)
 
     async def run():
-        await asyncio.wait_for(reader.on_message(message), timeout=5)
+        await asyncio.wait_for(reader.test_entrypoint_on_message(message), timeout=5)
 
     asyncio.run(run())
     result, = results

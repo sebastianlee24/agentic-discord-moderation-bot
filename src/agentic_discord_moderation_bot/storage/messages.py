@@ -9,10 +9,9 @@ async def record_receipt(
     channel_id: int,
     author_id: int,
     created_at: int,
-    received_at: int,
     content: str,
 ) -> bool:
-    """Store a receipt and its queued run. Timestamps are UTC Unix milliseconds.
+    """Store a receipt and its queued run. Creation time is UTC Unix milliseconds.
 
     Return False if the message ID was already recorded.
     """
@@ -21,11 +20,11 @@ async def record_receipt(
         async with connection.execute(
             """
             INSERT INTO messages (
-                message_id, guild_id, channel_id, author_id, created_at, received_at, current_text
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                message_id, guild_id, channel_id, author_id, created_at, current_text
+            ) VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT (message_id) DO NOTHING
             """,
-            (message_key, str(guild_id), str(channel_id), str(author_id), created_at, received_at, content),
+            (message_key, str(guild_id), str(channel_id), str(author_id), created_at, content),
         ) as cursor:
             if cursor.rowcount == 0:
                 return False

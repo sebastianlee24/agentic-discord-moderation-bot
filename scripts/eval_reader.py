@@ -200,7 +200,7 @@ async def run_cases(cases, model=None):
             if error is None:
                 try:
                     reader.graph = graph.with_config(callbacks=[trace])
-                    await reader.on_message(message)
+                    await reader.test_entrypoint_on_message(message)
                 except Exception as exc:
                     error = f"{type(exc).__name__}: {exc}"
 

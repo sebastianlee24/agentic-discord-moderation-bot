@@ -5,7 +5,6 @@ CREATE TABLE messages (
     channel_id TEXT NOT NULL,
     author_id TEXT NOT NULL,
     created_at INTEGER NOT NULL,
-    received_at INTEGER NOT NULL,
     current_text TEXT NOT NULL,
     edited_at INTEGER,
     deleted_at INTEGER
@@ -17,8 +16,8 @@ CREATE INDEX messages_guild_channel_created_at_idx
 CREATE INDEX messages_guild_author_idx
     ON messages (guild_id, author_id);
 
-CREATE INDEX messages_received_at_idx
-    ON messages (received_at);
+CREATE INDEX messages_created_at_idx
+    ON messages (created_at);
 
 CREATE TABLE reader_runs (
     message_id TEXT NOT NULL PRIMARY KEY REFERENCES messages (message_id) ON DELETE CASCADE,
@@ -79,4 +78,4 @@ CREATE TABLE discord_actions (
 CREATE INDEX discord_actions_message_id_idx
     ON discord_actions (message_id);
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;

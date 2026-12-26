@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
+from agentic_discord_moderation_bot.storage.messages import record_receipt
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -28,12 +29,41 @@ class Reader(commands.Cog):
         self._conversations: defaultdict[int, _ChannelConversation] = defaultdict(_ChannelConversation)
         print(self.graph.get_graph().draw_mermaid())
 
+    def _accepts_message(self, message: discord.Message) -> bool:
+        return (
+            isinstance(message.channel, discord.TextChannel)
+            and message.author != self.bot.user
+            and not message.author.bot
+        )
+
     @commands.Cog.listener()
-    async def on_message(self, message: discord.Message):
-        if not isinstance(message.channel, discord.TextChannel):
+    async def on_message(self, message: discord.Message) -> None:
+        guild = message.guild
+        if not self._accepts_message(message) or guild is None:
             return
 
-        if message.author == self.bot.user or message.author.bot:
+        conversation = self._conversations[message.channel.id]
+        async with conversation.lock:
+            try:
+                recorded = await record_receipt(
+                    self.bot.reader_database,
+                    message_id=message.id,
+                    guild_id=guild.id,
+                    channel_id=message.channel.id,
+                    author_id=message.author.id,
+                    created_at=round(message.created_at.timestamp() * 1_000),
+                    content=message.content,
+                )
+            except Exception:
+                logger.exception("Could not record Reader receipt for message %s", message.id)
+                return
+
+            if recorded:
+                await self._process_message(message, conversation.history)
+
+    async def test_entrypoint_on_message(self, message: discord.Message) -> None:
+        """Run the Reader workflow without SQLite for tests and evaluations."""
+        if not self._accepts_message(message):
             return
 
         conversation = self._conversations[message.channel.id]

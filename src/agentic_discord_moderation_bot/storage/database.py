@@ -6,7 +6,7 @@ from pathlib import Path
 
 import aiosqlite
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class ReaderDatabase:
@@ -69,6 +69,15 @@ async def _initialize_schema(database: aiosqlite.Connection) -> None:
 
         schema = files("agentic_discord_moderation_bot").joinpath("storage", "schema.sql")
         async with database.executescript(schema.read_text(encoding="utf-8")):
+            pass
+        [(version,)] = await database.execute_fetchall("PRAGMA user_version")
+    elif version == 1:
+        async with database.executescript("""
+            DROP INDEX messages_received_at_idx;
+            ALTER TABLE messages DROP COLUMN received_at;
+            CREATE INDEX messages_created_at_idx ON messages (created_at);
+            PRAGMA user_version = 2;
+        """):
             pass
         [(version,)] = await database.execute_fetchall("PRAGMA user_version")
 
