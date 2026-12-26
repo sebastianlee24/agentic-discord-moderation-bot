@@ -1,0 +1,72 @@
+from agentic_discord_moderation_bot.storage.database import ReaderDatabase
+
+
+async def start_run(
+    database: ReaderDatabase,
+    message_id: int,
+    *,
+    stage: str,
+    started_at: int,
+) -> None:
+    """Start a queued run. Timestamps are UTC Unix milliseconds."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET status = 'running', stage = ?, started_at = ?
+        WHERE message_id = ? AND status = 'queued'
+    """,
+        (stage, started_at),
+    )
+
+
+async def update_run_stage(
+    database: ReaderDatabase, message_id: int, *, stage: str
+) -> None:
+    """Record the current stage of a running workflow."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET stage = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (stage,),
+    )
+
+
+async def finish_run(
+    database: ReaderDatabase,
+    message_id: int,
+    *,
+    ended_at: int,
+    failure_code: str | None = None,
+) -> None:
+    """Finish a running workflow, using a sanitized failure code if it failed."""
+    status = "completed" if failure_code is None else "failed"
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET status = ?, ended_at = ?, failure_code = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (status, ended_at, failure_code),
+    )
+
+
+async def _update_run(
+    database: ReaderDatabase,
+    message_id: int,
+    sql: str,
+    values: tuple[str | int | None, ...],
+) -> None:
+    async with database.write_transaction() as connection:
+        async with connection.execute(sql, (*values, str(message_id))) as cursor:
+            if cursor.rowcount != 1:
+                raise RuntimeError(
+                    f"Reader run {message_id} is missing or in an unexpected state"
+                )

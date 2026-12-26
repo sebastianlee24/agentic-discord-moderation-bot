@@ -36,7 +36,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 
 - [X] T011 [US1] Implement the receipt writer in `src/agentic_discord_moderation_bot/storage/messages.py`. Insert the message and queued run in one transaction using data-model.md `messages.message_id`, `messages.created_at`, and `reader_runs.status`. Handle only the message-ID conflict as a duplicate and leave the original receipt intact.
 - [X] T013 [US1] Call the receipt writer at the Discord listener boundary in `src/agentic_discord_moderation_bot/cogs/reader.py` for each eligible server message, using the bot's open store directly. Preserve per-channel ordering and stop processing duplicates or events whose receipt could not be written. Keep standalone graph invocation independent of storage.
-- [ ] T014 [US1] Implement run start, stage, and terminal updates in `src/agentic_discord_moderation_bot/storage/runs.py` using data-model.md `reader_runs.status`, `reader_runs.stage`, `reader_runs.started_at`, `reader_runs.ended_at`, and `reader_runs.failure_code`. Preserve verdict and triage fields on later failure.
+- [X] T014 [US1] Implement run start, stage, and terminal updates in `src/agentic_discord_moderation_bot/storage/runs.py` using data-model.md `reader_runs.status`, `reader_runs.stage`, `reader_runs.started_at`, `reader_runs.ended_at`, and `reader_runs.failure_code`. Preserve verdict and triage fields on later failure.
 - [ ] T015 [US1] Connect run start and completion/failure to graph invocation in `src/agentic_discord_moderation_bot/cogs/reader.py`. Attach the current stage to failures and distinguish a completed silent run from a graph exception.
 
 ## Phase 4 — Decisions, Tool Call Writer, and Discord Action Writer (US2, P2)
