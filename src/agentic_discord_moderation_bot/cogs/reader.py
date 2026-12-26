@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.messages import record_receipt
-from agentic_discord_moderation_bot.storage.runs import finish_run, start_run
+from agentic_discord_moderation_bot.storage.runs import finish_run, save_input_snapshot, start_run
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -83,26 +83,65 @@ class Reader(commands.Cog):
         stage = "graph"
         await start_run(database, message.id, stage=stage, started_at=time_ns() // 1_000_000)
 
-        try:
-            async with conversation.lock:
+        failure = None
+        async with conversation.lock:
+            input_text = message.content
+            context = self._snapshot_context(message, conversation.history)
+            try:
                 result = await self._invoke_graph(message, conversation.history, entry)
                 if result.get("response") and not result.get("moderation_outcome"):
                     stage = "reply"
                 await self._handle_result(message, conversation.history, entry, result)
-        except Exception:
-            try:
-                await finish_run(
-                    database,
-                    message.id,
-                    stage=stage,
-                    ended_at=time_ns() // 1_000_000,
-                    failure_code=f"{stage}_error",
-                )
-            except Exception:
-                logger.exception("Could not record Reader run failure for message %s", message.id)
-            raise
+            except Exception as exc:
+                failure = exc
 
-        await finish_run(database, message.id, stage=stage, ended_at=time_ns() // 1_000_000)
+        ended_at = time_ns() // 1_000_000
+        try:
+            await save_input_snapshot(
+                database,
+                message.id,
+                input_text=input_text,
+                context=context,
+                model_id=self.bot.ai.llm.model_name,
+            )
+            await finish_run(
+                database,
+                message.id,
+                stage=stage,
+                ended_at=ended_at,
+                failure_code=f"{stage}_error" if failure is not None else None,
+            )
+        except Exception:
+            if failure is None:
+                raise
+            logger.exception("Could not save Reader run for message %s", message.id)
+
+        if failure is not None:
+            raise failure
+
+    def _snapshot_context(self, message: discord.Message, history: deque[_HistoryEntry]) -> dict:
+        bot_user = self.bot.user
+        return {
+            "bot_id": str(bot_user.id),
+            "bot_name": bot_user.name,
+            "bot_display_name": bot_user.display_name,
+            "mentioned_user_ids": [str(user_id) for user_id in message.raw_mentions],
+            "mentioned_role_ids": [str(role_id) for role_id in message.raw_role_mentions],
+            "history": [
+                {
+                    "role": prior.message.type,
+                    "text": prior.message.content,
+                    "source_message_id": (
+                        str(prior.source_message_id) if prior.source_message_id is not None else None
+                    ),
+                    "source_created_at": prior.source_created_at,
+                    "delivered_reply_id": (
+                        str(prior.delivered_reply_id) if prior.delivered_reply_id is not None else None
+                    ),
+                }
+                for prior in history
+            ],
+        }
 
     async def test_entrypoint_on_message(self, message: discord.Message) -> None:
         """Run the Reader workflow without SQLite for tests and evaluations."""

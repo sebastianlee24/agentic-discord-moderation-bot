@@ -1,3 +1,5 @@
+import json
+
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase
 
 
@@ -34,6 +36,27 @@ async def update_run_stage(
         WHERE message_id = ? AND status = 'running'
     """,
         (stage,),
+    )
+
+
+async def save_input_snapshot(
+    database: ReaderDatabase,
+    message_id: int,
+    *,
+    input_text: str,
+    context: dict,
+    model_id: str,
+) -> None:
+    """Save the inputs used for a running workflow."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET input_text = ?, context_json = ?, model_id = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (input_text, json.dumps(context, ensure_ascii=False), model_id),
     )
 
 
