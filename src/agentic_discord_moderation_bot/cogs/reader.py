@@ -1,6 +1,8 @@
 import asyncio
 import logging
 from collections import defaultdict, deque
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from time import time_ns
 from uuid import UUID
@@ -13,6 +15,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic_discord_moderation_bot.cogs.tool_events import TOOL_ARGUMENTS, ToolCallEvent
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
+from agentic_discord_moderation_bot.storage.actions import finish_action, prepare_action, start_action
 from agentic_discord_moderation_bot.storage.messages import record_receipt
 from agentic_discord_moderation_bot.storage.runs import (
     finish_run,
@@ -92,7 +95,23 @@ class _HistoryEntry:
 @dataclass
 class _ChannelConversation:
     history: deque[_HistoryEntry] = field(default_factory=lambda: deque(maxlen=20))
-    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    _last_turn: asyncio.Future[None] | None = None
+
+    @asynccontextmanager
+    async def turn(self) -> AsyncGenerator[None, None]:
+        """Wait for the preceding turn without holding a lock during I/O."""
+        previous = self._last_turn
+        complete = self._last_turn = asyncio.get_running_loop().create_future()
+        try:
+            if previous is not None:
+                await asyncio.shield(previous)
+            yield
+        finally:
+            if previous is not None and not previous.done():
+                # A cancelled waiter must still keep its successors behind the active turn.
+                previous.add_done_callback(lambda _: complete.set_result(None))
+            else:
+                complete.set_result(None)
 
 
 class Reader(commands.Cog):
@@ -147,7 +166,9 @@ class Reader(commands.Cog):
 
         failure = None
         failure_code = None
-        async with conversation.lock:
+        reply_action_id = None
+        delivered_reply_id = None
+        async with conversation.turn():
             input_text = message.content
             context = self._snapshot_context(message, conversation.history)
             try:
@@ -157,9 +178,15 @@ class Reader(commands.Cog):
                     entry,
                     config={"callbacks": [events]},
                 )
-                if result.get("response") and not result.get("moderation_outcome"):
+                response = result.get("response")
+                if response and not result.get("moderation_outcome"):
+                    stage = "storage"
+                    reply_action_id = await prepare_action(
+                        database, message.id, kind="public_reply", reply_text=response,
+                    )
+                    await start_action(database, reply_action_id, started_at=time_ns() // 1_000_000)
                     stage = "reply"
-                await self._handle_result(message, conversation.history, entry, result)
+                delivered_reply_id = await self._handle_result(message, conversation.history, entry, result)
             except (Exception, asyncio.CancelledError) as exc:
                 failure = exc
                 failure_code = f"{stage}_error"
@@ -168,6 +195,21 @@ class Reader(commands.Cog):
 
         ended_at = time_ns() // 1_000_000
         try:
+            if reply_action_id is not None and stage == "reply":
+                if isinstance(failure, asyncio.CancelledError):
+                    reply_status = "unknown"
+                elif failure is not None:
+                    reply_status = "failed"
+                else:
+                    reply_status = "succeeded"
+                await finish_action(
+                    database,
+                    reply_action_id,
+                    status=reply_status,
+                    ended_at=ended_at,
+                    error_code="reply_error" if reply_status == "failed" else None,
+                    delivered_reply_id=delivered_reply_id,
+                )
             for call in events.tool_calls.values():
                 tool_call_id = await start_tool_call(
                     database,
@@ -249,7 +291,7 @@ class Reader(commands.Cog):
             return
 
         conversation = self._conversations[message.channel.id]
-        async with conversation.lock:
+        async with conversation.turn():
             entry = _HistoryEntry(HumanMessage(content=message.content))
             result = await self._invoke_graph(message, conversation.history, entry)
             await self._handle_result(message, conversation.history, entry, result)
@@ -279,10 +321,11 @@ class Reader(commands.Cog):
         history: deque[_HistoryEntry],
         entry: _HistoryEntry,
         result: dict,
-    ) -> None:
+    ) -> int | None:
         # Moderation actions produce an outcome; questions or other actionable
         # requests can produce a response instead.
         outcome = result.get("moderation_outcome")
+        delivered_reply_id = None
         if outcome:
             log = logger.info if (
                 outcome.agent_status == "completed"
@@ -295,14 +338,16 @@ class Reader(commands.Cog):
             )
         elif response := result.get("response"):
             reply = await message.reply(response)
+            delivered_reply_id = reply.id if entry.source_message_id is not None else None
             history.append(
                 replace(
                     entry,
                     message=AIMessage(content=response),
-                    delivered_reply_id=reply.id if entry.source_message_id is not None else None,
+                    delivered_reply_id=delivered_reply_id,
                 )
             )
         print("="*40, "\n", f"Message from {message.author}: {message.content}", "\n", result, "\n", "="*40)
+        return delivered_reply_id
         
 
 def setup(bot: discord.Bot):

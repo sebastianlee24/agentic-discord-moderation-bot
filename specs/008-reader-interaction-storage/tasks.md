@@ -65,7 +65,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 ### Discord action writer
 
 - [X] T027 [US2] Implement preparation, attempt, and outcome writes in `src/agentic_discord_moderation_bot/storage/actions.py`. Use data-model.md `discord_actions.kind`, `discord_actions.status`, `discord_actions.tool_call_id`, `discord_actions.started_at`, `discord_actions.ended_at`, `discord_actions.error_code`, `discord_actions.timeout_minutes`, `discord_actions.timeout_reason`, `discord_actions.reply_text`, and `discord_actions.delivered_reply_id`.
-- [ ] T028 [US2] In `src/agentic_discord_moderation_bot/cogs/reader.py`, save the generated reply text and send attempt, then the confirmed reply ID or failure. Add only confirmed replies to history.
+- [X] T028 [US2] In `src/agentic_discord_moderation_bot/cogs/reader.py`, save the generated reply text and send attempt, then the confirmed reply ID or failure. Add only confirmed replies to history.
 - [ ] T029 [US2] Persist deletion attempts and outcomes at the Reader boundary from workflow events for tool-driven deletion and fallback. Include the already-absent outcome and tool link when applicable.
 - [ ] T030 [US2] Persist timeout requests and outcomes at the Reader boundary. Expose duration, reason, validation rejection, and actual Discord results as workflow data independently of the returned agent transcript.
 - [ ] T031 [US2] Persist warning DM attempts and their outcomes at the Reader boundary. Expose the success timestamp alongside the delivery outcome so warning and punishment can be observed independently.
