@@ -56,3 +56,27 @@ CREATE TABLE tool_calls (
     -- Allows a Discord action to reference a tool call within the same run.
     UNIQUE (message_id, id)
 );
+
+CREATE TABLE discord_actions (
+    id INTEGER PRIMARY KEY,
+    message_id TEXT NOT NULL REFERENCES reader_runs (message_id) ON DELETE CASCADE,
+    tool_call_id INTEGER,
+    kind TEXT NOT NULL CHECK (kind IN ('delete', 'timeout', 'warning_dm', 'public_reply')),
+    status TEXT NOT NULL CHECK (status IN (
+        'prepared', 'started', 'succeeded', 'failed', 'already_absent',
+        'rejected', 'not_attempted', 'unknown'
+    )),
+    started_at INTEGER,
+    ended_at INTEGER,
+    error_code TEXT,
+    timeout_minutes INTEGER,
+    timeout_reason TEXT,
+    reply_text TEXT,
+    delivered_reply_id TEXT,
+    FOREIGN KEY (message_id, tool_call_id) REFERENCES tool_calls (message_id, id) ON DELETE CASCADE
+);
+
+CREATE INDEX discord_actions_message_id_idx
+    ON discord_actions (message_id);
+
+PRAGMA user_version = 1;
