@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from collections import defaultdict, deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from time import time_ns
 
 import discord
@@ -18,9 +18,19 @@ from agentic_discord_moderation_bot.utils.state import ReaderContext
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class _HistoryEntry:
+    """Keep reply provenance tied to the human message that prompted it."""
+
+    message: HumanMessage | AIMessage
+    source_message_id: int | None = None
+    source_created_at: int | None = None
+    delivered_reply_id: int | None = None
+
+
 @dataclass
 class _ChannelConversation:
-    history: deque[HumanMessage | AIMessage] = field(default_factory=lambda: deque(maxlen=20))
+    history: deque[_HistoryEntry] = field(default_factory=lambda: deque(maxlen=20))
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -45,13 +55,14 @@ class Reader(commands.Cog):
             return
 
         try:
+            created_at = round(message.created_at.timestamp() * 1_000)
             recorded = await record_receipt(
                 self.bot.reader_database,
                 message_id=message.id,
                 guild_id=guild.id,
                 channel_id=message.channel.id,
                 author_id=message.author.id,
-                created_at=round(message.created_at.timestamp() * 1_000),
+                created_at=created_at,
                 content=message.content,
             )
         except Exception:
@@ -59,9 +70,14 @@ class Reader(commands.Cog):
             return
 
         if recorded:
-            await self._process_stored_message(message)
+            entry = _HistoryEntry(
+                HumanMessage(content=message.content),
+                source_message_id=message.id,
+                source_created_at=created_at,
+            )
+            await self._process_stored_message(message, entry)
 
-    async def _process_stored_message(self, message: discord.Message) -> None:
+    async def _process_stored_message(self, message: discord.Message, entry: _HistoryEntry) -> None:
         database = self.bot.reader_database
         conversation = self._conversations[message.channel.id]
         stage = "graph"
@@ -69,10 +85,10 @@ class Reader(commands.Cog):
 
         try:
             async with conversation.lock:
-                result = await self._invoke_graph(message, conversation.history)
+                result = await self._invoke_graph(message, conversation.history, entry)
                 if result.get("response") and not result.get("moderation_outcome"):
                     stage = "reply"
-                await self._handle_result(message, conversation.history, result)
+                await self._handle_result(message, conversation.history, entry, result)
         except Exception:
             try:
                 await finish_run(
@@ -95,16 +111,18 @@ class Reader(commands.Cog):
 
         conversation = self._conversations[message.channel.id]
         async with conversation.lock:
-            result = await self._invoke_graph(message, conversation.history)
-            await self._handle_result(message, conversation.history, result)
+            entry = _HistoryEntry(HumanMessage(content=message.content))
+            result = await self._invoke_graph(message, conversation.history, entry)
+            await self._handle_result(message, conversation.history, entry, result)
 
     async def _invoke_graph(
         self,
         message: discord.Message,
-        history: deque[HumanMessage | AIMessage],
+        history: deque[_HistoryEntry],
+        entry: _HistoryEntry,
     ) -> dict:
-        recent_history = [entry.model_copy(deep=True) for entry in history]
-        history.append(HumanMessage(content=message.content))
+        recent_history = [prior.message.model_copy(deep=True) for prior in history]
+        history.append(entry)
 
         return await self.graph.ainvoke(
             {
@@ -117,7 +135,8 @@ class Reader(commands.Cog):
     async def _handle_result(
         self,
         message: discord.Message,
-        history: deque[HumanMessage | AIMessage],
+        history: deque[_HistoryEntry],
+        entry: _HistoryEntry,
         result: dict,
     ) -> None:
         # Moderation actions produce an outcome; questions or other actionable
@@ -134,8 +153,14 @@ class Reader(commands.Cog):
                 message.id, outcome.agent_status, outcome.deletion_status, outcome.dm_status,
             )
         elif response := result.get("response"):
-            await message.reply(response)
-            history.append(AIMessage(content=response))
+            reply = await message.reply(response)
+            history.append(
+                replace(
+                    entry,
+                    message=AIMessage(content=response),
+                    delivered_reply_id=reply.id if entry.source_message_id is not None else None,
+                )
+            )
         print("="*40, "\n", f"Message from {message.author}: {message.content}", "\n", result, "\n", "="*40)
         
 

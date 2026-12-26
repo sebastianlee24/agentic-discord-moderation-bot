@@ -47,7 +47,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 
 ### Reader run evidence
 
-- [ ] T016 [US2] Preserve source message IDs and creation times alongside Reader history in `src/agentic_discord_moderation_bot/cogs/reader.py`. Keep prompt message order and content unchanged. Include the delivered reply ID and originating receipt for bot replies.
+- [X] T016 [US2] Preserve source message IDs and creation times alongside Reader history in `src/agentic_discord_moderation_bot/cogs/reader.py`. Keep prompt message order and content unchanged. Include the delivered reply ID and originating receipt for bot replies.
 - [ ] T017 [US2] Add the input snapshot write to `src/agentic_discord_moderation_bot/storage/runs.py` using data-model.md `reader_runs.input_text`, `reader_runs.context_json`, and `reader_runs.model_id`. Call it at invocation in `src/agentic_discord_moderation_bot/cogs/reader.py` with the ordered history, bot identity, and routing mentions.
 - [ ] T018 [US2] Collect invocation events at the Reader boundary in `src/agentic_discord_moderation_bot/cogs/reader.py` using the graph's event interface. Keep the database out of graph state and distinguish storage errors from model or Discord failures.
 - [ ] T019 [US2] Add moderation and triage update methods in `src/agentic_discord_moderation_bot/storage/runs.py`. Use data-model.md `reader_runs.verdict`, `reader_runs.moderation_reason`, `reader_runs.moderation_confidence`, `reader_runs.moderation_severity`, `reader_runs.triage_path`, and `reader_runs.triage_confidence`.
