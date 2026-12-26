@@ -12,6 +12,7 @@ import discord
 from discord.ext import commands
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage
+from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.cogs.tool_events import TOOL_ARGUMENTS, ToolCallEvent
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
@@ -28,7 +29,7 @@ from agentic_discord_moderation_bot.storage.runs import (
 )
 from agentic_discord_moderation_bot.storage.tool_calls import finish_tool_call, start_tool_call
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
-from agentic_discord_moderation_bot.utils.moderation_tools import DISCORD_DELETE_EVENT
+from agentic_discord_moderation_bot.utils.moderation_tools import DISCORD_DELETE_EVENT, DISCORD_TIMEOUT_EVENT
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -36,10 +37,13 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class _DeletionEvent:
-    started_at: int
+class _ModerationActionEvent:
+    kind: Literal["delete", "timeout"]
+    requested_at: int
     parent_run_id: UUID | None
-    status: Literal["succeeded", "already_absent", "failed", "unknown"] = "unknown"
+    timeout_minutes: int | None = None
+    timeout_reason: str | None = None
+    status: Literal["succeeded", "already_absent", "failed", "rejected", "unknown"] = "unknown"
     ended_at: int | None = None
 
 
@@ -58,24 +62,26 @@ class _InvocationEvents(BaseCallbackHandler):
         self.stage = "graph"
         self.outputs: dict = {}
         self.tool_calls: dict[UUID, ToolCallEvent] = {}
-        self.deletions: dict[UUID, _DeletionEvent] = {}
+        self.actions: dict[UUID, _ModerationActionEvent] = {}
 
     def on_chain_start(
         self, serialized, inputs, *, run_id, parent_run_id=None, name=None, metadata=None, **kwargs,
     ):
         if name == DISCORD_DELETE_EVENT:
-            self.deletions[run_id] = _DeletionEvent(time_ns() // 1_000_000, parent_run_id)
+            self.actions[run_id] = _ModerationActionEvent("delete", time_ns() // 1_000_000, parent_run_id)
+        elif name == DISCORD_TIMEOUT_EVENT:
+            self.actions[run_id] = self._timeout_event(inputs, parent_run_id)
         if name in self._stages and name == (metadata or {}).get("langgraph_node"):
             self.stage = name
 
     def on_chain_end(self, outputs, *, run_id, **kwargs):
-        deletion = self.deletions.get(run_id)
-        if deletion is not None:
-            deletion.ended_at = time_ns() // 1_000_000
-            if outputs == "deleted":
-                deletion.status = "succeeded"
-            elif outputs in ("already_absent", "failed"):
-                deletion.status = outputs
+        action = self.actions.get(run_id)
+        if action is not None:
+            action.ended_at = time_ns() // 1_000_000
+            if outputs in ("deleted", "timed_out"):
+                action.status = "succeeded"
+            elif outputs in ("already_absent", "failed", "rejected"):
+                action.status = outputs
         if isinstance(outputs, dict):
             self.outputs.update({key: outputs[key] for key in self._output_fields if key in outputs})
 
@@ -102,6 +108,25 @@ class _InvocationEvents(BaseCallbackHandler):
         call = self.tool_calls.get(run_id)
         if call is not None and not isinstance(error, asyncio.CancelledError):
             call.fail("tool_exception")
+            if call.name == "timeout_member" and isinstance(error, ValidationError) and not any(
+                action.parent_run_id == run_id for action in self.actions.values()
+            ):
+                action = self._timeout_event(call.arguments, run_id)
+                action.status = "rejected"
+                action.ended_at = call.ended_at
+                self.actions[run_id] = action
+
+    @staticmethod
+    def _timeout_event(arguments: dict, parent_run_id: UUID | None) -> _ModerationActionEvent:
+        minutes = arguments.get("minutes")
+        reason = arguments.get("reason")
+        return _ModerationActionEvent(
+            "timeout",
+            time_ns() // 1_000_000,
+            parent_run_id,
+            timeout_minutes=minutes if type(minutes) is int else None,
+            timeout_reason=reason if isinstance(reason, str) else None,
+        )
 
 
 @dataclass(frozen=True)
@@ -252,20 +277,28 @@ class Reader(commands.Cog):
                     result=call.result,
                     error_code=call.error_code,
                 )
-            for deletion in events.deletions.values():
+            for action in events.actions.values():
                 action_id = await prepare_action(
                     database,
                     message.id,
-                    kind="delete",
-                    tool_call_id=tool_call_ids.get(deletion.parent_run_id),
+                    kind=action.kind,
+                    tool_call_id=tool_call_ids.get(action.parent_run_id),
+                    timeout_minutes=action.timeout_minutes,
+                    timeout_reason=action.timeout_reason,
                 )
-                await start_action(database, action_id, started_at=deletion.started_at)
+                error_code = None
+                if action.status == "rejected":
+                    error_code = "timeout_rejected"
+                else:
+                    await start_action(database, action_id, started_at=action.requested_at)
+                    if action.status == "failed":
+                        error_code = f"{action.kind}_failed"
                 await finish_action(
                     database,
                     action_id,
-                    status=deletion.status,
-                    ended_at=deletion.ended_at if deletion.ended_at is not None else ended_at,
-                    error_code="delete_failed" if deletion.status == "failed" else None,
+                    status=action.status,
+                    ended_at=action.ended_at if action.ended_at is not None else ended_at,
+                    error_code=error_code,
                 )
             if isinstance(failure, asyncio.CancelledError):
                 raise failure
