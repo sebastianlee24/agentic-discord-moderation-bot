@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from importlib.resources import files
@@ -8,8 +9,43 @@ import aiosqlite
 SCHEMA_VERSION = 1
 
 
+class ReaderDatabase:
+    """Serialize writes on the shared Reader connection."""
+
+    def __init__(self, connection: aiosqlite.Connection) -> None:
+        self._connection = connection
+        self._write_lock = asyncio.Lock()
+
+    @asynccontextmanager
+    async def write_transaction(self) -> AsyncGenerator[aiosqlite.Connection, None]:
+        """Yield the connection for SQL work under one write transaction."""
+        async with self._write_lock:
+            try:
+                await _execute_transaction_statement(self._connection, "BEGIN IMMEDIATE")
+                yield self._connection
+                await _execute_transaction_statement(self._connection, "COMMIT")
+            except BaseException:
+                if self._connection.in_transaction:
+                    await _execute_transaction_statement(self._connection, "ROLLBACK")
+                raise
+
+
+async def _execute_transaction_statement(connection: aiosqlite.Connection, sql: str) -> None:
+    # Keep the worker operation in flight until SQLite finishes, even after repeated cancellation.
+    operation = asyncio.create_task(connection.execute_fetchall(sql))
+    cancelled = False
+    while not operation.done():
+        try:
+            await asyncio.wait({operation})
+        except asyncio.CancelledError:
+            cancelled = True
+    operation.result()
+    if cancelled:
+        raise asyncio.CancelledError
+
+
 @asynccontextmanager
-async def open_database(path: Path) -> AsyncGenerator[aiosqlite.Connection, None]:
+async def open_database(path: Path) -> AsyncGenerator[ReaderDatabase, None]:
     """Open the Reader database and close it when the caller exits."""
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -18,7 +54,7 @@ async def open_database(path: Path) -> AsyncGenerator[aiosqlite.Connection, None
         async with database.execute("PRAGMA foreign_keys = ON"):
             pass
         await _initialize_schema(database)
-        yield database
+        yield ReaderDatabase(database)
 
 
 async def _initialize_schema(database: aiosqlite.Connection) -> None:
