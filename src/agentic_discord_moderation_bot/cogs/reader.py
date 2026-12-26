@@ -29,6 +29,7 @@ from agentic_discord_moderation_bot.storage.runs import (
 )
 from agentic_discord_moderation_bot.storage.tool_calls import finish_tool_call, start_tool_call
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.moderation_agent import DISCORD_WARNING_EVENT
 from agentic_discord_moderation_bot.utils.moderation_tools import DISCORD_DELETE_EVENT, DISCORD_TIMEOUT_EVENT
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
@@ -38,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class _ModerationActionEvent:
-    kind: Literal["delete", "timeout"]
+    kind: Literal["delete", "timeout", "warning_dm"]
     requested_at: int
     parent_run_id: UUID | None
     timeout_minutes: int | None = None
@@ -71,6 +72,8 @@ class _InvocationEvents(BaseCallbackHandler):
             self.actions[run_id] = _ModerationActionEvent("delete", time_ns() // 1_000_000, parent_run_id)
         elif name == DISCORD_TIMEOUT_EVENT:
             self.actions[run_id] = self._timeout_event(inputs, parent_run_id)
+        elif name == DISCORD_WARNING_EVENT:
+            self.actions[run_id] = _ModerationActionEvent("warning_dm", time_ns() // 1_000_000, parent_run_id)
         if name in self._stages and name == (metadata or {}).get("langgraph_node"):
             self.stage = name
 
@@ -78,7 +81,7 @@ class _InvocationEvents(BaseCallbackHandler):
         action = self.actions.get(run_id)
         if action is not None:
             action.ended_at = time_ns() // 1_000_000
-            if outputs in ("deleted", "timed_out"):
+            if outputs in ("deleted", "timed_out", "delivered"):
                 action.status = "succeeded"
             elif outputs in ("already_absent", "failed", "rejected"):
                 action.status = outputs

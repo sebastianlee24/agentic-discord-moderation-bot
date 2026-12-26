@@ -18,6 +18,7 @@ from agentic_discord_moderation_bot.utils.moderation_tools import (
 
 
 logger = logging.getLogger(__name__)
+DISCORD_WARNING_EVENT = "discord_warning_dm"
 
 
 def create_moderation_agent(llm: BaseChatModel):
@@ -100,7 +101,7 @@ async def handle_moderation(
             except TimeoutError:
                 logger.warning('Fallback message deletion timed out')
 
-    async def warn():
+    async def warn(_):
         try:
             await message.author.send(f'Your message was flagged: {outcome.verdict.reason}')
         except Exception as exc:
@@ -108,6 +109,13 @@ async def handle_moderation(
             outcome.dm_status = 'failed'
         else:
             outcome.dm_status = 'delivered'
+        return outcome.dm_status
 
-    await asyncio.gather(punish(), warn())
+    results = await asyncio.gather(
+        punish(), RunnableLambda(warn, name=DISCORD_WARNING_EVENT).ainvoke(None),
+        return_exceptions=True,
+    )
+    for result in results:
+        if isinstance(result, BaseException):
+            raise result
     return outcome
