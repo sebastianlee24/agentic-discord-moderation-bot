@@ -59,12 +59,12 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 
 - [X] T023 [US2] Implement tool start and result writes in `src/agentic_discord_moderation_bot/storage/tool_calls.py`. Allocate the start ordinal under the write lock and use data-model.md `tool_calls.ordinal`, `tool_calls.provider_call_id`, `tool_calls.arguments_json`, `tool_calls.status`, `tool_calls.result_json`, and `tool_calls.error_code`.
 - [X] T024 [US2] Map tool invocation events to the tool writer at the Reader boundary. Use allowlisted arguments and workflow-relevant results. Associate each completion with its recorded start, including explicit tool errors, exceptions, and unknown outcomes on interruption.
-- [ ] T025 [US2] Capture question-agent tool events through Reader's invocation of the graph after T024.
-- [ ] T026 [US2] Capture moderation-agent tool events through Reader's invocation of the graph after T024.
+- [X] T025 [US2] Capture question-agent tool events through Reader's invocation of the graph after T024.
+- [X] T026 [US2] Capture moderation-agent tool events through Reader's invocation of the graph after T024.
 
 ### Discord action writer
 
-- [ ] T027 [US2] Implement preparation, attempt, and outcome writes in `src/agentic_discord_moderation_bot/storage/actions.py`. Use data-model.md `discord_actions.kind`, `discord_actions.status`, `discord_actions.tool_call_id`, `discord_actions.started_at`, `discord_actions.ended_at`, `discord_actions.error_code`, `discord_actions.timeout_minutes`, `discord_actions.timeout_reason`, `discord_actions.reply_text`, and `discord_actions.delivered_reply_id`.
+- [X] T027 [US2] Implement preparation, attempt, and outcome writes in `src/agentic_discord_moderation_bot/storage/actions.py`. Use data-model.md `discord_actions.kind`, `discord_actions.status`, `discord_actions.tool_call_id`, `discord_actions.started_at`, `discord_actions.ended_at`, `discord_actions.error_code`, `discord_actions.timeout_minutes`, `discord_actions.timeout_reason`, `discord_actions.reply_text`, and `discord_actions.delivered_reply_id`.
 - [ ] T028 [US2] In `src/agentic_discord_moderation_bot/cogs/reader.py`, save the generated reply text and send attempt, then the confirmed reply ID or failure. Add only confirmed replies to history.
 - [ ] T029 [US2] Persist deletion attempts and outcomes at the Reader boundary from workflow events for tool-driven deletion and fallback. Include the already-absent outcome and tool link when applicable.
 - [ ] T030 [US2] Persist timeout requests and outcomes at the Reader boundary. Expose duration, reason, validation rejection, and actual Discord results as workflow data independently of the returned agent transcript.
