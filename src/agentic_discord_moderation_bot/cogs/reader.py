@@ -12,7 +12,13 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.messages import record_receipt
-from agentic_discord_moderation_bot.storage.runs import finish_run, save_input_snapshot, start_run
+from agentic_discord_moderation_bot.storage.runs import (
+    finish_run,
+    save_input_snapshot,
+    save_moderation_verdict,
+    start_run,
+)
+from agentic_discord_moderation_bot.utils.model import ModerationFlag
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -137,6 +143,9 @@ class Reader(commands.Cog):
                 context=context,
                 model_id=self.bot.ai.llm.model_name,
             )
+            verdict = events.outputs.get("moderation_flag")
+            if isinstance(verdict, ModerationFlag):
+                await save_moderation_verdict(database, message.id, verdict)
             await finish_run(
                 database,
                 message.id,
