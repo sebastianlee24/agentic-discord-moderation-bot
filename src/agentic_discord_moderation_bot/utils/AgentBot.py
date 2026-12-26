@@ -5,6 +5,7 @@ from pathlib import Path
 import discord
 
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase, open_database
+from agentic_discord_moderation_bot.storage.recovery import recover_interrupted_work
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 
 logger = logging.getLogger(__name__)
@@ -37,11 +38,13 @@ class AgentBot(discord.Bot):
         async with AsyncExitStack() as stack:
             try:
                 path = self._reader_db_path.expanduser().resolve()
-                self.reader_database = await stack.enter_async_context(open_database(path))
+                database = await stack.enter_async_context(open_database(path))
+                await recover_interrupted_work(database)
             except Exception:
                 logger.exception("Could not initialize Reader database at %s", self._reader_db_path)
                 raise
 
+            self.reader_database = database
             try:
                 await super().start(token, reconnect=reconnect)
             finally:

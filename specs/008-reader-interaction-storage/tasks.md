@@ -69,7 +69,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 - [X] T029 [US2] Persist deletion attempts and outcomes at the Reader boundary from workflow events for tool-driven deletion and fallback. Include the already-absent outcome and tool link when applicable.
 - [X] T030 [US2] Persist timeout requests and outcomes at the Reader boundary. Expose duration, reason, validation rejection, and actual Discord results as workflow data independently of the returned agent transcript.
 - [X] T031 [US2] Persist warning DM attempts and their outcomes at the Reader boundary. Expose the success timestamp alongside the delivery outcome so warning and punishment can be observed independently.
-- [ ] T032 [US2] Classify unfinished runs and unresolved tool/action attempts during startup in `src/agentic_discord_moderation_bot/storage/recovery.py`. Use data-model.md `reader_runs.status`, `tool_calls.status`, and `discord_actions.status`. Invoke recovery from `src/agentic_discord_moderation_bot/bot.py` before capture and avoid replaying requests.
+- [X] T032 [US2] Classify unfinished runs and unresolved tool/action attempts during startup in `src/agentic_discord_moderation_bot/storage/recovery.py`. Use data-model.md `reader_runs.status`, `tool_calls.status`, and `discord_actions.status`. Invoke recovery from `AgentBot.start()` before Discord login and avoid replaying requests.
 
 ## Phase 5 — Message Lifecycle Writer and Startup Expiry (US3, P3)
 
