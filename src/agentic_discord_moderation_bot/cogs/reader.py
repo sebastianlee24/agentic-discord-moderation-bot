@@ -15,6 +15,7 @@ from agentic_discord_moderation_bot.storage.messages import record_receipt
 from agentic_discord_moderation_bot.storage.runs import (
     finish_run,
     save_input_snapshot,
+    save_moderation_agent_status,
     save_moderation_verdict,
     save_triage_decision,
     start_run,
@@ -33,7 +34,9 @@ class _InvocationEvents(BaseCallbackHandler):
     _stages = {
         "moderation_check", "triage", "analyze_question", "synthesize_response", "handle_violation",
     }
-    _output_fields = {"moderation_flag", "triage_result", "moderation_outcome", "response"}
+    _output_fields = {
+        "moderation_flag", "triage_result", "moderation_outcome", "moderation_agent_status", "response",
+    }
 
     def __init__(self) -> None:
         self.stage = "graph"
@@ -150,6 +153,9 @@ class Reader(commands.Cog):
             triage = events.outputs.get("triage_result")
             if isinstance(triage, TriageDecision):
                 await save_triage_decision(database, message.id, triage)
+            agent_status = events.outputs.get("moderation_agent_status")
+            if agent_status is not None:
+                await save_moderation_agent_status(database, message.id, agent_status)
             await finish_run(
                 database,
                 message.id,

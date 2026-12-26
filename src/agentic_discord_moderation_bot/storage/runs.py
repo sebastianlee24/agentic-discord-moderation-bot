@@ -93,6 +93,20 @@ async def save_triage_decision(
     )
 
 
+async def save_moderation_agent_status(database: ReaderDatabase, message_id: int, status: str) -> None:
+    """Save the moderation agent's status independently of its Discord actions."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET moderation_agent_status = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (status,),
+    )
+
+
 async def finish_run(
     database: ReaderDatabase,
     message_id: int,

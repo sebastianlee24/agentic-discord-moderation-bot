@@ -6,6 +6,7 @@ import discord
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AnyMessage, HumanMessage
+from langchain_core.runnables import RunnableLambda
 
 from agentic_discord_moderation_bot.utils.model import ModerationOutcome
 from agentic_discord_moderation_bot.utils.moderation_tools import (
@@ -86,8 +87,12 @@ async def handle_moderation(
     if outcome.verdict.verdict != 'flagged':
         raise ValueError('Moderation requires a flagged verdict')
 
-    async def punish():
+    async def run_agent(agent):
         await run_moderation_agent(agent, message, outcome, agent_work=agent_work)
+        return {"moderation_agent_status": outcome.agent_status}
+
+    async def punish():
+        await RunnableLambda(run_agent).ainvoke(agent)
         if not outcome.deletion_started:
             try:
                 async with asyncio.timeout(4.0):
