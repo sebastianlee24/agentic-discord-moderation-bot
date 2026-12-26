@@ -1,6 +1,7 @@
 import json
 
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
 async def start_run(
@@ -60,6 +61,38 @@ async def save_input_snapshot(
     )
 
 
+async def save_moderation_verdict(
+    database: ReaderDatabase, message_id: int, verdict: ModerationFlag,
+) -> None:
+    """Save the validated moderation decision for a running workflow."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET verdict = ?, moderation_reason = ?, moderation_confidence = ?, moderation_severity = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (verdict.verdict, verdict.reason, verdict.confidence, verdict.severity),
+    )
+
+
+async def save_triage_decision(
+    database: ReaderDatabase, message_id: int, decision: TriageDecision,
+) -> None:
+    """Save the validated triage decision for a running workflow."""
+    await _update_run(
+        database,
+        message_id,
+        """
+        UPDATE reader_runs
+        SET triage_path = ?, triage_confidence = ?
+        WHERE message_id = ? AND status = 'running'
+    """,
+        (decision.path, decision.confidence),
+    )
+
+
 async def finish_run(
     database: ReaderDatabase,
     message_id: int,
@@ -86,7 +119,7 @@ async def _update_run(
     database: ReaderDatabase,
     message_id: int,
     sql: str,
-    values: tuple[str | int | None, ...],
+    values: tuple[str | int | float | None, ...],
 ) -> None:
     async with database.write_transaction() as connection:
         async with connection.execute(sql, (*values, str(message_id))) as cursor:
