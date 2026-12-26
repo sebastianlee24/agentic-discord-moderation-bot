@@ -16,9 +16,10 @@ from agentic_discord_moderation_bot.storage.runs import (
     finish_run,
     save_input_snapshot,
     save_moderation_verdict,
+    save_triage_decision,
     start_run,
 )
-from agentic_discord_moderation_bot.utils.model import ModerationFlag
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -146,6 +147,9 @@ class Reader(commands.Cog):
             verdict = events.outputs.get("moderation_flag")
             if isinstance(verdict, ModerationFlag):
                 await save_moderation_verdict(database, message.id, verdict)
+            triage = events.outputs.get("triage_result")
+            if isinstance(triage, TriageDecision):
+                await save_triage_decision(database, message.id, triage)
             await finish_run(
                 database,
                 message.id,

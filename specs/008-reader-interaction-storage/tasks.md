@@ -52,7 +52,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 - [X] T018 [US2] Collect invocation events at the Reader boundary in `src/agentic_discord_moderation_bot/cogs/reader.py` using the graph's event interface. Keep the database out of graph state and distinguish storage errors from model or Discord failures.
 - [X] T019 [US2] Add moderation and triage update methods in `src/agentic_discord_moderation_bot/storage/runs.py`. Use data-model.md `reader_runs.verdict`, `reader_runs.moderation_reason`, `reader_runs.moderation_confidence`, `reader_runs.moderation_severity`, `reader_runs.triage_path`, and `reader_runs.triage_confidence`.
 - [X] T020 [US2] Capture the validated moderation verdict from Reader's invocation events as it becomes available and persist it outside the conversation lock before finalizing the run, using T019.
-- [ ] T021 [US2] Persist the validated triage decision from Reader's invocation events as it becomes available, using T019.
+- [X] T021 [US2] Capture the validated triage decision from Reader's invocation events as it becomes available and persist it outside the conversation lock before finalizing the run, using T019.
 - [ ] T022 [US2] Persist the moderation agent status from Reader's invocation evidence in `src/agentic_discord_moderation_bot/storage/runs.py`, using data-model.md `reader_runs.moderation_agent_status`. Expose progress as workflow data where needed so a later warning or fallback failure cannot erase the status.
 
 ### Tool call writer
