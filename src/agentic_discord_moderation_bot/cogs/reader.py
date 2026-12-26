@@ -5,6 +5,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from time import time_ns
+from typing import Literal
 from uuid import UUID
 
 import discord
@@ -27,10 +28,19 @@ from agentic_discord_moderation_bot.storage.runs import (
 )
 from agentic_discord_moderation_bot.storage.tool_calls import finish_tool_call, start_tool_call
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.moderation_tools import DISCORD_DELETE_EVENT
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class _DeletionEvent:
+    started_at: int
+    parent_run_id: UUID | None
+    status: Literal["succeeded", "already_absent", "failed", "unknown"] = "unknown"
+    ended_at: int | None = None
 
 
 class _InvocationEvents(BaseCallbackHandler):
@@ -48,12 +58,24 @@ class _InvocationEvents(BaseCallbackHandler):
         self.stage = "graph"
         self.outputs: dict = {}
         self.tool_calls: dict[UUID, ToolCallEvent] = {}
+        self.deletions: dict[UUID, _DeletionEvent] = {}
 
-    def on_chain_start(self, serialized, inputs, *, name=None, metadata=None, **kwargs):
+    def on_chain_start(
+        self, serialized, inputs, *, run_id, parent_run_id=None, name=None, metadata=None, **kwargs,
+    ):
+        if name == DISCORD_DELETE_EVENT:
+            self.deletions[run_id] = _DeletionEvent(time_ns() // 1_000_000, parent_run_id)
         if name in self._stages and name == (metadata or {}).get("langgraph_node"):
             self.stage = name
 
-    def on_chain_end(self, outputs, **kwargs):
+    def on_chain_end(self, outputs, *, run_id, **kwargs):
+        deletion = self.deletions.get(run_id)
+        if deletion is not None:
+            deletion.ended_at = time_ns() // 1_000_000
+            if outputs == "deleted":
+                deletion.status = "succeeded"
+            elif outputs in ("already_absent", "failed"):
+                deletion.status = outputs
         if isinstance(outputs, dict):
             self.outputs.update({key: outputs[key] for key in self._output_fields if key in outputs})
 
@@ -210,7 +232,8 @@ class Reader(commands.Cog):
                     error_code="reply_error" if reply_status == "failed" else None,
                     delivered_reply_id=delivered_reply_id,
                 )
-            for call in events.tool_calls.values():
+            tool_call_ids = {}
+            for run_id, call in events.tool_calls.items():
                 tool_call_id = await start_tool_call(
                     database,
                     message.id,
@@ -220,6 +243,7 @@ class Reader(commands.Cog):
                     started_at=call.started_at,
                     provider_call_id=call.provider_call_id,
                 )
+                tool_call_ids[run_id] = tool_call_id
                 await finish_tool_call(
                     database,
                     tool_call_id,
@@ -227,6 +251,21 @@ class Reader(commands.Cog):
                     ended_at=call.ended_at if call.ended_at is not None else ended_at,
                     result=call.result,
                     error_code=call.error_code,
+                )
+            for deletion in events.deletions.values():
+                action_id = await prepare_action(
+                    database,
+                    message.id,
+                    kind="delete",
+                    tool_call_id=tool_call_ids.get(deletion.parent_run_id),
+                )
+                await start_action(database, action_id, started_at=deletion.started_at)
+                await finish_action(
+                    database,
+                    action_id,
+                    status=deletion.status,
+                    ended_at=deletion.ended_at if deletion.ended_at is not None else ended_at,
+                    error_code="delete_failed" if deletion.status == "failed" else None,
                 )
             if isinstance(failure, asyncio.CancelledError):
                 raise failure

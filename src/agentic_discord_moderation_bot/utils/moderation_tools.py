@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import discord
 from langchain.tools import ToolRuntime
+from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import tool
 from pydantic import StrictInt, StrictStr
 
@@ -11,6 +12,7 @@ from agentic_discord_moderation_bot.utils.model import ModerationFlag, Moderatio
 
 
 logger = logging.getLogger(__name__)
+DISCORD_DELETE_EVENT = "discord_delete"
 
 
 @dataclass
@@ -30,17 +32,20 @@ async def delete_current_message(message: discord.Message, outcome: ModerationOu
 
     outcome.deletion_started = True
     outcome.deletion_status = 'unknown'
-    try:
-        await message.delete()
-    except discord.NotFound:
-        outcome.deletion_status = 'already_absent'
-    except Exception as exc:
-        logger.warning('Message deletion failed: %s', type(exc).__name__)
-        outcome.deletion_status = 'failed'
-    else:
-        outcome.deletion_status = 'deleted'
 
-    return outcome.deletion_status
+    async def attempt(_):
+        try:
+            await message.delete()
+        except discord.NotFound:
+            outcome.deletion_status = 'already_absent'
+        except Exception as exc:
+            logger.warning('Message deletion failed: %s', type(exc).__name__)
+            outcome.deletion_status = 'failed'
+        else:
+            outcome.deletion_status = 'deleted'
+        return outcome.deletion_status
+
+    return await RunnableLambda(attempt, name=DISCORD_DELETE_EVENT).ainvoke(None)
 
 
 @tool
