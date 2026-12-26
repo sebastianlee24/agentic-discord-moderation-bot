@@ -24,7 +24,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 - [X] T007 Add the `discord_actions` table, its run index, and schema version 1 to `src/agentic_discord_moderation_bot/storage/schema.sql`. Use data-model.md `discord_actions.id`, `discord_actions.message_id`, `discord_actions.tool_call_id`, `discord_actions.kind`, `discord_actions.status`, `discord_actions.started_at`, `discord_actions.ended_at`, `discord_actions.error_code`, `discord_actions.timeout_minutes`, `discord_actions.timeout_reason`, `discord_actions.reply_text`, and `discord_actions.delivered_reply_id`. Enforce the same-run tool reference and finish the cascade relationships.
 - [X] T008 Open and close the database in `src/agentic_discord_moderation_bot/storage/database.py`. Create parent directories, enable foreign keys, load `src/agentic_discord_moderation_bot/storage/schema.sql` as a packaged resource, and initialize an empty database atomically. Reopen version 1 as-is and reject unsupported versions before capture.
 - [X] T009 Add the shared write lock and transaction boundary in `src/agentic_discord_moderation_bot/storage/database.py`. Ensure commit or rollback settles before releasing the lock, including on cancellation. Keep the lock independent of Reader's conversation lock.
-- [X] T010 Wire startup and shutdown for the store in `src/agentic_discord_moderation_bot/bot.py` and `src/agentic_discord_moderation_bot/utils/AgentBot.py`. Resolve the configured path, open the store before connecting to Discord, make it available to Reader, and close it on exit. Report initialization failures. Leave the store optional for callers that construct a bot without the Reader storage feature.
+- [X] T010 Wire the required store in `src/agentic_discord_moderation_bot/bot.py` and `src/agentic_discord_moderation_bot/utils/AgentBot.py`. Resolve the configured path, open the store before connecting to Discord, and close it on exit. Report initialization failures and stop startup.
 
 **Checkpoint** Opening a temporary path initializes all four tables. Reopening the path retains existing rows.
 
@@ -35,8 +35,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 **Independent check** Send one eligible silent message and repeat its ID. Inspect a single receipt and a single completed run after restart.
 
 - [X] T011 [US1] Implement the receipt writer in `src/agentic_discord_moderation_bot/storage/messages.py`. Insert the message and queued run in one transaction using data-model.md `messages.message_id`, `messages.received_at`, and `reader_runs.status`. Handle only the message-ID conflict as a duplicate and leave the original receipt intact.
-- [ ] T012 [US1] Record the first Discord-ready timestamp in `src/agentic_discord_moderation_bot/utils/AgentBot.py`. Apply readiness, server, webhook, and existing Reader channel/author filters in `src/agentic_discord_moderation_bot/cogs/reader.py`. Capture eligibility stays tied to the first ready event across reconnects.
-- [ ] T013 [US1] Call the receipt writer before graph execution in `src/agentic_discord_moderation_bot/cogs/reader.py`. Preserve per-channel ordering and stop processing duplicates or events whose receipt could not be written.
+- [ ] T013 [US1] Call the receipt writer at the Discord listener boundary in `src/agentic_discord_moderation_bot/cogs/reader.py` for each eligible server message, using the bot's open store directly. Preserve per-channel ordering and stop processing duplicates or events whose receipt could not be written. Keep standalone graph invocation independent of storage.
 - [ ] T014 [US1] Implement run start, stage, and terminal updates in `src/agentic_discord_moderation_bot/storage/runs.py` using data-model.md `reader_runs.status`, `reader_runs.stage`, `reader_runs.started_at`, `reader_runs.ended_at`, and `reader_runs.failure_code`. Preserve verdict and triage fields on later failure.
 - [ ] T015 [US1] Connect run start and completion/failure to graph invocation in `src/agentic_discord_moderation_bot/cogs/reader.py`. Attach the current stage to failures and distinguish a completed silent run from a graph exception.
 
@@ -50,26 +49,26 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 
 - [ ] T016 [US2] Preserve source message IDs and receipt times alongside Reader history in `src/agentic_discord_moderation_bot/cogs/reader.py`. Keep prompt message order and content unchanged. Include the delivered reply ID and originating receipt for bot replies.
 - [ ] T017 [US2] Add the input snapshot write to `src/agentic_discord_moderation_bot/storage/runs.py` using data-model.md `reader_runs.input_text`, `reader_runs.context_json`, and `reader_runs.model_id`. Call it at invocation in `src/agentic_discord_moderation_bot/cogs/reader.py` with the ordered history, bot identity, and routing mentions.
-- [ ] T018 [US2] Add an optional invocation-scoped recorder in `src/agentic_discord_moderation_bot/storage/recorder.py` and carry it through `src/agentic_discord_moderation_bot/utils/state.py`. Instantiate it for stored Reader runs in `src/agentic_discord_moderation_bot/cogs/reader.py`. Report storage errors distinctly from model or Discord failures.
-- [ ] T019 [US2] Add moderation and triage update methods in `src/agentic_discord_moderation_bot/storage/runs.py` and expose them through `src/agentic_discord_moderation_bot/storage/recorder.py`. Use data-model.md `reader_runs.verdict`, `reader_runs.moderation_reason`, `reader_runs.moderation_confidence`, `reader_runs.moderation_severity`, `reader_runs.triage_path`, and `reader_runs.triage_confidence`.
-- [ ] T020 [P] [US2] Persist the validated moderation verdict before routing in `src/agentic_discord_moderation_bot/utils/moderation.py` after T019.
-- [ ] T021 [P] [US2] Persist the validated triage decision before routing in `src/agentic_discord_moderation_bot/utils/triage.py` after T019.
-- [ ] T022 [US2] Persist the moderation agent status when its attempt settles in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` and `src/agentic_discord_moderation_bot/storage/runs.py`, using data-model.md `reader_runs.moderation_agent_status`. Pass the recorder from `src/agentic_discord_moderation_bot/graphs/moderation.py` and keep a later warning or fallback failure from erasing that status.
+- [ ] T018 [US2] Collect invocation events at the Reader boundary in `src/agentic_discord_moderation_bot/cogs/reader.py` using the graph's event interface. Keep the database out of graph state and distinguish storage errors from model or Discord failures.
+- [ ] T019 [US2] Add moderation and triage update methods in `src/agentic_discord_moderation_bot/storage/runs.py`. Use data-model.md `reader_runs.verdict`, `reader_runs.moderation_reason`, `reader_runs.moderation_confidence`, `reader_runs.moderation_severity`, `reader_runs.triage_path`, and `reader_runs.triage_confidence`.
+- [ ] T020 [US2] Persist the validated moderation verdict from Reader's invocation events as it becomes available, using T019.
+- [ ] T021 [US2] Persist the validated triage decision from Reader's invocation events as it becomes available, using T019.
+- [ ] T022 [US2] Persist the moderation agent status from Reader's invocation evidence in `src/agentic_discord_moderation_bot/storage/runs.py`, using data-model.md `reader_runs.moderation_agent_status`. Expose progress as workflow data where needed so a later warning or fallback failure cannot erase the status.
 
 ### Tool call writer
 
 - [ ] T023 [US2] Implement tool start and result writes in `src/agentic_discord_moderation_bot/storage/tool_calls.py`. Allocate the start ordinal under the write lock and use data-model.md `tool_calls.ordinal`, `tool_calls.provider_call_id`, `tool_calls.arguments_json`, `tool_calls.status`, `tool_calls.result_json`, and `tool_calls.error_code`.
-- [ ] T024 [US2] Add async tool middleware in `src/agentic_discord_moderation_bot/storage/tool_middleware.py`. Use allowlisted arguments and workflow-relevant results. Associate each completion with its recorded start, including explicit tool errors, exceptions, and unknown outcomes on interruption.
-- [ ] T025 [P] [US2] Enable the recorder-aware middleware for the question agent in `src/agentic_discord_moderation_bot/graphs/help.py` after T024.
-- [ ] T026 [P] [US2] Enable the middleware for the moderation agent in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` and forward the recorder through `src/agentic_discord_moderation_bot/utils/moderation_tools.py` after T024.
+- [ ] T024 [US2] Map tool invocation events to the tool writer at the Reader boundary. Use allowlisted arguments and workflow-relevant results. Associate each completion with its recorded start, including explicit tool errors, exceptions, and unknown outcomes on interruption.
+- [ ] T025 [US2] Capture question-agent tool events through Reader's invocation of the graph after T024.
+- [ ] T026 [US2] Capture moderation-agent tool events through Reader's invocation of the graph after T024.
 
 ### Discord action writer
 
 - [ ] T027 [US2] Implement preparation, attempt, and outcome writes in `src/agentic_discord_moderation_bot/storage/actions.py`. Use data-model.md `discord_actions.kind`, `discord_actions.status`, `discord_actions.tool_call_id`, `discord_actions.started_at`, `discord_actions.ended_at`, `discord_actions.error_code`, `discord_actions.timeout_minutes`, `discord_actions.timeout_reason`, `discord_actions.reply_text`, and `discord_actions.delivered_reply_id`.
-- [ ] T028 [US2] Record reply text at synthesis in `src/agentic_discord_moderation_bot/graphs/help.py`. In `src/agentic_discord_moderation_bot/cogs/reader.py`, record the attempt immediately before sending and save the confirmed reply ID or failure afterward. Add only confirmed replies to history.
-- [ ] T029 [US2] Record deletion attempts and actual results in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`. Use the same helper for tool-driven deletion and fallback, including the already-absent outcome and a tool link when applicable.
-- [ ] T030 [US2] Record timeout requests and outcomes in `src/agentic_discord_moderation_bot/utils/moderation_tools.py`. Preserve duration, reason, validation rejection, and the actual Discord result independently of the returned agent transcript.
-- [ ] T031 [US2] Record the direct warning DM attempt and its delivered or failed outcome in `src/agentic_discord_moderation_bot/utils/moderation_agent.py`. Persist the success time and keep warning and punishment paths independently observable.
+- [ ] T028 [US2] In `src/agentic_discord_moderation_bot/cogs/reader.py`, save the generated reply text and send attempt, then the confirmed reply ID or failure. Add only confirmed replies to history.
+- [ ] T029 [US2] Persist deletion attempts and outcomes at the Reader boundary from workflow events for tool-driven deletion and fallback. Include the already-absent outcome and tool link when applicable.
+- [ ] T030 [US2] Persist timeout requests and outcomes at the Reader boundary. Expose duration, reason, validation rejection, and actual Discord results as workflow data independently of the returned agent transcript.
+- [ ] T031 [US2] Persist warning DM attempts and their outcomes at the Reader boundary. Expose the success timestamp alongside the delivery outcome so warning and punishment can be observed independently.
 - [ ] T032 [US2] Classify unfinished runs and unresolved tool/action attempts during startup in `src/agentic_discord_moderation_bot/storage/recovery.py`. Use data-model.md `reader_runs.status`, `tool_calls.status`, and `discord_actions.status`. Invoke recovery from `src/agentic_discord_moderation_bot/bot.py` before capture and avoid replaying requests.
 
 ## Phase 5 — Message Lifecycle Writer and Startup Expiry (US3, P3)
@@ -99,9 +98,9 @@ Before enabling capture in deployment, verify the chosen path is persistent and 
 ## Dependencies and Execution Order
 
 - **Sequence** Setup → schema and creation → US1 receipts and run lifecycle → US2 decisions and outcomes → US3 lifecycle and expiry → integration verification.
-- **US1** T012 touches the bot and Reader only. Its code can follow schema setup before wiring the receipt writer. T014 can be reviewed on its own before T015 hooks it into Reader.
-- **US2** After T019, the moderation and triage hooks T020 and T021 touch separate files. After T024, the two agent integrations T025 and T026 also touch separate files.
+- **US1** T014 can be reviewed on its own before T015 hooks it into Reader.
+- **US2** Wire moderation and triage persistence after T018 and T019. Use T024's event mapping for both agent tool traces.
 - **US3** The edit and deletion SQL can be reviewed separately from their listeners. Both writers share `src/agentic_discord_moderation_bot/storage/messages.py`, so land them separately.
 - **MVP** Complete T001–T015 and review durable receipts and run status. Add US2 and US3 before enabling the feature in deployment, then run the compact final suite.
 
-**Review totals** 42 tasks. US1 has 5, US2 has 17, and US3 has 6. Setup has 3, schema and creation have 7, and final verification has 4.
+**Review totals** 41 tasks. US1 has 4, US2 has 17, and US3 has 6. Setup has 3, schema and creation have 7, and final verification has 4.

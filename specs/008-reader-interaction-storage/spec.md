@@ -14,10 +14,10 @@
 
 As the bot operator, I want a durable receipt for each human server message Reader accepts so I can account for messages that receive no reply or never finish processing.
 
-**Independent Test** Send server messages before shutdown, during downtime, and after startup, then inspect the stored receipts.
+**Independent Test** Deliver an eligible server message to Reader, restart the bot, and verify the receipt survives.
 
 1. **Given** Reader accepts a human server message, **when** graph execution starts, **then** its receipt is already saved, even if the bot ultimately stays silent.
-2. **Given** the bot restarts, **when** it finishes startup, **then** it retains committed records within the retention window and captures new server messages sent after startup. Messages sent during downtime or startup are missed and are outside recovery.
+2. **Given** the bot restarts, **when** Reader handles another server message, **then** it retains prior committed records within the retention window and saves the new receipt.
 
 ### User Story 2 - Audit decisions and delivery (Priority P2)
 
@@ -49,8 +49,8 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 
 ### Functional Requirements
 
-- **FR-001** Persist a receipt before graph execution for each human-authored server message Reader accepts that was sent after full bot startup. Include the Discord message, guild, channel, and author IDs, Discord creation time, bot receipt time, and message text. Incoming DMs, bot messages, and webhook messages are outside capture scope.
-- **FR-002** Use the Discord message ID as the unique identity of a stored message. Reject a repeated insert for a retained ID without starting another graph run. Committed messages, decisions, and outcomes survive a process restart with the same storage intact. Capture resumes with new messages sent after startup.
+- **FR-001** Persist a receipt before graph execution for every human-authored server message Reader accepts. Include the Discord message, guild, channel, and author IDs, Discord creation time, bot receipt time, and message text. Incoming DMs, bot messages, and webhook messages are outside capture scope.
+- **FR-002** Use the Discord message ID as the unique identity of a stored message. Reject a repeated insert for a retained ID without starting another graph run. Committed messages, decisions, and outcomes survive a process restart with the same storage intact.
 - **FR-003** Record run status and the stage of any failure or interruption. Record a validated moderation verdict, reason, confidence, and severity when available, even if a later stage fails. An observed message is any saved receipt, an assessed message has a valid verdict, and a flagged message has a flagged verdict. Silence is visible as a completed run with no reply due.
 - **FR-004** Link each moderation outcome to its source message. Record the moderation agent status and actual results of deletion (including already absent), warning DM, and timeout, including the timeout duration when requested. Distinguish actions never attempted, rejected before execution, failed, confirmed, or of unknown outcome as applicable. Save each confirmed warning delivery with its delivery time and originating guild and author IDs so it qualifies for future escalation counts.
 - **FR-005** Record the generated reply and whether delivery succeeded, failed, or is unknown. Record the resulting Discord reply ID on confirmed delivery.
@@ -58,6 +58,7 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 - **FR-007** Restrict access to the bot and authorized host operators. Keep guild, channel, author, and message attribution on stored interactions and their related records so downstream consumers can enforce access.
 - **FR-008** At bot startup, expire messages received at least 90 days earlier and their related data together. Records that cross the cutoff while the bot is running remain until the next startup.
 - **FR-009** Update the current text and edit timestamp of a tracked message on an observed text edit. Preserve the text used by the original graph run. Mark tracked messages as deleted on observed single or bulk deletions and retain their rows and linked outcomes through normal expiration.
+- **FR-010** The bot opens SQLite before connecting to Discord. Reader owns persistence for the Discord workflow. The graph can run independently of the bot and database.
 
 ### Key Entities
 
@@ -69,7 +70,7 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 
 ### Measurable Outcomes
 
-- **SC-001** A startup and restart test preserves all committed records inside the retention window, captures every eligible fixture message sent after full startup, and creates zero receipts for incoming DMs or messages sent during downtime. Attempting a second insert for a retained Discord message ID leaves one row and triggers zero repeat actions.
+- **SC-001** A restart test preserves committed records inside the retention window. Reader captures every eligible fixture message and excludes incoming DMs. Attempting a second insert for a retained Discord message ID leaves one row and triggers zero repeat actions.
 - **SC-002** Every planned failure case preserves the correct observed, assessed, and flagged counts, including failure before assessment, failure after assessment, and interruption during delivery.
 - **SC-003** For a fixture with delivered and failed warnings across users and guilds, the confirmed-delivery count matches the expected total for each guild and user. Every retained conversation item has an identifiable guild and channel.
 - **SC-004** A retention test verifies that records crossing the cutoff stay available until the next startup, when expired receipts and linked data are removed together. Records inside the window remain available.
@@ -78,7 +79,7 @@ As the bot operator, I want the stored message to reflect edits and deletions so
 ## Assumptions
 
 - The 90-day window and host-operator access are proposed defaults for the private server. Future warning counts will cover retained history.
-- Scope covers live server messages accepted by Reader, their graph runs, and observed edits and deletions of tracked messages. Slash commands (including Query), attachment downloads, and backfill or reconciliation for missed events are outside scope. Outbound warning DM outcomes remain part of their originating server interaction.
+- Scope covers live server messages accepted by Reader, their graph runs, and observed edits and deletions of tracked messages. Slash commands (including Query) and attachment downloads are outside scope. Outbound warning DM outcomes remain part of their originating server interaction.
 - Escalation, permission-scoped retrieval, and batch DuckDB/dbt reporting are future consumers. Restart recovery covers interaction records. Rehydrating conversational memory is outside scope.
 
 ## Current Reader Evidence

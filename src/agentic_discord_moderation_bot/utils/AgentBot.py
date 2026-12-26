@@ -11,18 +11,19 @@ logger = logging.getLogger(__name__)
 
 
 class AgentBot(discord.Bot):
+    reader_database: ReaderDatabase
+
     def __init__(
         self,
         cogs: list[str] | None = None,
         ai: AIService | None = None,
         *args,
-        reader_db_path: Path | None = None,
+        reader_db_path: Path,
         **kwargs,
     ):
         self.init_cogs = cogs or []
         self.ai = ai or AIService()
         self._reader_db_path = reader_db_path
-        self.reader_database: ReaderDatabase | None = None
         super().__init__(*args, **kwargs)
 
         for cog in self.init_cogs:
@@ -34,18 +35,17 @@ class AgentBot(discord.Bot):
 
     async def start(self, token: str, *, reconnect: bool = True) -> None:
         async with AsyncExitStack() as stack:
-            if self._reader_db_path is not None:
-                try:
-                    path = self._reader_db_path.expanduser().resolve()
-                    self.reader_database = await stack.enter_async_context(open_database(path))
-                except Exception:
-                    logger.exception("Could not initialize Reader database at %s", self._reader_db_path)
-                    raise
+            try:
+                path = self._reader_db_path.expanduser().resolve()
+                self.reader_database = await stack.enter_async_context(open_database(path))
+            except Exception:
+                logger.exception("Could not initialize Reader database at %s", self._reader_db_path)
+                raise
 
             try:
                 await super().start(token, reconnect=reconnect)
             finally:
-                self.reader_database = None
+                del self.reader_database
 
     async def on_ready(self):
         print(f"{self.user} has connected to Discord!")
