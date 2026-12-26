@@ -10,9 +10,9 @@ description: "Implementation tasks for durable Reader interaction storage"
 
 ## Phase 1 — Setup
 
-- [ ] T001 Run `uv add aiosqlite` to update `pyproject.toml` and `uv.lock` and install into the project `.venv`. Verify the import with `.venv/Scripts/python.exe -c "import aiosqlite; print(aiosqlite.__version__)"`.
-- [ ] T002 [P] Add `READER_DB_PATH` and its `data/reader.sqlite3` default to `.env.example`.
-- [ ] T003 [P] Add SQLite runtime file and journal, WAL, and shared-memory ignore patterns to `.gitignore`. Verify the default database and sidecars match and the schema SQL path is trackable.
+- [X] T001 Run `uv add aiosqlite` to update `pyproject.toml` and `uv.lock` and install into the project `.venv`. Verify the import with `.venv/Scripts/python.exe -c "import aiosqlite; print(aiosqlite.__version__)"`.
+- [X] T002 [P] Add `READER_DB_PATH` and its `data/reader.sqlite3` default to `.env.example`.
+- [X] T003 [P] Add SQLite runtime file and journal, WAL, and shared-memory ignore patterns to `.gitignore`. Verify the default database and sidecars match and the schema SQL path is trackable.
 
 ## Phase 2 — Database Schema and Creation
 
