@@ -2,6 +2,7 @@ import asyncio
 import logging
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from time import time_ns
 
 import discord
 from discord.ext import commands
@@ -10,6 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.messages import record_receipt
+from agentic_discord_moderation_bot.storage.runs import finish_run, start_run
 from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
@@ -42,24 +44,49 @@ class Reader(commands.Cog):
         if not self._accepts_message(message) or guild is None:
             return
 
+        try:
+            recorded = await record_receipt(
+                self.bot.reader_database,
+                message_id=message.id,
+                guild_id=guild.id,
+                channel_id=message.channel.id,
+                author_id=message.author.id,
+                created_at=round(message.created_at.timestamp() * 1_000),
+                content=message.content,
+            )
+        except Exception:
+            logger.exception("Could not record Reader receipt for message %s", message.id)
+            return
+
+        if recorded:
+            await self._process_stored_message(message)
+
+    async def _process_stored_message(self, message: discord.Message) -> None:
+        database = self.bot.reader_database
         conversation = self._conversations[message.channel.id]
-        async with conversation.lock:
+        stage = "graph"
+        await start_run(database, message.id, stage=stage, started_at=time_ns() // 1_000_000)
+
+        try:
+            async with conversation.lock:
+                result = await self._invoke_graph(message, conversation.history)
+                if result.get("response") and not result.get("moderation_outcome"):
+                    stage = "reply"
+                await self._handle_result(message, conversation.history, result)
+        except Exception:
             try:
-                recorded = await record_receipt(
-                    self.bot.reader_database,
-                    message_id=message.id,
-                    guild_id=guild.id,
-                    channel_id=message.channel.id,
-                    author_id=message.author.id,
-                    created_at=round(message.created_at.timestamp() * 1_000),
-                    content=message.content,
+                await finish_run(
+                    database,
+                    message.id,
+                    stage=stage,
+                    ended_at=time_ns() // 1_000_000,
+                    failure_code=f"{stage}_error",
                 )
             except Exception:
-                logger.exception("Could not record Reader receipt for message %s", message.id)
-                return
+                logger.exception("Could not record Reader run failure for message %s", message.id)
+            raise
 
-            if recorded:
-                await self._process_message(message, conversation.history)
+        await finish_run(database, message.id, stage=stage, ended_at=time_ns() // 1_000_000)
 
     async def test_entrypoint_on_message(self, message: discord.Message) -> None:
         """Run the Reader workflow without SQLite for tests and evaluations."""
@@ -68,24 +95,31 @@ class Reader(commands.Cog):
 
         conversation = self._conversations[message.channel.id]
         async with conversation.lock:
-            await self._process_message(message, conversation.history)
+            result = await self._invoke_graph(message, conversation.history)
+            await self._handle_result(message, conversation.history, result)
 
-    async def _process_message(
+    async def _invoke_graph(
         self,
         message: discord.Message,
         history: deque[HumanMessage | AIMessage],
-    ) -> None:
+    ) -> dict:
         recent_history = [entry.model_copy(deep=True) for entry in history]
         history.append(HumanMessage(content=message.content))
 
-        result = await self.graph.ainvoke(
+        return await self.graph.ainvoke(
             {
                 "current_message": message.content,
                 "recent_history": recent_history,
             },
             context=ReaderContext(message=message, bot_user=self.bot.user),
         )
-        
+
+    async def _handle_result(
+        self,
+        message: discord.Message,
+        history: deque[HumanMessage | AIMessage],
+        result: dict,
+    ) -> None:
         # Moderation actions produce an outcome; questions or other actionable
         # requests can produce a response instead.
         outcome = result.get("moderation_outcome")

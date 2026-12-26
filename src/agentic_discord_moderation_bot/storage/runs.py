@@ -41,6 +41,7 @@ async def finish_run(
     database: ReaderDatabase,
     message_id: int,
     *,
+    stage: str,
     ended_at: int,
     failure_code: str | None = None,
 ) -> None:
@@ -51,10 +52,10 @@ async def finish_run(
         message_id,
         """
         UPDATE reader_runs
-        SET status = ?, ended_at = ?, failure_code = ?
+        SET status = ?, stage = ?, ended_at = ?, failure_code = ?
         WHERE message_id = ? AND status = 'running'
     """,
-        (status, ended_at, failure_code),
+        (status, stage, ended_at, failure_code),
     )
 
 
