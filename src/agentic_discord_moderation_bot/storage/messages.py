@@ -36,3 +36,25 @@ async def record_receipt(
             pass
 
     return True
+
+
+async def update_message_text(
+    database: ReaderDatabase,
+    *,
+    message_id: int,
+    guild_id: int,
+    edited_at: int,
+    content: str,
+) -> None:
+    """Update a tracked message with newer text. Edit time is UTC Unix milliseconds."""
+    async with database.write_transaction() as connection:
+        async with connection.execute(
+            """
+            UPDATE messages
+            SET current_text = ?, edited_at = ?
+            WHERE message_id = ? AND guild_id = ?
+              AND (edited_at IS NULL OR edited_at < ?)
+            """,
+            (content, edited_at, str(message_id), str(guild_id), edited_at),
+        ):
+            pass
