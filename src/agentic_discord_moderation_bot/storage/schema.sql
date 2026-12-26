@@ -38,3 +38,21 @@ CREATE TABLE reader_runs (
     triage_path TEXT CHECK (triage_path IN ('question', 'moderation_command', 'none')),
     triage_confidence REAL CHECK (triage_confidence BETWEEN 0.0 AND 1.0)
 );
+
+CREATE TABLE tool_calls (
+    id INTEGER PRIMARY KEY,
+    message_id TEXT NOT NULL REFERENCES reader_runs (message_id) ON DELETE CASCADE,
+    provider_call_id TEXT,
+    ordinal INTEGER NOT NULL CHECK (ordinal >= 1),
+    stage TEXT NOT NULL,
+    tool_name TEXT NOT NULL,
+    arguments_json TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    status TEXT NOT NULL CHECK (status IN ('started', 'succeeded', 'failed', 'unknown')),
+    result_json TEXT,
+    error_code TEXT,
+    UNIQUE (message_id, ordinal),
+    -- Allows a Discord action to reference a tool call within the same run.
+    UNIQUE (message_id, id)
+);
