@@ -6,6 +6,7 @@ from time import time_ns
 
 import discord
 from discord.ext import commands
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
@@ -16,6 +17,28 @@ from agentic_discord_moderation_bot.utils.state import ReaderContext
 
 
 logger = logging.getLogger(__name__)
+
+
+class _InvocationEvents(BaseCallbackHandler):
+    """Collect workflow node outputs for one Reader invocation."""
+
+    run_inline = True
+    _stages = {
+        "moderation_check", "triage", "analyze_question", "synthesize_response", "handle_violation",
+    }
+    _output_fields = {"moderation_flag", "triage_result", "moderation_outcome", "response"}
+
+    def __init__(self) -> None:
+        self.stage = "graph"
+        self.outputs: dict = {}
+
+    def on_chain_start(self, serialized, inputs, *, name=None, metadata=None, **kwargs):
+        if name in self._stages and name == (metadata or {}).get("langgraph_node"):
+            self.stage = name
+
+    def on_chain_end(self, outputs, **kwargs):
+        if isinstance(outputs, dict):
+            self.outputs.update({key: outputs[key] for key in self._output_fields if key in outputs})
 
 
 @dataclass(frozen=True)
@@ -80,20 +103,30 @@ class Reader(commands.Cog):
     async def _process_stored_message(self, message: discord.Message, entry: _HistoryEntry) -> None:
         database = self.bot.reader_database
         conversation = self._conversations[message.channel.id]
+        events = _InvocationEvents()
         stage = "graph"
         await start_run(database, message.id, stage=stage, started_at=time_ns() // 1_000_000)
 
         failure = None
+        failure_code = None
         async with conversation.lock:
             input_text = message.content
             context = self._snapshot_context(message, conversation.history)
             try:
-                result = await self._invoke_graph(message, conversation.history, entry)
+                result = await self._invoke_graph(
+                    message,
+                    conversation.history,
+                    entry,
+                    config={"callbacks": [events]},
+                )
                 if result.get("response") and not result.get("moderation_outcome"):
                     stage = "reply"
                 await self._handle_result(message, conversation.history, entry, result)
             except Exception as exc:
                 failure = exc
+                failure_code = f"{stage}_error"
+                if stage == "graph":
+                    stage = events.stage
 
         ended_at = time_ns() // 1_000_000
         try:
@@ -109,12 +142,12 @@ class Reader(commands.Cog):
                 message.id,
                 stage=stage,
                 ended_at=ended_at,
-                failure_code=f"{stage}_error" if failure is not None else None,
+                failure_code=failure_code,
             )
         except Exception:
+            logger.exception("Could not save Reader run for message %s", message.id)
             if failure is None:
                 raise
-            logger.exception("Could not save Reader run for message %s", message.id)
 
         if failure is not None:
             raise failure
@@ -159,6 +192,7 @@ class Reader(commands.Cog):
         message: discord.Message,
         history: deque[_HistoryEntry],
         entry: _HistoryEntry,
+        **kwargs,
     ) -> dict:
         recent_history = [prior.message.model_copy(deep=True) for prior in history]
         history.append(entry)
@@ -169,6 +203,7 @@ class Reader(commands.Cog):
                 "recent_history": recent_history,
             },
             context=ReaderContext(message=message, bot_user=self.bot.user),
+            **kwargs,
         )
 
     async def _handle_result(
