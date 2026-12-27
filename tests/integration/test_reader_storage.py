@@ -1,12 +1,20 @@
 import asyncio
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import discord
+import pytest
+from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
 
+from agentic_discord_moderation_bot.cogs.reader import Reader
+from agentic_discord_moderation_bot.storage.database import open_database
 from agentic_discord_moderation_bot.storage.retention import RETENTION_MS
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
 def test_startup_recovers_interrupted_work_and_expires_messages(tmp_path, monkeypatch):
@@ -76,3 +84,89 @@ def test_startup_recovers_interrupted_work_and_expires_messages(tmp_path, monkey
 
     asyncio.run(run())
     assert clock.call_count == 2
+
+
+def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
+    def assess(messages):
+        text = messages[-1].content
+        if text == "assessment fails":
+            raise RuntimeError("assessment failed")
+        if text == "flagged message":
+            return ModerationFlag(verdict="flagged", reason="Harassment", confidence=0.9, severity=0.5)
+        return ModerationFlag(verdict="clean", confidence=0.9)
+
+    class OfflineModel(FakeMessagesListChatModel):
+        model_name: str = "offline"
+
+        def with_structured_output(self, schema, **kwargs):
+            if schema is ModerationFlag:
+                return RunnableLambda(assess)
+            return RunnableLambda(lambda _: TriageDecision(path="none", confidence=0.9))
+
+        def bind_tools(self, tools, **kwargs):
+            return self
+
+    def message(message_id, content):
+        return SimpleNamespace(
+            id=message_id, content=content, guild=SimpleNamespace(id=10),
+            channel=Mock(spec=discord.TextChannel, id=20),
+            created_at=datetime(2026, 1, 1, tzinfo=UTC), raw_mentions=[], raw_role_mentions=[],
+            author=SimpleNamespace(
+                id=30, bot=False, send=AsyncMock(),
+                timeout_for=AsyncMock(side_effect=RuntimeError("Discord refused timeout")),
+            ),
+            reply=AsyncMock(), delete=AsyncMock(),
+        )
+
+    async def run():
+        monkeypatch.setenv("TAVILY_API_KEY", "offline")
+        model = OfflineModel(responses=[
+            AIMessage(content="", tool_calls=[
+                {"name": "delete_message", "args": {}, "id": "delete-1", "type": "tool_call"},
+                {"name": "timeout_member", "args": {"minutes": 5, "reason": "Harassment"},
+                 "id": "timeout-1", "type": "tool_call"},
+            ]),
+            AIMessage(content="Done."),
+        ])
+        async with open_database(tmp_path / "reader.sqlite3") as database:
+            reader = Reader(SimpleNamespace(
+                ai=SimpleNamespace(llm=model), reader_database=database,
+                user=SimpleNamespace(id=1, name="bot", display_name="Bot"),
+            ))
+            invoked = []
+            invoke = reader.graph.ainvoke
+
+            async def check_receipt(inputs, *, context, **kwargs):
+                message_id = context.message.id
+                async with database.write_transaction() as db:
+                    assert await db.execute_fetchall(
+                        "SELECT current_text FROM messages WHERE message_id = ?", (str(message_id),),
+                    ) == [(inputs["current_message"],)]
+                invoked.append(message_id)
+                return await invoke(inputs, context=context, **kwargs)
+
+            monkeypatch.setattr(reader.graph, "ainvoke", check_receipt)
+            silent = message(1, "ordinary chat")
+            await reader.on_message(silent)
+            await reader.on_message(silent)
+            silent.reply.assert_not_awaited()
+            with pytest.raises(RuntimeError, match="assessment failed"):
+                await reader.on_message(message(2, "assessment fails"))
+            flagged = message(3, "flagged message")
+            await reader.on_message(flagged)
+            flagged.author.send.assert_awaited_once()
+            flagged.author.timeout_for.assert_awaited_once()
+            assert invoked == [1, 2, 3]
+
+            async with database.write_transaction() as db:
+                assert await db.execute_fetchall("""
+                    SELECT message_id, status, verdict FROM messages JOIN reader_runs USING (message_id)
+                    ORDER BY message_id
+                """) == [("1", "completed", "clean"), ("2", "failed", None), ("3", "completed", "flagged")]
+                assert await db.execute_fetchall("""
+                    SELECT message_id, kind, status FROM discord_actions ORDER BY kind
+                """) == [
+                    ("3", "delete", "succeeded"), ("3", "timeout", "failed"), ("3", "warning_dm", "succeeded"),
+                ]
+
+    asyncio.run(run())

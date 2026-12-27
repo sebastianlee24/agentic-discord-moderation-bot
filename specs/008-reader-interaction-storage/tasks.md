@@ -89,7 +89,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 Use one small integration module with a temporary SQLite file and deterministic doubles. Split the work into three focused scenarios in the same module.
 
 - [X] T039 Add the startup, restart recovery, and startup-only expiry scenario in `tests/integration/test_reader_storage.py` per `specs/008-reader-interaction-storage/quickstart.md`.
-- [ ] T040 Add the receipt/deduplication and decision/outcome scenario to `tests/integration/test_reader_storage.py`. Verify a silent receipt, a failed assessment, and a flagged run with mixed action results.
+- [X] T040 Add the receipt/deduplication and decision/outcome scenario to `tests/integration/test_reader_storage.py`. Verify a silent receipt, a failed assessment, and a flagged run with mixed action results.
 - [ ] T041 Add the edit/delete scenario to `tests/integration/test_reader_storage.py`. Check current text, assessed input, and the retained deletion marker.
 - [ ] T042 Run `uv run pytest tests/integration/test_reader_storage.py` and confirm startup can load the packaged `src/agentic_discord_moderation_bot/storage/schema.sql`, as described in `specs/008-reader-interaction-storage/quickstart.md`.
 
