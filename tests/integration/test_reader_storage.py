@@ -86,6 +86,49 @@ def test_startup_recovers_interrupted_work_and_expires_messages(tmp_path, monkey
     assert clock.call_count == 2
 
 
+def test_reader_updates_uncached_edits_and_marks_deletions(tmp_path, monkeypatch):
+    graph = Mock(ainvoke=AsyncMock())
+    monkeypatch.setattr("agentic_discord_moderation_bot.cogs.reader.create_graph", lambda _: graph)
+    clock = Mock(side_effect=[3_000_000, 4_000_000])
+    monkeypatch.setattr("agentic_discord_moderation_bot.cogs.reader.time_ns", clock)
+
+    async def run():
+        async with open_database(tmp_path / "reader.sqlite3") as database:
+            async with database.write_transaction() as db:
+                async with db.executescript("""
+                    INSERT INTO messages (message_id, guild_id, channel_id, author_id, created_at, current_text)
+                    VALUES ('1', '10', '20', '30', 1, 'original'),
+                           ('2', '10', '20', '30', 1, 'another message');
+                    INSERT INTO reader_runs (message_id, status, input_text)
+                    VALUES ('1', 'completed', 'original'), ('2', 'completed', 'another message');
+                """):
+                    pass
+
+            reader = Reader(SimpleNamespace(ai=SimpleNamespace(llm=object()), reader_database=database))
+            listeners = dict(reader.get_listeners())
+            event_data = {"id": "1", "guild_id": "10", "channel_id": "20"}
+            edit = discord.RawMessageUpdateEvent({
+                **event_data, "content": "edited", "edited_timestamp": "1970-01-01T00:00:00.002Z",
+            }, Mock())
+            delete = discord.RawMessageDeleteEvent(event_data)
+            bulk_delete = discord.RawBulkMessageDeleteEvent({
+                "ids": ["2", "99"], "guild_id": "10", "channel_id": "20",
+            })
+
+            await listeners["on_raw_message_edit"](edit)
+            await listeners["on_raw_message_delete"](delete)
+            await listeners["on_raw_bulk_message_delete"](bulk_delete)
+
+            async with database.write_transaction() as db:
+                assert await db.execute_fetchall("""
+                    SELECT message_id, current_text, edited_at, deleted_at, input_text
+                    FROM messages JOIN reader_runs USING (message_id) ORDER BY message_id
+                """) == [("1", "edited", 2, 3, "original"), ("2", "another message", None, 4, "another message")]
+            graph.ainvoke.assert_not_awaited()
+
+    asyncio.run(run())
+
+
 def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
     def assess(messages):
         text = messages[-1].content
