@@ -81,7 +81,7 @@ Apply the field types, keys, nullability, and status constraints cited from [dat
 - [X] T034 [US3] Add the raw edit listener in `src/agentic_discord_moderation_bot/cogs/reader.py`. Pass eligible guild edits to the writer when the payload contains text.
 - [X] T035 [US3] Implement a shared deletion writer for single and bulk IDs in `src/agentic_discord_moderation_bot/storage/messages.py` using data-model.md `messages.deleted_at`. Mark retained guild rows without removing them or creating new receipts.
 - [X] T036 [US3] Add raw single and bulk deletion listeners in `src/agentic_discord_moderation_bot/cogs/reader.py`. Route both through the deletion writer.
-- [ ] T037 [US3] Implement the 90-day cleanup transaction in `src/agentic_discord_moderation_bot/storage/retention.py`. Apply the cutoff to data-model.md `messages.created_at`, delete expired rows with their dependents, and redact expired prior-message entries in surviving `reader_runs.context_json` as specified in data-model.md.
+- [X] T037 [US3] Implement the 90-day cleanup transaction in `src/agentic_discord_moderation_bot/storage/retention.py`. Apply the cutoff to data-model.md `messages.created_at`, delete expired rows with their dependents, and redact expired prior-message entries in surviving `reader_runs.context_json` as specified in data-model.md.
 - [ ] T038 [US3] Invoke cleanup once per process startup before Reader capture in `src/agentic_discord_moderation_bot/bot.py`. Records that cross the cutoff during operation remain until the next startup.
 
 ## Phase 6 — Testing and Final Verification
