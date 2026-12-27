@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from collections import defaultdict, deque
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -19,7 +19,11 @@ from agentic_discord_moderation_bot.cogs.tool_events import TOOL_ARGUMENTS, Tool
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 from agentic_discord_moderation_bot.graphs.reader import create_graph
 from agentic_discord_moderation_bot.storage.actions import finish_action, prepare_action, start_action
-from agentic_discord_moderation_bot.storage.messages import record_receipt, update_message_text
+from agentic_discord_moderation_bot.storage.messages import (
+    mark_messages_deleted,
+    record_receipt,
+    update_message_text,
+)
 from agentic_discord_moderation_bot.storage.runs import (
     finish_run,
     save_input_snapshot,
@@ -229,6 +233,25 @@ class Reader(commands.Cog):
             guild_id=guild_id,
             edited_at=round(edited_at.timestamp() * 1_000),
             content=content,
+        )
+
+    @commands.Cog.listener()
+    async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent) -> None:
+        await self._record_deletions(payload.guild_id, (payload.message_id,))
+
+    @commands.Cog.listener()
+    async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent) -> None:
+        await self._record_deletions(payload.guild_id, payload.message_ids)
+
+    async def _record_deletions(self, guild_id: int | None, message_ids: Iterable[int]) -> None:
+        if guild_id is None:
+            return
+
+        await mark_messages_deleted(
+            self.bot.reader_database,
+            message_ids=message_ids,
+            guild_id=guild_id,
+            deleted_at=time_ns() // 1_000_000,
         )
 
     async def _process_stored_message(self, message: discord.Message, entry: _HistoryEntry) -> None:
