@@ -26,4 +26,4 @@ def create_moderation_graph(llm: BaseChatModel) -> CompiledStateGraph:
     builder.add_node("handle_violation", handle_violation)
     builder.add_edge(START, "handle_violation")
     builder.add_edge("handle_violation", END)
-    return builder.compile(checkpointer=False)
+    return builder.compile()

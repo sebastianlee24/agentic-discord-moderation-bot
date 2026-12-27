@@ -174,7 +174,7 @@ class Reader(commands.Cog):
         self.bot = bot
         self.graph = create_graph(bot.ai.llm)
         self._conversations: defaultdict[int, _ChannelConversation] = defaultdict(_ChannelConversation)
-        print(self.graph.get_graph().draw_mermaid())
+        print(self.graph.get_graph(xray=1).draw_mermaid())
 
     def _accepts_message(self, message: discord.Message) -> bool:
         return (

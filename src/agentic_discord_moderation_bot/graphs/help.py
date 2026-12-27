@@ -75,4 +75,4 @@ def create_help_graph(llm: BaseChatModel) -> CompiledStateGraph:
     builder.add_edge("analyze_question", "synthesize_response")
     builder.add_edge("synthesize_response", END)
 
-    return builder.compile(checkpointer=False)
+    return builder.compile()
