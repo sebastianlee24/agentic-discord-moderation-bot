@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase
 
 
@@ -56,5 +58,29 @@ async def update_message_text(
               AND (edited_at IS NULL OR edited_at < ?)
             """,
             (content, edited_at, str(message_id), str(guild_id), edited_at),
+        ):
+            pass
+
+
+async def mark_messages_deleted(
+    database: ReaderDatabase,
+    *,
+    message_ids: Iterable[int],
+    guild_id: int,
+    deleted_at: int,
+) -> None:
+    """Mark tracked guild messages deleted, preserving the first deletion timestamp."""
+    guild_key = str(guild_id)
+    rows = [(deleted_at, str(message_id), guild_key) for message_id in message_ids]
+    if not rows:
+        return
+
+    async with database.write_transaction() as connection:
+        async with connection.executemany(
+            """
+            UPDATE messages SET deleted_at = ?
+            WHERE message_id = ? AND guild_id = ? AND deleted_at IS NULL
+            """,
+            rows,
         ):
             pass
