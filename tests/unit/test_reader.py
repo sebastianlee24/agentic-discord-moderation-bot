@@ -2,6 +2,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+import discord
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -24,7 +25,7 @@ def make_message(content, channel_id):
     return SimpleNamespace(
         id=456,
         author=SimpleNamespace(id=2, bot=False),
-        channel=SimpleNamespace(id=channel_id),
+        channel=Mock(spec=discord.TextChannel, id=channel_id),
         content=content,
         reply=AsyncMock(),
     )
@@ -41,14 +42,24 @@ def test_bot_messages_are_ignored(reader, message, self_authored):
         reader.bot.user if self_authored else SimpleNamespace(id=3, bot=True)
     )
 
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
+
+    reader.graph.ainvoke.assert_not_awaited()
+    message.reply.assert_not_awaited()
+
+
+@pytest.mark.parametrize("channel_type", [discord.DMChannel, discord.GroupChannel, discord.Thread])
+def test_non_text_channels_are_ignored(reader, message, channel_type):
+    message.channel = Mock(spec=channel_type, id=123)
+
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     reader.graph.ainvoke.assert_not_awaited()
     message.reply.assert_not_awaited()
 
 
 def test_human_message_invokes_graph_once(reader, message):
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     context = reader.graph.ainvoke.await_args.kwargs["context"]
     assert context.message is message
@@ -62,10 +73,10 @@ def test_human_message_invokes_graph_once(reader, message):
 
 def test_reader_keeps_last_twenty_prior_messages_per_channel(reader):
     async def run():
-        await reader.on_message(make_message("Other channel", 456))
+        await reader.test_entrypoint_on_message(make_message("Other channel", 456))
         for index in range(41):
-            await reader.on_message(make_message(f"Message {index}", 123))
-        await reader.on_message(make_message("Other channel follow-up", 456))
+            await reader.test_entrypoint_on_message(make_message(f"Message {index}", 123))
+        await reader.test_entrypoint_on_message(make_message("Other channel follow-up", 456))
 
     asyncio.run(run())
 
@@ -98,15 +109,15 @@ def test_same_channel_turn_waits_for_reply_delivery(reader):
 
         async def process_second():
             second_started.set()
-            await reader.on_message(second)
+            await reader.test_entrypoint_on_message(second)
 
         first.reply.side_effect = deliver
         async with asyncio.TaskGroup() as tasks:
-            tasks.create_task(reader.on_message(first))
+            tasks.create_task(reader.test_entrypoint_on_message(first))
             await delivery_started.wait()
             tasks.create_task(process_second())
             await second_started.wait()
-            await reader.on_message(other)
+            await reader.test_entrypoint_on_message(other)
             assert reader.graph.ainvoke.await_count == 2
             assert reader.graph.ainvoke.await_args.args[0] == {
                 "current_message": other.content, "recent_history": [],
@@ -124,7 +135,7 @@ def test_same_channel_turn_waits_for_reply_delivery(reader):
 def test_reader_sends_one_reply(reader, message):
     reader.graph.ainvoke.return_value = {"response": "Hello there!"}
 
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     message.reply.assert_awaited_once_with("Hello there!")
 
@@ -133,7 +144,7 @@ def test_reader_sends_one_reply(reader, message):
 def test_reader_stays_silent_without_response(reader, message, response):
     reader.graph.ainvoke.return_value = {"response": response}
 
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     message.reply.assert_not_awaited()
 
@@ -142,7 +153,7 @@ def test_graph_failure_propagates_without_reply(reader, message):
     reader.graph.ainvoke.side_effect = RuntimeError("graph failed")
 
     with pytest.raises(RuntimeError, match="graph failed"):
-        asyncio.run(reader.on_message(message))
+        asyncio.run(reader.test_entrypoint_on_message(message))
 
     message.reply.assert_not_awaited()
 
@@ -152,7 +163,7 @@ def test_reply_delivery_failure_propagates(reader, message):
     message.reply.side_effect = RuntimeError("delivery failed")
 
     with pytest.raises(RuntimeError, match="delivery failed"):
-        asyncio.run(reader.on_message(message))
+        asyncio.run(reader.test_entrypoint_on_message(message))
 
     message.reply.assert_awaited_once_with("Hello there!")
 
@@ -167,7 +178,7 @@ def test_flagged_outcome_never_posts_a_public_reply(reader, message):
         ),
     }
 
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     message.reply.assert_not_awaited()
 
@@ -181,7 +192,7 @@ def test_reader_reports_moderation_failures(reader, message, caplog):
         ),
     }
 
-    asyncio.run(reader.on_message(message))
+    asyncio.run(reader.test_entrypoint_on_message(message))
 
     assert "message 456: agent=timed_out deletion=unknown dm=failed" in caplog.text
     message.reply.assert_not_awaited()

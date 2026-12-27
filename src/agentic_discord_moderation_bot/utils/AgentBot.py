@@ -1,13 +1,32 @@
-import discord
-from typing import List
+import logging
+from contextlib import AsyncExitStack
+from pathlib import Path
+from time import time_ns
 
+import discord
+
+from agentic_discord_moderation_bot.storage.database import ReaderDatabase, open_database
+from agentic_discord_moderation_bot.storage.recovery import recover_interrupted_work
+from agentic_discord_moderation_bot.storage.retention import expire_old_messages
 from agentic_discord_moderation_bot.utils.aiservices import AIService
+
+logger = logging.getLogger(__name__)
 
 
 class AgentBot(discord.Bot):
-    def __init__(self, cogs: List[str] = None, ai: AIService = None, *args, **kwargs):
+    reader_database: ReaderDatabase
+
+    def __init__(
+        self,
+        cogs: list[str] | None = None,
+        ai: AIService | None = None,
+        *args,
+        reader_db_path: Path,
+        **kwargs,
+    ):
         self.init_cogs = cogs or []
         self.ai = ai or AIService()
+        self._reader_db_path = reader_db_path
         super().__init__(*args, **kwargs)
 
         for cog in self.init_cogs:
@@ -16,6 +35,23 @@ class AgentBot(discord.Bot):
                 print(f"Loaded cog: {cog}")
             except Exception as e:
                 print(f"Failed to load cog {cog}: {e}")
+
+    async def start(self, token: str, *, reconnect: bool = True) -> None:
+        async with AsyncExitStack() as stack:
+            try:
+                path = self._reader_db_path.expanduser().resolve()
+                database = await stack.enter_async_context(open_database(path))
+                await recover_interrupted_work(database)
+                await expire_old_messages(database, now_ms=time_ns() // 1_000_000)
+            except Exception:
+                logger.exception("Could not initialize Reader database at %s", self._reader_db_path)
+                raise
+
+            self.reader_database = database
+            try:
+                await super().start(token, reconnect=reconnect)
+            finally:
+                del self.reader_database
 
     async def on_ready(self):
         print(f"{self.user} has connected to Discord!")

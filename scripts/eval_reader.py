@@ -7,7 +7,9 @@ import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+import discord
 from dotenv import load_dotenv
 from langchain_core.callbacks import BaseCallbackHandler
 
@@ -176,7 +178,7 @@ async def run_cases(cases, model=None):
 
     results = []
     for channel_id, case in enumerate(cases, start=1):
-        channel = SimpleNamespace(id=channel_id)
+        channel = Mock(spec=discord.TextChannel, id=channel_id)
         for index, turn in enumerate(case["messages"], start=1):
             trace = RouteTrace()
             replies = []
@@ -198,7 +200,7 @@ async def run_cases(cases, model=None):
             if error is None:
                 try:
                     reader.graph = graph.with_config(callbacks=[trace])
-                    await reader.on_message(message)
+                    await reader.test_entrypoint_on_message(message)
                 except Exception as exc:
                     error = f"{type(exc).__name__}: {exc}"
 
