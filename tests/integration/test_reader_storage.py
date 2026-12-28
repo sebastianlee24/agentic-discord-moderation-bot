@@ -135,7 +135,7 @@ def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
         if text == "assessment fails":
             raise RuntimeError("assessment failed")
         if text == "flagged message":
-            return ModerationFlag(verdict="flagged", reason="Harassment", confidence=0.9, severity=0.5)
+            return ModerationFlag(verdict="flagged", reason="Harassment", confidence=0.9)
         return ModerationFlag(verdict="clean", confidence=0.9)
 
     class OfflineModel(FakeMessagesListChatModel):

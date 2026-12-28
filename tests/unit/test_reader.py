@@ -172,7 +172,7 @@ def test_flagged_outcome_never_posts_a_public_reply(reader, message):
     reader.graph.ainvoke.return_value = {
         "response": "This is a private warning.",
         "moderation_outcome": ModerationOutcome(
-            verdict=ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.9, severity=0.5),
+            verdict=ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.9),
             agent_status="completed", deletion_started=True,
             deletion_status="deleted", dm_status="delivered",
         ),
@@ -186,7 +186,7 @@ def test_flagged_outcome_never_posts_a_public_reply(reader, message):
 def test_reader_reports_moderation_failures(reader, message, caplog):
     reader.graph.ainvoke.return_value = {
         "moderation_outcome": ModerationOutcome(
-            verdict=ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.9, severity=0.5),
+            verdict=ModerationFlag(verdict="flagged", reason="Harassment.", confidence=0.9),
             agent_status="timed_out", deletion_started=True,
             deletion_status="unknown", dm_status="failed",
         ),

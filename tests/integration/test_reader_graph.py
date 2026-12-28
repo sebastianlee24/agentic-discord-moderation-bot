@@ -12,6 +12,7 @@ from pydantic import Field
 
 from agentic_discord_moderation_bot.cogs.reader import Reader
 from agentic_discord_moderation_bot.graphs import help as help_module
+from agentic_discord_moderation_bot.graphs import moderation as moderation_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
@@ -148,18 +149,22 @@ class FakeModerationModel(FakeReaderModel):
                 verdict="flagged" if messages[-1].content.startswith("Flagged") else "clean",
                 reason="Harassment." if messages[-1].content.startswith("Flagged") else None,
                 confidence=0.9,
-                severity=0.5 if messages[-1].content.startswith("Flagged") else None,
             ))
         return super().with_structured_output(schema, **kwargs)
 
 
-def make_moderation_reader(monkeypatch, responses):
+def make_moderation_reader(monkeypatch, responses, assessor=None):
     @tool
     def search(query: str) -> str:
         """Search for public information."""
         return "No results."
 
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
+    if assessor is None:
+        assessor = RunnableLambda(
+            lambda _: {"structured_response": {"result": "confirmed", "score": 0.5, "rationale": "Harassment."}},
+        )
+    monkeypatch.setattr(moderation_module, "create_severity_agent", lambda _: assessor)
     model = FakeModerationModel(responses=responses)
     reader = Reader(SimpleNamespace(
         user=SimpleNamespace(id=1, name="bot", display_name="Bot", bot=True),
@@ -230,6 +235,7 @@ def test_agent_omitting_tool_uses_fallback_and_next_clean_message_is_silent(monk
     assert first["moderation_outcome"].agent_status == "failed"
     assert first["moderation_outcome"].deletion_status == "deleted"
     assert "moderation_outcome" not in second
+    assert "severity_assessment" not in second
     assert "agent_work" not in second
     assert second["recent_history"] == [HumanMessage(content=message.content)]
 
@@ -254,3 +260,36 @@ def test_in_flight_deletion_timeout_is_not_retried(monkeypatch):
     assert result["moderation_outcome"].deletion_status == "unknown"
     assert result["moderation_outcome"].agent_status == "timed_out"
     assert "agent_work" not in result
+
+
+@pytest.mark.parametrize(("assessment", "question"), [("clean", True), ("clean", False), ("failed", True)])
+def test_reader_bypasses_enforcement_after_clean_or_failed_assessment(
+    monkeypatch, fake_structured_model, assessment, question,
+):
+    if assessment == "clean":
+        fake_structured_model.result = {
+            "structured_response": {"result": "clean", "score": None, "rationale": "Quoted to report abuse."},
+        }
+    else:
+        fake_structured_model.result = {}
+    expects_reply = assessment == "clean" and question
+    responses = [AIMessage(content="Draft."), AIMessage(content="Answer.")] if expects_reply else []
+    reader, message = make_moderation_reader(monkeypatch, responses, assessor=fake_structured_model)
+    if not question:
+        message.content = "Flagged remark."
+
+    results = capture_graph_results(monkeypatch, reader)
+    asyncio.run(reader.test_entrypoint_on_message(message))
+
+    result, = results
+    assert result["moderation_flag"].verdict == "flagged"
+    assert result["severity_assessment"].result == assessment
+    assert ("triage_result" in result) == (assessment == "clean")
+    assert "moderation_outcome" not in result
+    assert len(fake_structured_model.calls) == 1
+    message.delete.assert_not_awaited()
+    message.author.send.assert_not_awaited()
+    if expects_reply:
+        message.reply.assert_awaited_once_with("Answer.")
+    else:
+        message.reply.assert_not_awaited()

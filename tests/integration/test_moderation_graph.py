@@ -5,7 +5,8 @@ from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.runnables import RunnableLambda
 
 from agentic_discord_moderation_bot.graphs import help as help_module
 from agentic_discord_moderation_bot.graphs import moderation as moderation_module
@@ -34,7 +35,7 @@ class FakeGraphModel:
         self.moderation = MappingStructuredModel(
             {
                 case["flagged_message"]: ModerationFlag(
-                    verdict="flagged", reason="Conduct violation.", confidence=0.9, severity=0.5
+                    verdict="flagged", reason="Conduct violation.", confidence=0.9
                 ),
                 case["clean_message"]: ModerationFlag(verdict="clean", confidence=0.9),
             }
@@ -65,7 +66,7 @@ def disable_question_agent(monkeypatch):
     async def unused_question_agent(state: dict) -> dict:
         raise AssertionError("question agent should not run")
 
-    async def fake_moderation(agent, message, outcome, *, agent_work=None):
+    async def fake_moderation(agent, message, outcome, *, severity_score, agent_work=None):
         outcome.agent_status = "completed"
         outcome.deletion_started = True
         outcome.deletion_status = "deleted"
@@ -75,6 +76,9 @@ def disable_question_agent(monkeypatch):
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: unused_question_agent)
     monkeypatch.setattr(moderation_module, "handle_moderation", fake_moderation)
+    monkeypatch.setattr(moderation_module, "create_severity_agent", lambda _: RunnableLambda(
+        lambda _: {"structured_response": {"result": "confirmed", "score": 0.5, "rationale": "Conduct violation."}},
+    ))
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
@@ -133,11 +137,11 @@ def test_moderation_failure_stops_compiled_graph(disable_question_agent, fake_st
 def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
     case = CASES[0]
     llm = FakeGraphModel(case)
-    llm.moderation.results[case["flagged_message"]] = {
-        "verdict": "flagged", "reason": "Harassment.", "confidence": 0.9,
-        "severity": 0.7,
-    }
+    assessor = SimpleNamespace(ainvoke=AsyncMock(return_value={
+        "structured_response": {"result": "confirmed", "score": 0, "rationale": "Minor targeted insult."},
+    }))
     agent = SimpleNamespace(ainvoke=AsyncMock(return_value={}))
+    monkeypatch.setattr(moderation_module, "create_severity_agent", lambda _: assessor)
     monkeypatch.setattr(moderation_module, "create_moderation_agent", lambda model: agent)
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: object())
     monkeypatch.setattr(help_module, "create_agent", lambda *args, **kwargs: lambda state: {})
@@ -147,11 +151,15 @@ def test_severity_reaches_agent_and_flagged_message_is_handled(monkeypatch):
     )
     app = graph_module.create_graph(llm)
     result = asyncio.run(app.ainvoke(
-        {"current_message": message.content, "recent_history": []},
+        {"current_message": message.content, "recent_history": [HumanMessage(content="Earlier context.")]},
         context=ReaderContext(message=message, bot_user=SimpleNamespace(id=1, name="bot", display_name="Bot")),
     ))
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
     agent_input = json.loads(agent.ainvoke.await_args.args[0]["messages"][0].content)
-    assert agent_input["verdict"]["severity"] == 0.7
-    assert result["moderation_outcome"].verdict.severity == 0.7
+    assert agent_input["severity_score"] == 0
+    assert agent_input["verdict"] == result["moderation_flag"].model_dump()
+    assert result["severity_assessment"].score == 0
+    evidence = json.loads(assessor.ainvoke.await_args.args[0]["messages"][0].content)
+    assert evidence["recent_history"] == [{"role": "human", "content": "Earlier context."}]
+    assert [item.content for item in llm.moderation.calls[0][1:]] == [message.content]

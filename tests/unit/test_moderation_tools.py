@@ -14,7 +14,7 @@ from agentic_discord_moderation_bot.utils.moderation_tools import delete_current
 @pytest.fixture
 def flagged_outcome():
     return ModerationOutcome(verdict=ModerationFlag(
-        verdict="flagged", reason="Harassment.", confidence=0.9, severity=0.5,
+        verdict="flagged", reason="Harassment.", confidence=0.9,
     ))
 
 
@@ -116,14 +116,10 @@ def test_timeout_rejects_invalid_request(timeout_message, flagged_outcome, minut
     timeout_message.author.timeout_for.assert_not_awaited()
 
 
-@pytest.mark.parametrize("verdict", ["clean", "missing_severity", "invalid_severity"])
-def test_timeout_requires_valid_flagged_verdict(timeout_message, flagged_outcome, verdict):
-    if verdict == "clean":
-        flagged_outcome.verdict = ModerationFlag(verdict="clean", confidence=0.9)
-    else:
-        flagged_outcome.verdict.severity = None if verdict == "missing_severity" else 2.0
+def test_timeout_requires_flagged_verdict(timeout_message, flagged_outcome):
+    flagged_outcome.verdict = ModerationFlag(verdict="clean", confidence=0.9)
 
-    with pytest.raises((ValueError, PermissionError)):
+    with pytest.raises(PermissionError):
         asyncio.run(moderation_tools.timeout_current_author(
             timeout_message, flagged_outcome, 1, "Harassment."
         ))
