@@ -1,7 +1,7 @@
 import json
 
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
+from agentic_discord_moderation_bot.utils.model import ModerationFlag, SeverityAssessment, TriageDecision
 
 
 async def start_run(
@@ -63,17 +63,27 @@ async def save_input_snapshot(
 
 async def save_moderation_verdict(
     database: ReaderDatabase, message_id: int, verdict: ModerationFlag,
+    *, assessment: SeverityAssessment | None = None,
 ) -> None:
-    """Save the validated moderation decision for a running workflow."""
+    """Save the preliminary verdict and any assessment for a running workflow."""
+    severity_score = None
+    graph_outputs_json = None
+    if assessment is not None:
+        severity_score = assessment.score
+        graph_outputs_json = json.dumps(
+            {"severity_assessment": assessment.model_dump(mode="json")}, ensure_ascii=False,
+        )
+
     await _update_run(
         database,
         message_id,
         """
         UPDATE reader_runs
-        SET verdict = ?, moderation_reason = ?, moderation_confidence = ?, moderation_severity = ?
+        SET verdict = ?, moderation_reason = ?, moderation_confidence = ?, moderation_severity = ?,
+            graph_outputs_json = ?
         WHERE message_id = ? AND status = 'running'
     """,
-        (verdict.verdict, verdict.reason, verdict.confidence, verdict.severity),
+        (verdict.verdict, verdict.reason, verdict.confidence, severity_score, graph_outputs_json),
     )
 
 
