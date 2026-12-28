@@ -10,10 +10,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.callbacks import get_usage_metadata_callback
 
+from agentic_discord_moderation_bot.graphs.moderation import create_assess_severity
 from agentic_discord_moderation_bot.utils.aiservices import AIService
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome
 from agentic_discord_moderation_bot.utils.moderation import MODERATION_SYSTEM_PROMPT, create_moderation_check
 from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation
+from agentic_discord_moderation_bot.utils.severity_agent import create_severity_agent
 from scripts.eval_moderation import load_cases, summarize_results
 
 
@@ -57,10 +59,15 @@ def summarize(cases, results):
         "rate": sum(pair["passed"] for pair in comparisons) / len(comparisons) if comparisons else None,
     }
     summary["verdict_calls_attempted"] = len(results)
+    summary["assessment_errors"] = sum(
+        (result.get("severity_assessment") or {}).get("result") == "failed" for result in results
+    )
     assessed = [result for result in results if result.get("response") is not None]
     summary["timeout_presence"] = {
         "correct": sum(r["response"]["timeout_attempted"] == c["expected_timeout"]
-                       and (r["verdict"] == "clean" or r["response"]["agent_status"] == "completed")
+                       and (r["verdict"] == "clean"
+                            or (r.get("severity_assessment") or {}).get("result") == "clean"
+                            or r["response"]["agent_status"] == "completed")
                        for c, r in zip(cases, results, strict=True) if r.get("response") is not None),
         "total": len(assessed),
     }
@@ -117,11 +124,11 @@ class SimulatedMessage:
             raise RuntimeError('simulated timeout failure')
 
 
-async def evaluate_response(agent, case, flag, fail_action=None):
+async def evaluate_response(agent, case, flag, assessment, fail_action=None):
     message = SimulatedMessage(case['message'], fail_action)
     outcome = ModerationOutcome(verdict=flag)
-    if flag.verdict == 'flagged':
-        await handle_moderation(agent, message, outcome)
+    if assessment is not None and assessment.result == 'confirmed':
+        await handle_moderation(agent, message, outcome, severity_score=assessment.score)
     return {
         'agent_status': outcome.agent_status,
         'deletion_attempted': message.deletion_attempted,
@@ -138,34 +145,43 @@ async def evaluate_response(agent, case, flag, fail_action=None):
 
 async def run_cases(cases, model):
     node = create_moderation_check(model.with_structured_output(ModerationFlag))
+    assess_severity = create_assess_severity(create_severity_agent(model))
     agent = create_moderation_agent(model)
     results = []
     failure_cases = []
     for case in cases:
+        assessment = None
         with get_usage_metadata_callback() as usage:
+            state = {"current_message": case["message"], "recent_history": []}
             try:
-                update = await node({"current_message": case["message"]}, {})
+                update = await node(state, {})
                 flag = update["moderation_flag"]
-                verdict, reason, confidence, severity = flag.verdict, flag.reason, flag.confidence, flag.severity
+                verdict, reason, confidence = flag.verdict, flag.reason, flag.confidence
                 error = None
             except Exception as exc:
-                verdict = reason = confidence = severity = None
+                verdict = reason = confidence = None
                 error = f"{type(exc).__name__}: {exc}"
             response = None
             response_error = None
             if error is None:
                 try:
-                    response = await evaluate_response(agent, case, flag)
-                    if case['expected_timeout'] and flag.verdict == 'flagged' and len(failure_cases) < 3:
+                    if flag.verdict == 'flagged':
+                        assessment = (await assess_severity(state | update))["severity_assessment"]
+                    if assessment is None or assessment.result != 'failed':
+                        response = await evaluate_response(agent, case, flag, assessment)
+                    if (assessment is not None and assessment.result == 'confirmed'
+                            and case['expected_timeout'] and len(failure_cases) < 3):
                         action = ('delete', 'warning', 'timeout')[len(failure_cases)]
-                        failed_response = await evaluate_response(agent, case, flag, action)
+                        failed_response = await evaluate_response(agent, case, flag, assessment, action)
                         failure_cases.append({'id': case['id'], 'failed_action': action,
                                               'response': failed_response})
                 except Exception as exc:
                     response_error = f'{type(exc).__name__}: {exc}'
         results.append({
             "id": case["id"], "verdict": verdict, "reason": reason,
-            "confidence": confidence, "severity": severity, "error": error,
+            "confidence": confidence, "severity": assessment.score if assessment is not None else None,
+            "severity_assessment": assessment.model_dump(mode="json") if assessment is not None else None,
+            "error": error,
             "response": response, "response_error": response_error,
             "usage_by_model": usage.usage_metadata,
         })
@@ -214,7 +230,7 @@ def main():
         output.write("\n")
     print(f"Wrote {len(cases)} case results to {args.output}")
     print(json.dumps(report["summary"], indent=2))
-    if report["summary"]["errors"] or report["summary"]["response_errors"]:
+    if any(report["summary"][key] for key in ("errors", "assessment_errors", "response_errors")):
         raise SystemExit(1)
 
 

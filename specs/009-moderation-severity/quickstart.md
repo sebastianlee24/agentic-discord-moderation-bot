@@ -12,7 +12,7 @@ Run the existing model eval with the project's configured credentials and simula
 
 ```powershell
 $report = "evals/results/moderation_009_$([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
-.venv/Scripts/python.exe scripts/eval_moderation_006.py --cases evals/moderation_006.json --output $report
+.venv/Scripts/python.exe -m scripts.eval_moderation_006 --cases evals/moderation_006.json --output $report
 ```
 
 Compare case IDs and existing severity and response metrics with the baseline. Check at least 10 reviewed severity pairs against the 80% ordering target and review successful rationales against the 90% grounding target in the spec.

@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from agentic_discord_moderation_bot.cogs.reader import Reader
+from agentic_discord_moderation_bot.graphs import moderation as moderation_module
 from agentic_discord_moderation_bot.storage.database import open_database
 from agentic_discord_moderation_bot.storage.retention import RETENTION_MS
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
@@ -130,21 +131,27 @@ def test_reader_updates_uncached_edits_and_marks_deletions(tmp_path, monkeypatch
 
 
 def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
-    def assess(messages):
+    def check_moderation(messages):
         text = messages[-1].content
-        if text == "assessment fails":
-            raise RuntimeError("assessment failed")
-        if text == "flagged message":
+        if text in ("flagged message", "quoted insult"):
             return ModerationFlag(verdict="flagged", reason="Harassment", confidence=0.9)
         return ModerationFlag(verdict="clean", confidence=0.9)
+
+    def triage(messages):
+        if messages[-1].content == "quoted insult":
+            raise RuntimeError("triage failed")
+        return TriageDecision(path="none", confidence=0.9)
+
+    confirmed = {"result": "confirmed", "score": 0.5, "rationale": "A targeted insult."}
+    cleared = {"result": "clean", "score": None, "rationale": "Quoted to report abuse."}
 
     class OfflineModel(FakeMessagesListChatModel):
         model_name: str = "offline"
 
         def with_structured_output(self, schema, **kwargs):
             if schema is ModerationFlag:
-                return RunnableLambda(assess)
-            return RunnableLambda(lambda _: TriageDecision(path="none", confidence=0.9))
+                return RunnableLambda(check_moderation)
+            return RunnableLambda(triage)
 
         def bind_tools(self, tools, **kwargs):
             return self
@@ -163,6 +170,10 @@ def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
 
     async def run():
         monkeypatch.setenv("TAVILY_API_KEY", "offline")
+        assessments = iter([cleared, confirmed])
+        monkeypatch.setattr(moderation_module, "create_severity_agent", lambda _: RunnableLambda(
+            lambda _: {"structured_response": next(assessments)},
+        ))
         model = OfflineModel(responses=[
             AIMessage(content="", tool_calls=[
                 {"name": "delete_message", "args": {}, "id": "delete-1", "type": "tool_call"},
@@ -171,7 +182,21 @@ def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
             ]),
             AIMessage(content="Done."),
         ])
-        async with open_database(tmp_path / "reader.sqlite3") as database:
+        path = tmp_path / "reader.sqlite3"
+        async with open_database(path) as database:
+            async with database.write_transaction() as db:
+                # Reverse the additive schema change to seed a v2 run.
+                async with db.executescript("""
+                    ALTER TABLE reader_runs DROP COLUMN graph_outputs_json;
+                    PRAGMA user_version = 2;
+                    INSERT INTO messages (message_id, guild_id, channel_id, author_id, created_at, current_text)
+                    VALUES ('0', '10', '20', '30', 0, 'historical message');
+                    INSERT INTO reader_runs (message_id, status, verdict, moderation_severity)
+                    VALUES ('0', 'completed', 'flagged', 0.7);
+                """):
+                    pass
+
+        async with open_database(path) as database:
             reader = Reader(SimpleNamespace(
                 ai=SimpleNamespace(llm=model), reader_database=database,
                 user=SimpleNamespace(id=1, name="bot", display_name="Bot"),
@@ -193,8 +218,11 @@ def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
             await reader.on_message(silent)
             await reader.on_message(silent)
             silent.reply.assert_not_awaited()
-            with pytest.raises(RuntimeError, match="assessment failed"):
-                await reader.on_message(message(2, "assessment fails"))
+            quoted = message(2, "quoted insult")
+            with pytest.raises(RuntimeError, match="triage failed"):
+                await reader.on_message(quoted)
+            quoted.delete.assert_not_awaited()
+            quoted.author.send.assert_not_awaited()
             flagged = message(3, "flagged message")
             await reader.on_message(flagged)
             flagged.author.send.assert_awaited_once()
@@ -202,10 +230,19 @@ def test_reader_stores_receipts_and_moderation_outcomes(tmp_path, monkeypatch):
             assert invoked == [1, 2, 3]
 
             async with database.write_transaction() as db:
-                assert await db.execute_fetchall("""
-                    SELECT message_id, status, verdict FROM messages JOIN reader_runs USING (message_id)
+                rows = await db.execute_fetchall("""
+                    SELECT message_id, status, verdict, moderation_severity, graph_outputs_json FROM reader_runs
                     ORDER BY message_id
-                """) == [("1", "completed", "clean"), ("2", "failed", None), ("3", "completed", "flagged")]
+                """)
+                assert rows[:2] == [
+                    ("0", "completed", "flagged", 0.7, None),
+                    ("1", "completed", "clean", None, None),
+                ]
+                override_row, confirmed_row = rows[2:]
+                assert override_row[:4] == ("2", "failed", "flagged", None)
+                assert confirmed_row[:4] == ("3", "completed", "flagged", 0.5)
+                assert json.loads(override_row[4]) == {"severity_assessment": cleared | {"failure_code": None}}
+                assert json.loads(confirmed_row[4]) == {"severity_assessment": confirmed | {"failure_code": None}}
                 assert await db.execute_fetchall("""
                     SELECT message_id, kind, status FROM discord_actions ORDER BY kind
                 """) == [

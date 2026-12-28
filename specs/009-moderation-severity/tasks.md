@@ -54,9 +54,9 @@ Use the current Python environment, dependencies, and test layout. Project setup
 
 ### Basic functionality checks
 
-- [ ] T012 [US1] Update the affected fixtures and assertions for the verdict and score handoff in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/unit/test_moderation_agent.py`. Extend existing coverage in `tests/integration/test_moderation_graph.py`, `tests/integration/test_reader_graph.py`, and `tests/integration/test_reader_storage.py` for confirmation, clean override with a reply or silence, failure without enforcement, and verdict/assessment persistence after upgrade. Update any remaining callers' fixtures that supplied the old verdict score.
+- [X] T012 [US1] Update the affected fixtures and assertions for the verdict and score handoff in `tests/unit/test_moderation_flag.py`, `tests/unit/test_moderation_node.py`, and `tests/unit/test_moderation_agent.py`. Extend existing coverage in `tests/integration/test_moderation_graph.py`, `tests/integration/test_reader_graph.py`, and `tests/integration/test_reader_storage.py` for confirmation, clean override with a reply or silence, failure without enforcement, and verdict/assessment persistence after upgrade. Update any remaining callers' fixtures that supplied the old verdict score.
 
-- [ ] T013 [US1] Adapt the existing `scripts/eval_moderation_006.py` runner and its affected assertions in `tests/unit/test_moderation_006_eval.py`. Use the production assessment for the score and rationale, preserve the original verdict in results, and gate simulated enforcement on confirmation. Keep `evals/moderation_006.json` and the existing severity comparisons and simulated actions.
+- [X] T013 [US1] Adapt the existing `scripts/eval_moderation_006.py` runner and its affected assertions in `tests/unit/test_moderation_006_eval.py`. Use the production assessment for the score and rationale, preserve the original verdict in results, and gate simulated enforcement on confirmation. Keep `evals/moderation_006.json` and the existing severity comparisons and simulated actions.
 
 ## Final phase — Validation
 
