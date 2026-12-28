@@ -60,7 +60,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 
 ## Final phase — Validation
 
-- [ ] T014 Run the focused checks and the existing simulated-action eval in `specs/009-moderation-severity/quickstart.md`. Record the comparison by case ID in the existing eval report directory and review ordering and rationale against the spec.
+- [X] T014 Run the focused checks and the existing simulated-action eval in `specs/009-moderation-severity/quickstart.md`. Record the comparison by case ID in the existing eval report directory and review ordering and rationale against the spec.
 
 ## Dependencies & Execution Order
 
