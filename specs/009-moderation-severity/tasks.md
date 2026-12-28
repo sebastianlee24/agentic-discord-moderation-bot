@@ -32,7 +32,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 
 #### Spec 001 — Preliminary verdict
 
-- [ ] T005 [P] [US1] Remove severity and its validation from `ModerationFlag` in `src/agentic_discord_moderation_bot/utils/model.py` and remove severity and punishment instructions from `moderation_check` in `src/agentic_discord_moderation_bot/utils/moderation.py`. Retain the current-message input and the preliminary fields in [data-model.md](data-model.md#preliminary-verdict) for `ModerationFlag.verdict`, `ModerationFlag.confidence`, and `ModerationFlag.reason`.
+- [X] T005 [P] [US1] Remove severity and its validation from `ModerationFlag` in `src/agentic_discord_moderation_bot/utils/model.py` and remove severity and punishment instructions from `moderation_check` in `src/agentic_discord_moderation_bot/utils/moderation.py`. Retain the current-message input and the preliminary fields in [data-model.md](data-model.md#preliminary-verdict) for `ModerationFlag.verdict`, `ModerationFlag.confidence`, and `ModerationFlag.reason`.
 
 #### Spec 006 — Deletion and private warning
 
