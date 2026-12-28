@@ -45,6 +45,7 @@ async def run_moderation_agent(
     message: discord.Message,
     outcome: ModerationOutcome,
     *,
+    severity_score: float,
     agent_work: list[AnyMessage] | None = None,
     timeout_seconds: float = 4.0,
     recursion_limit: int = 8,
@@ -57,6 +58,7 @@ async def run_moderation_agent(
         context = {
             'message': message.content,
             'verdict': outcome.verdict.model_dump(),
+            'severity_score': severity_score,
         }
         async with asyncio.timeout(timeout_seconds):
             result = await agent.ainvoke(
@@ -82,6 +84,7 @@ async def handle_moderation(
     message: discord.Message,
     outcome: ModerationOutcome,
     *,
+    severity_score: float,
     agent_work: list[AnyMessage] | None = None,
 ) -> ModerationOutcome:
     """Run punishment and warning independently for the current flagged message."""
@@ -89,7 +92,9 @@ async def handle_moderation(
         raise ValueError('Moderation requires a flagged verdict')
 
     async def run_agent(agent):
-        await run_moderation_agent(agent, message, outcome, agent_work=agent_work)
+        await run_moderation_agent(
+            agent, message, outcome, severity_score=severity_score, agent_work=agent_work,
+        )
         return {"moderation_agent_status": outcome.agent_status}
 
     async def punish():

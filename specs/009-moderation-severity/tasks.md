@@ -36,7 +36,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 
 #### Spec 006 — Deletion and private warning
 
-- [ ] T006 [P] [US1] Update `handle_moderation` and `run_moderation_agent` in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to accept the confirmed score explicitly and pass it to the enforcement agent. Keep the initial flag reason for the warning and preserve independent deletion and warning attempts and the deletion fallback.
+- [X] T006 [P] [US1] Update `handle_moderation` and `run_moderation_agent` in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to accept the confirmed score explicitly and pass it to the enforcement agent. Keep the initial flag reason for the warning and preserve independent deletion and warning attempts and the deletion fallback.
 
 #### Spec 007 — Proportional timeout
 
