@@ -28,7 +28,7 @@ def create_moderation_agent(llm: BaseChatModel):
         context_schema=ModerationContext,
         system_prompt=(
             'You are a moderation agent. For every flagged message, call the '
-            'delete_message tool. Use the verdict severity, not confidence, '
+            'delete_message tool. Use the assessment score in severity_score '
             'to decide whether the offense also warrants a timeout. For lower-severity '
             'offenses, do not call timeout_member. For higher-severity offenses, '
             'call timeout_member with a duration of 1, 5, or 10 minutes and a '

@@ -40,7 +40,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 
 #### Spec 007 — Proportional timeout
 
-- [ ] T007 [US1] Update the timeout instructions in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to use the explicit assessment score. Preserve the existing timeout policy and 1, 5, and 10 minute choices.
+- [X] T007 [US1] Update the timeout instructions in `src/agentic_discord_moderation_bot/utils/moderation_agent.py` to use the explicit assessment score. Preserve the existing timeout policy and 1, 5, and 10 minute choices.
 
 ### New graph wiring
 
