@@ -69,7 +69,7 @@ Start at `assess_severity`. Route a validated confirmation to `handle_violation`
 
 Use one `route_moderation` function for both the initial decision and clean overrides. With no assessment, a flagged verdict enters moderation and a clean verdict follows the current allow path (`help`). A clean assessment takes precedence over the original flag and follows that same allow path.
 
-Replace the Reader edge from the moderation subgraph to `END` with a conditional edge. Its callback delegates to `route_moderation` only for a clean assessment. A confirmed, failed, or missing assessment ends the Reader graph at this point. The post-moderation edge map permits only the allow-path destinations and `END`, so moderation cannot run twice. Helper triage still decides whether to reply.
+Replace the Reader edge from the moderation subgraph to `END` with a conditional edge. Its callback delegates to `route_moderation` only for a clean assessment. A confirmed, failed, or missing assessment ends the Reader graph at this point. The callback declares `help` and `END` as its only destinations, so moderation cannot run twice. Helper triage still decides whether to reply.
 
 ## Review sequence
 

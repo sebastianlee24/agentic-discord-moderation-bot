@@ -45,7 +45,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 ### New graph wiring
 
 - [X] T008 [US1] Wire `START` to `assess_severity` in `src/agentic_discord_moderation_bot/graphs/moderation.py`. Route confirmed assessments to `handle_violation` and pass their validated score to enforcement. Route clean and failed assessments to the subgraph end without creating an enforcement outcome.
-- [ ] T009 [P] [US1] Update `route_moderation` in `src/agentic_discord_moderation_bot/graphs/reader.py` to treat a clean assessment as an allow. Add a conditional edge on the moderation subgraph's exit. Delegate clean overrides to the same `route_moderation` function and send other results to Reader `END`. Exclude moderation from the exit edge map.
+- [X] T009 [P] [US1] Update `route_moderation` in `src/agentic_discord_moderation_bot/graphs/reader.py` to treat a clean assessment as an allow. Add a conditional edge on the moderation subgraph's exit. Delegate clean overrides to the same `route_moderation` function and send other results to Reader `END`. Declare `help` and `END` as the only exit destinations.
 
 ### Spec 008 — Reader output persistence
 

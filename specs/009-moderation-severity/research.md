@@ -6,7 +6,7 @@ Use explicit `ProviderStrategy` and an empty tool list. It gives the agent a nat
 
 ## Clean override routing
 
-On subgraph exit, delegate clean overrides to the same `route_moderation` function used after the first check. It treats a clean assessment as an allow, and the helper already triages questions and ordinary messages. The exit callback sends confirmed and unsuccessful assessments to `END`, and its edge map excludes moderation. This reuses the routing decision without rerunning the first check.
+On subgraph exit, delegate clean overrides to the same `route_moderation` function used after the first check. It treats a clean assessment as an allow, and the helper already triages questions and ordinary messages. The exit callback declares `help` and `END` as its only destinations. This reuses the routing decision without rerunning the first check.
 
 ## Persisted output
 
