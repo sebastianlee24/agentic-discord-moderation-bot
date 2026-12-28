@@ -58,10 +58,12 @@ class _InvocationEvents(BaseCallbackHandler):
 
     run_inline = True
     _stages = {
-        "moderation_check", "triage", "analyze_question", "synthesize_response", "handle_violation",
+        "moderation_check", "assess_severity", "triage", "analyze_question", "synthesize_response",
+        "handle_violation",
     }
     _output_fields = {
-        "moderation_flag", "triage_result", "moderation_outcome", "moderation_agent_status", "response",
+        "moderation_flag", "severity_assessment", "triage_result", "moderation_outcome",
+        "moderation_agent_status", "response",
     }
 
     def __init__(self) -> None:
@@ -361,7 +363,9 @@ class Reader(commands.Cog):
             )
             verdict = events.outputs.get("moderation_flag")
             if isinstance(verdict, ModerationFlag):
-                await save_moderation_verdict(database, message.id, verdict)
+                await save_moderation_verdict(
+                    database, message.id, verdict, assessment=events.outputs.get("severity_assessment"),
+                )
             triage = events.outputs.get("triage_result")
             if isinstance(triage, TriageDecision):
                 await save_triage_decision(database, message.id, triage)

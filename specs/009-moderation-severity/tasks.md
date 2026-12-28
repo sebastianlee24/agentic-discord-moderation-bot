@@ -50,7 +50,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 ### Spec 008 — Reader output persistence
 
 - [X] T010 [P] [US1] Update the run writer in `src/agentic_discord_moderation_bot/storage/runs.py` to save the original verdict columns and the full JSON-mode assessment under `severity_assessment` in one write. Use [data-model.md](data-model.md#stored-run) for `reader_runs.graph_outputs_json` and `reader_runs.moderation_severity`, including the scalar projection for confirmed assessments.
-- [ ] T011 [US1] Capture the `assess_severity` stage and typed output in `src/agentic_discord_moderation_bot/cogs/reader.py` and pass it to the run writer before finalizing. Retain the assessment from callbacks if a later graph node fails.
+- [X] T011 [US1] Capture the `assess_severity` stage and typed output in `src/agentic_discord_moderation_bot/cogs/reader.py` and pass it to the run writer before finalizing. Retain the assessment from callbacks if a later graph node fails.
 
 ### Basic functionality checks
 
