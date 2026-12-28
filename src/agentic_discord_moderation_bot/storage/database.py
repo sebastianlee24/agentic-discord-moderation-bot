@@ -6,7 +6,7 @@ from pathlib import Path
 
 import aiosqlite
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class ReaderDatabase:
@@ -77,6 +77,14 @@ async def _initialize_schema(database: aiosqlite.Connection) -> None:
             ALTER TABLE messages DROP COLUMN received_at;
             CREATE INDEX messages_created_at_idx ON messages (created_at);
             PRAGMA user_version = 2;
+        """):
+            pass
+        [(version,)] = await database.execute_fetchall("PRAGMA user_version")
+
+    if version == 2:
+        async with database.executescript("""
+            ALTER TABLE reader_runs ADD COLUMN graph_outputs_json TEXT;
+            PRAGMA user_version = 3;
         """):
             pass
         [(version,)] = await database.execute_fetchall("PRAGMA user_version")

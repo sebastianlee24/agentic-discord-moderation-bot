@@ -24,10 +24,10 @@ def test_agent_calls_deletion_tool_and_returns_actual_outcome():
     ])
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock())
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+        verdict='flagged', reason='Harassment.', confidence=0.9,
     ))
 
-    result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome))
+    result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome, severity_score=0.5))
 
     message.delete.assert_awaited_once()
     assert result is outcome
@@ -39,10 +39,10 @@ def test_agent_omitting_tool_is_reported_as_failed():
     model = FakeToolModel(responses=[AIMessage(content='Deleted.')])
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock())
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+        verdict='flagged', reason='Harassment.', confidence=0.9,
     ))
 
-    result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome))
+    result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome, severity_score=0.5))
 
     message.delete.assert_not_awaited()
     assert result.agent_status == 'failed'
@@ -59,10 +59,12 @@ def test_agent_timeout_preserves_unknown_in_flight_deletion():
 
     message = SimpleNamespace(content='Offensive message', delete=AsyncMock(side_effect=wait_for_deletion))
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+        verdict='flagged', reason='Harassment.', confidence=0.9,
     ))
 
-    result = asyncio.run(run_moderation_agent(create_moderation_agent(model), message, outcome, timeout_seconds=0.1))
+    result = asyncio.run(run_moderation_agent(
+        create_moderation_agent(model), message, outcome, severity_score=0.5, timeout_seconds=0.1,
+    ))
 
     message.delete.assert_awaited_once()
     assert result.agent_status == 'timed_out'
@@ -98,9 +100,9 @@ def test_reused_agent_keeps_concurrent_message_contexts_separate():
 
         messages = [make_message(i) for i in range(2)]
         outcomes = [ModerationOutcome(verdict=ModerationFlag(
-            verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+            verdict='flagged', reason='Harassment.', confidence=0.9,
         )) for _ in messages]
-        await asyncio.gather(*(run_moderation_agent(agent, message, outcome)
+        await asyncio.gather(*(run_moderation_agent(agent, message, outcome, severity_score=0.5)
                                for message, outcome in zip(messages, outcomes)))
         return messages, outcomes, started
 
@@ -120,10 +122,10 @@ def test_wrapper_sends_dm_and_falls_back_when_agent_skips_tool():
         author=SimpleNamespace(send=AsyncMock(side_effect=RuntimeError('DM blocked'))),
     )
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+        verdict='flagged', reason='Harassment.', confidence=0.9,
     ))
 
-    asyncio.run(handle_moderation(create_moderation_agent(model), message, outcome))
+    asyncio.run(handle_moderation(create_moderation_agent(model), message, outcome, severity_score=0.5))
 
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()
@@ -133,7 +135,7 @@ def test_wrapper_sends_dm_and_falls_back_when_agent_skips_tool():
 
 
 def test_wrapper_does_not_retry_unknown_in_flight_deletion(monkeypatch):
-    async def timed_out_agent(agent, message, outcome, *, agent_work=None):
+    async def timed_out_agent(agent, message, outcome, *, severity_score, agent_work=None):
         outcome.agent_status = 'timed_out'
         outcome.deletion_started = True
         outcome.deletion_status = 'unknown'
@@ -147,10 +149,10 @@ def test_wrapper_does_not_retry_unknown_in_flight_deletion(monkeypatch):
         content='Offensive message', delete=AsyncMock(), author=SimpleNamespace(send=AsyncMock()),
     )
     outcome = ModerationOutcome(verdict=ModerationFlag(
-        verdict='flagged', reason='Harassment.', confidence=0.9, severity=0.5,
+        verdict='flagged', reason='Harassment.', confidence=0.9,
     ))
 
-    asyncio.run(handle_moderation(object(), message, outcome))
+    asyncio.run(handle_moderation(object(), message, outcome, severity_score=0.5))
 
     message.delete.assert_awaited_once()
     message.author.send.assert_awaited_once()

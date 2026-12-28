@@ -35,7 +35,8 @@ CREATE TABLE reader_runs (
     moderation_severity REAL CHECK (moderation_severity BETWEEN 0.0 AND 1.0),
     moderation_agent_status TEXT CHECK (moderation_agent_status IN ('completed', 'failed', 'timed_out')),
     triage_path TEXT CHECK (triage_path IN ('question', 'moderation_command', 'none')),
-    triage_confidence REAL CHECK (triage_confidence BETWEEN 0.0 AND 1.0)
+    triage_confidence REAL CHECK (triage_confidence BETWEEN 0.0 AND 1.0),
+    graph_outputs_json TEXT
 );
 
 CREATE TABLE tool_calls (
@@ -78,4 +79,4 @@ CREATE TABLE discord_actions (
 CREATE INDEX discord_actions_message_id_idx
     ON discord_actions (message_id);
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;

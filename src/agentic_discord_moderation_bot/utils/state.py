@@ -4,13 +4,19 @@ from typing import NotRequired, TypedDict
 from discord import ClientUser, Message
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 
-from agentic_discord_moderation_bot.utils.model import ModerationFlag, ModerationOutcome, TriageDecision
+from agentic_discord_moderation_bot.utils.model import (
+    ModerationFlag,
+    ModerationOutcome,
+    SeverityAssessment,
+    TriageDecision,
+)
 
 
 class ReaderState(TypedDict):
     current_message: str
     recent_history: list[HumanMessage | AIMessage]
     moderation_flag: NotRequired[ModerationFlag]
+    severity_assessment: NotRequired[SeverityAssessment]
     moderation_outcome: NotRequired[ModerationOutcome]
     triage_result: NotRequired[TriageDecision]
     agent_work: NotRequired[list[AnyMessage]]

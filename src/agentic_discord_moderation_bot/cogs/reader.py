@@ -58,10 +58,12 @@ class _InvocationEvents(BaseCallbackHandler):
 
     run_inline = True
     _stages = {
-        "moderation_check", "triage", "analyze_question", "synthesize_response", "handle_violation",
+        "moderation_check", "assess_severity", "triage", "analyze_question", "synthesize_response",
+        "handle_violation",
     }
     _output_fields = {
-        "moderation_flag", "triage_result", "moderation_outcome", "moderation_agent_status", "response",
+        "moderation_flag", "severity_assessment", "triage_result", "moderation_outcome",
+        "moderation_agent_status", "response",
     }
 
     def __init__(self) -> None:
@@ -174,7 +176,7 @@ class Reader(commands.Cog):
         self.bot = bot
         self.graph = create_graph(bot.ai.llm)
         self._conversations: defaultdict[int, _ChannelConversation] = defaultdict(_ChannelConversation)
-        print(self.graph.get_graph().draw_mermaid())
+        print(self.graph.get_graph(xray=1).draw_mermaid())
 
     def _accepts_message(self, message: discord.Message) -> bool:
         return (
@@ -361,7 +363,9 @@ class Reader(commands.Cog):
             )
             verdict = events.outputs.get("moderation_flag")
             if isinstance(verdict, ModerationFlag):
-                await save_moderation_verdict(database, message.id, verdict)
+                await save_moderation_verdict(
+                    database, message.id, verdict, assessment=events.outputs.get("severity_assessment"),
+                )
             triage = events.outputs.get("triage_result")
             if isinstance(triage, TriageDecision):
                 await save_triage_decision(database, message.id, triage)

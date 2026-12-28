@@ -10,6 +10,7 @@ from langchain_core.tools import tool
 
 from scripts import eval_reader
 from agentic_discord_moderation_bot.graphs import help as help_module
+from agentic_discord_moderation_bot.graphs import moderation as moderation_module
 from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDecision
 
 
@@ -61,7 +62,7 @@ class FakeEvalModel(FakeMessagesListChatModel):
         if messages[-1].content == "Fail":
             raise RuntimeError("model unavailable")
         if messages[-1].content == "Violation":
-            return ModerationFlag(verdict="flagged", reason="Conduct violation", confidence=0.9, severity=0.5)
+            return ModerationFlag(verdict="flagged", reason="Conduct violation", confidence=0.9)
         return ModerationFlag(verdict="clean", confidence=0.9)
 
     def bind_tools(self, tools, **kwargs):
@@ -92,6 +93,9 @@ def test_runner_saves_errors_and_scores_reviews(tmp_path, monkeypatch):
         AIMessage(content="Deleted."),
     ])
     monkeypatch.setattr(help_module, "TavilySearch", lambda **kwargs: search)
+    monkeypatch.setattr(moderation_module, "create_severity_agent", lambda _: RunnableLambda(
+        lambda _: {"structured_response": {"result": "confirmed", "score": 0.5, "rationale": "Conduct violation."}},
+    ))
     monkeypatch.setattr(eval_reader, "AIService", lambda: SimpleNamespace(llm=model))
     monkeypatch.setattr(eval_reader, "load_dotenv", lambda: None)
     cases_path = tmp_path / "cases.json"

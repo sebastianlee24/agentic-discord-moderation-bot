@@ -18,9 +18,17 @@ def create_graph(llm: BaseChatModel) -> CompiledStateGraph:
     moderation_graph = create_moderation_graph(llm)
 
     def route_moderation(state: ReaderState) -> Literal["help", "moderation"]:
-        flag: ModerationFlag = state["moderation_flag"]
-        return "moderation" if flag.verdict == "flagged" else "help"
+        assessment = state.get("severity_assessment")
+        if assessment is None and state["moderation_flag"].verdict == "flagged":
+            return "moderation"
+        # Only clean assessments reach this router from end_router.
+        return "help"
 
+    def end_router(state: ReaderState) -> Literal["help", "__end__"]:
+        assessment = state.get("severity_assessment")
+        if assessment is not None and assessment.result == "clean":
+            return route_moderation(state)
+        return END
 
     builder = StateGraph(ReaderState, context_schema=ReaderContext)
 
@@ -30,7 +38,7 @@ def create_graph(llm: BaseChatModel) -> CompiledStateGraph:
 
     builder.add_edge(START, "moderation_check")
     builder.add_conditional_edges("moderation_check", route_moderation)
-    builder.add_edge("moderation", END)
+    builder.add_conditional_edges("moderation", end_router)
     builder.add_edge("help", END)
 
     return builder.compile(checkpointer=False)
