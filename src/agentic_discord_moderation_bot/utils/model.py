@@ -36,7 +36,7 @@ class SeverityAssessment(BaseModel):
         default=None,
         description='Brief evidence summary for a clean or confirmed result, without quotes or identifiers',
     )
-    failure_code: Literal['model_error', 'timeout', 'invalid_output'] | None = Field(
+    failure_code: Literal['assessment_error'] | None = Field(
         default=None,
         description='Sanitized failure code assigned by the assessment node',
     )

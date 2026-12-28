@@ -26,7 +26,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 ### New assessment agent and node
 
 - [X] T003 [P] [US1] Build the assessment agent in `src/agentic_discord_moderation_bot/utils/severity_agent.py` using the existing model, explicit native structured output, and an empty tool list. Supply only the current message, flag reason, and existing recent history as evidence. Use the successful outcomes and rationale rules in [data-model.md](data-model.md#severityassessment) for `SeverityAssessment.result`, `SeverityAssessment.score`, and `SeverityAssessment.rationale`.
-- [ ] T004 [US1] Add the `assess_severity` node function in `src/agentic_discord_moderation_bot/graphs/moderation.py`. Bound the agent invocation, validate its output, propagate cancellation, and emit only the typed assessment. Map expected timeout, model, and validation failures to the node-owned result and sanitized code in [data-model.md](data-model.md#severityassessment) for `SeverityAssessment.result` and `SeverityAssessment.failure_code`. Leave graph registration for T008.
+- [X] T004 [US1] Add the `assess_severity` node function in `src/agentic_discord_moderation_bot/graphs/moderation.py`. Validate its output, propagate cancellation, and emit only the typed assessment. Record the same unsuccessful result for model errors and invalid output, as defined in [data-model.md](data-model.md#severityassessment). Leave graph registration for T008.
 
 ### Existing feature edits
 

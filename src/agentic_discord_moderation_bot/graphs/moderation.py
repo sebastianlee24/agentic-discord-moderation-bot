@@ -1,12 +1,37 @@
+from langchain.agents.structured_output import StructuredOutputError
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AnyMessage
+from langchain_core.runnables import Runnable
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
+from openai import OpenAIError
+from pydantic import ValidationError
 
-from agentic_discord_moderation_bot.utils.model import ModerationOutcome
+from agentic_discord_moderation_bot.utils.model import ModerationOutcome, SeverityAssessment
 from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation
+from agentic_discord_moderation_bot.utils.severity_agent import severity_evidence_message
 from agentic_discord_moderation_bot.utils.state import ReaderContext, ReaderState
+
+
+def create_assess_severity(severity_agent: Runnable):
+    async def assess_severity(state: ReaderState) -> dict[str, SeverityAssessment]:
+        flag = state["moderation_flag"]
+        if flag.verdict != "flagged":
+            raise ValueError("Severity assessment requires a flagged verdict")
+        evidence = severity_evidence_message(state["current_message"], flag.reason, state["recent_history"])
+
+        try:
+            result = await severity_agent.ainvoke({"messages": [evidence]})
+            assessment = SeverityAssessment.model_validate(result.get("structured_response"), from_attributes=True)
+        except (OpenAIError, StructuredOutputError, ValidationError):
+            assessment = None
+
+        if assessment is None or assessment.result == "failed":
+            assessment = SeverityAssessment(result="failed", failure_code="assessment_error")
+        return {"severity_assessment": assessment}
+
+    return assess_severity
 
 
 def create_moderation_graph(llm: BaseChatModel) -> CompiledStateGraph:

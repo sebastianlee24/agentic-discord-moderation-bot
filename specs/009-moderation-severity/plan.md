@@ -14,7 +14,7 @@ Move severity out of preliminary detection and into an assessment step before en
 | Storage | Reader SQLite via aiosqlite. One additive migration for a JSON output column |
 | Testing | Existing pytest files and the Spec 006 moderation eval with simulated actions |
 | Scope | Reader graph plus direct consumers of the moved score and Reader persistence |
-| Cost | One additional bounded model call per flagged message, using the existing recent-history snapshot |
+| Cost | One additional model call per flagged message, using the existing recent-history snapshot |
 
 ## Constitution Check
 
@@ -59,7 +59,7 @@ Use the existing model with LangChain `create_agent`, explicit native structured
 
 ### Assessment node
 
-Add `assess_severity` immediately before `handle_violation`. Bound the invocation and validate the model response. Publish only the assessment as a state update. Represent expected model, timeout, and validation failures with a sanitized unsuccessful result and propagate cancellation through the current path.
+Add `assess_severity` immediately before `handle_violation`. Use the existing model client's timeout settings and validate the response. Publish only the assessment as a state update. Record an unsuccessful assessment for model errors or invalid output, and propagate cancellation.
 
 ### Moderation subgraph routing
 

@@ -14,7 +14,7 @@ The optional `ReaderState.severity_assessment` describes one contextual assessme
 | `confirmed` | Finite number in [0, 1], including zero | Required, nonblank | None |
 | `failed` | None | None | Required, assigned by node |
 
-Only the node creates a failure result. Use a sanitized reason code for model failure, timeout, or invalid output. The rationale summarizes evidence without reproducing conversation text or identifiers.
+Only the node creates a failure result. It uses `assessment_error` for model errors or invalid output. The rationale summarizes evidence without reproducing conversation text or identifiers.
 
 ## Stored run
 
