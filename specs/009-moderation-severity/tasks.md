@@ -15,7 +15,7 @@ Use the current Python environment, dependencies, and test layout. Project setup
 ## Phase 2 — Foundations
 
 - [X] T001 [P] Add the nullable output JSON column to the packaged v3 schema in `src/agentic_discord_moderation_bot/storage/schema.sql` and add the transactional v2 → v3 migration in `src/agentic_discord_moderation_bot/storage/database.py`. Chain the existing v1 → v2 upgrade and preserve prior rows. See [data-model.md](data-model.md#stored-run) for `reader_runs.graph_outputs_json`.
-- [ ] T002 [P] Define `SeverityAssessment` in `src/agentic_discord_moderation_bot/utils/model.py` and add its sole optional state entry in `src/agentic_discord_moderation_bot/utils/state.py`. Use [data-model.md](data-model.md#severityassessment) for `SeverityAssessment.result`, `SeverityAssessment.score`, `SeverityAssessment.rationale`, `SeverityAssessment.failure_code`, and `ReaderState.severity_assessment`.
+- [X] T002 [P] Define `SeverityAssessment` in `src/agentic_discord_moderation_bot/utils/model.py` and add its sole optional state entry in `src/agentic_discord_moderation_bot/utils/state.py`. Use [data-model.md](data-model.md#severityassessment) for `SeverityAssessment.result`, `SeverityAssessment.score`, `SeverityAssessment.rationale`, `SeverityAssessment.failure_code`, and `ReaderState.severity_assessment`.
 
 ## Phase 3 — User Story 1: Receive a proportionate moderation response (P1, MVP)
 
