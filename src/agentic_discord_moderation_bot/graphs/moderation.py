@@ -1,3 +1,5 @@
+from typing import Literal
+
 from langchain.agents.structured_output import StructuredOutputError
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AnyMessage
@@ -10,7 +12,7 @@ from pydantic import ValidationError
 
 from agentic_discord_moderation_bot.utils.model import ModerationOutcome, SeverityAssessment
 from agentic_discord_moderation_bot.utils.moderation_agent import create_moderation_agent, handle_moderation
-from agentic_discord_moderation_bot.utils.severity_agent import severity_evidence_message
+from agentic_discord_moderation_bot.utils.severity_agent import create_severity_agent, severity_evidence_message
 from agentic_discord_moderation_bot.utils.state import ReaderContext, ReaderState
 
 
@@ -36,19 +38,26 @@ def create_assess_severity(severity_agent: Runnable):
 
 def create_moderation_graph(llm: BaseChatModel) -> CompiledStateGraph:
     moderation_agent = create_moderation_agent(llm)
+    assess_severity = create_assess_severity(create_severity_agent(llm))
+
+    def route_assessment(state: ReaderState) -> Literal["handle_violation", "__end__"]:
+        return "handle_violation" if state["severity_assessment"].result == "confirmed" else END
 
     async def handle_violation(state: ReaderState, runtime: Runtime[ReaderContext]) -> dict:
+        score = state["severity_assessment"].score
         message = runtime.context.message
         outcome = ModerationOutcome(verdict=state["moderation_flag"])
         agent_work: list[AnyMessage] = []
-        await handle_moderation(moderation_agent, message, outcome, agent_work=agent_work)
+        await handle_moderation(moderation_agent, message, outcome, severity_score=score, agent_work=agent_work)
         update: dict[str, ModerationOutcome | list[AnyMessage]] = {"moderation_outcome": outcome}
         if agent_work:
             update["agent_work"] = agent_work
         return update
 
     builder = StateGraph(ReaderState, context_schema=ReaderContext)
+    builder.add_node("assess_severity", assess_severity)
     builder.add_node("handle_violation", handle_violation)
-    builder.add_edge(START, "handle_violation")
+    builder.add_edge(START, "assess_severity")
+    builder.add_conditional_edges("assess_severity", route_assessment)
     builder.add_edge("handle_violation", END)
     return builder.compile()
