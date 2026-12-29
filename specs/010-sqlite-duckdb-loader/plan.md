@@ -18,7 +18,7 @@ Passed before and after design. The bot and authorized host operators keep selec
 
 Review each change separately under `src/agentic_discord_moderation_bot/`.
 
-1. **Setup** in `storage/warehouse.py`. Open `data/reader.duckdb` by default. Attach SQLite read-only and create the [four tables](data-model.md) if missing.
+1. **Setup** in `storage/warehouse.py`. Open `data/warehouse.duckdb` by default. Attach SQLite read-only and create the [four tables](data-model.md) if missing.
 2. **Load** in the same module. In one transaction, run `INSERT OR REPLACE … SELECT` for each table. Read all available rows. Matching keys update, new keys insert, and records missing from SQLite stay in DuckDB.
 3. **Schedule** in `utils/AgentBot.py`. Start one Pycord loop after Reader startup cleanup. Run the [command](contracts/loader.md) immediately and every six hours while online. Await the subprocess using the bot’s Python and resolved Reader path. Cancel the loop on shutdown.
 
