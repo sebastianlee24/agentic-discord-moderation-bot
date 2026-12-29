@@ -65,6 +65,10 @@ local_settings.py
 *.sqlite3-wal
 *.sqlite3-shm
 
+# DuckDB warehouse and write-ahead log
+*.duckdb
+*.duckdb.wal
+
 # Flask stuff:
 instance/
 .webassets-cache

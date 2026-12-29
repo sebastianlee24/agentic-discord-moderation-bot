@@ -2,7 +2,7 @@
 
 ## Phase 1 — Project setup
 
-- [ ] T001 Install DuckDB with `uv add duckdb`. Check `pyproject.toml` and `uv.lock`, then ignore `*.duckdb` and `*.duckdb.wal` in `.gitignore`.
+- [X] T001 Install DuckDB with `uv add duckdb`. Check `pyproject.toml` and `uv.lock`, then ignore `*.duckdb` and `*.duckdb.wal` in `.gitignore`.
 
 ## Phase 2 — Database setup
 
