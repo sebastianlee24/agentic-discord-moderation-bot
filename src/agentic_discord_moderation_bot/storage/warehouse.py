@@ -101,3 +101,17 @@ def _upsert_discord_actions(warehouse: duckdb.DuckDBPyConnection) -> None:
         SELECT message_id, id, tool_call_id, kind, status, timeout_minutes, error_code
         FROM oltp.discord_actions
     """)
+
+
+def main() -> None:
+    with open_warehouse() as warehouse:
+        warehouse.begin()
+        _upsert_messages(warehouse)
+        _upsert_reader_runs(warehouse)
+        _upsert_tool_calls(warehouse)
+        _upsert_discord_actions(warehouse)
+        warehouse.commit()
+
+
+if __name__ == "__main__":
+    main()

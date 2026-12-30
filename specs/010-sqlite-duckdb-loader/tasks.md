@@ -23,7 +23,7 @@
 - [X] T006 [P] [US1] In `src/agentic_discord_moderation_bot/storage/warehouse.py`, upsert messages by `message_id` with `INSERT OR REPLACE … SELECT`. Follow [data-model.md](data-model.md) for `messages.guild_id`, `messages.channel_id`, `messages.author_id` and `messages.created_at`.
 - [X] T007 [US1] In `src/agentic_discord_moderation_bot/storage/warehouse.py`, apply the same upsert to tool calls and Discord actions using each table’s composite key. Preserve `discord_actions.tool_call_id` per [data-model.md](data-model.md).
 - [X] T008 [US1] In `src/agentic_discord_moderation_bot/storage/warehouse.py`, upsert Reader runs. Copy `reader_runs.verdict` directly and extract `reader_runs.assessment_result` and `reader_runs.assessment_failure_code` from `graph_outputs_json.severity_assessment` per [data-model.md](data-model.md).
-- [ ] T009 [US1] In `src/agentic_discord_moderation_bot/storage/warehouse.py`, wire the [manual command](contracts/loader.md) to run all four upserts in one transaction. Read all current rows and retain earlier history.
+- [X] T009 [US1] In `src/agentic_discord_moderation_bot/storage/warehouse.py`, wire the [manual command](contracts/loader.md) to run all four upserts in one transaction. Read all current rows and retain earlier history.
 
 ### Scheduling
 
