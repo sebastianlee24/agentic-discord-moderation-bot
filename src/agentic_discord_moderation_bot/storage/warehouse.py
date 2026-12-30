@@ -74,3 +74,19 @@ def _upsert_messages(warehouse: duckdb.DuckDBPyConnection) -> None:
         SELECT message_id, guild_id, channel_id, author_id, created_at
         FROM oltp.messages
     """)
+
+
+def _upsert_tool_calls(warehouse: duckdb.DuckDBPyConnection) -> None:
+    warehouse.execute("""
+        INSERT OR REPLACE INTO raw.tool_calls BY NAME
+        SELECT message_id, id, tool_name, stage, status, error_code
+        FROM oltp.tool_calls
+    """)
+
+
+def _upsert_discord_actions(warehouse: duckdb.DuckDBPyConnection) -> None:
+    warehouse.execute("""
+        INSERT OR REPLACE INTO raw.discord_actions BY NAME
+        SELECT message_id, id, tool_call_id, kind, status, timeout_minutes, error_code
+        FROM oltp.discord_actions
+    """)
