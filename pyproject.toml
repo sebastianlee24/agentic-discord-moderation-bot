@@ -19,6 +19,7 @@ dependencies = [
     "ddgs>=9.14.0",
     "langchain-tavily>=0.2.18",
     "aiosqlite>=0.22.1",
+    "duckdb>=2.0.1",
 ]
 
 [project.optional-dependencies]

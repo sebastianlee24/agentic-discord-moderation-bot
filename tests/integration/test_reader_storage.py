@@ -19,6 +19,7 @@ from agentic_discord_moderation_bot.utils.model import ModerationFlag, TriageDec
 
 
 def test_startup_recovers_interrupted_work_and_expires_messages(tmp_path, monkeypatch):
+    monkeypatch.setattr(AgentBot, "load_warehouse", Mock())
     path = tmp_path / "reader.sqlite3"
     clock = Mock(return_value=(RETENTION_MS + 999) * 1_000_000)
     monkeypatch.setattr("agentic_discord_moderation_bot.utils.AgentBot.time_ns", clock)

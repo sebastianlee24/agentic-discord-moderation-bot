@@ -1,9 +1,13 @@
+import asyncio
 import logging
+import os
+import sys
 from contextlib import AsyncExitStack
 from pathlib import Path
 from time import time_ns
 
 import discord
+from discord.ext import tasks
 
 from agentic_discord_moderation_bot.storage.database import ReaderDatabase, open_database
 from agentic_discord_moderation_bot.storage.recovery import recover_interrupted_work
@@ -49,9 +53,25 @@ class AgentBot(discord.Bot):
 
             self.reader_database = database
             try:
+                self.load_warehouse.start(path)
                 await super().start(token, reconnect=reconnect)
             finally:
+                self.load_warehouse.cancel()
                 del self.reader_database
+
+    @tasks.loop(hours=6)
+    async def load_warehouse(self, reader_db_path: Path) -> None:
+        # A subprocess keeps synchronous DuckDB work off Pycord's event loop
+        # and isolates DuckDB's SQLite library from the one used by aiosqlite.
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-m",
+            "agentic_discord_moderation_bot.storage.warehouse",
+            env={**os.environ, "READER_DB_PATH": str(reader_db_path)},
+        )
+        exit_code = await process.wait()
+        if exit_code:
+            logger.error("Warehouse load exited with code %s", exit_code)
 
     async def on_ready(self):
         print(f"{self.user} has connected to Discord!")
