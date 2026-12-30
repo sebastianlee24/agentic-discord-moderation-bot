@@ -76,6 +76,17 @@ def _upsert_messages(warehouse: duckdb.DuckDBPyConnection) -> None:
     """)
 
 
+def _upsert_reader_runs(warehouse: duckdb.DuckDBPyConnection) -> None:
+    warehouse.execute("""
+        INSERT OR REPLACE INTO raw.reader_runs BY NAME
+        SELECT
+            message_id, status, stage, failure_code, verdict, moderation_agent_status,
+            graph_outputs_json ->> '$.severity_assessment.result' AS assessment_result,
+            graph_outputs_json ->> '$.severity_assessment.failure_code' AS assessment_failure_code
+        FROM oltp.reader_runs
+    """)
+
+
 def _upsert_tool_calls(warehouse: duckdb.DuckDBPyConnection) -> None:
     warehouse.execute("""
         INSERT OR REPLACE INTO raw.tool_calls BY NAME
