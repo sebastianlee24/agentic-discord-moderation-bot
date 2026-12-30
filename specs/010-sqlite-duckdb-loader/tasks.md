@@ -31,7 +31,7 @@
 
 ## Phase 4 — Final verification
 
-- [ ] T011 Run `uv run --extra dev python -m pytest -q tests/integration/test_warehouse.py`. Verify all seven original records remain linked after cleanup and reruns add no duplicates.
+- [X] T011 Run `uv run --extra dev python -m pytest -q tests/integration/test_warehouse.py`. Verify all seven original records remain linked after cleanup and reruns add no duplicates.
 
 ## Dependencies and delivery
 
