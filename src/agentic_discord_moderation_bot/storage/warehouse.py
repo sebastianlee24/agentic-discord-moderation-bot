@@ -66,3 +66,11 @@ def _create_raw_tables(warehouse: duckdb.DuckDBPyConnection) -> None:
             PRIMARY KEY (message_id, id)
         );
     """)
+
+
+def _upsert_messages(warehouse: duckdb.DuckDBPyConnection) -> None:
+    warehouse.execute("""
+        INSERT OR REPLACE INTO raw.messages BY NAME
+        SELECT message_id, guild_id, channel_id, author_id, created_at
+        FROM oltp.messages
+    """)
