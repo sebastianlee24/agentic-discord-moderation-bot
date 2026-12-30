@@ -27,7 +27,7 @@
 
 ### Scheduling
 
-- [ ] T010 [US1] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, start one Pycord loop after startup cleanup. Await the command immediately and every six hours using the bot’s Python and resolved Reader path. Cancel the loop on shutdown.
+- [X] T010 [US1] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, start one Pycord loop after startup cleanup. Await the command immediately and every six hours using the bot’s Python and resolved Reader path. Cancel the loop on shutdown.
 
 ## Phase 4 — Final verification
 
