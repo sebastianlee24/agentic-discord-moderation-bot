@@ -1,10 +1,15 @@
+import asyncio
 import sqlite3
 import subprocess
 import sys
 from contextlib import closing
 from importlib.resources import files
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import duckdb
+
+from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 
 
 def test_loader_updates_runs_and_retains_history(tmp_path, monkeypatch):
@@ -84,3 +89,26 @@ def test_loader_updates_runs_and_retains_history(tmp_path, monkeypatch):
         # SQLite cascades the deletion to the run, both calls and all three actions.
         db.execute("DELETE FROM messages WHERE message_id = '1'")
         assert load() == updated
+
+
+def test_warehouse_runs_every_six_hours(tmp_path, monkeypatch):
+    source = tmp_path / "reader.sqlite3"
+    process = SimpleNamespace(wait=AsyncMock(return_value=0))
+    launch = AsyncMock(return_value=process)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", launch)
+
+    async def run_once():
+        bot = AgentBot(ai=SimpleNamespace(), reader_db_path=source)
+        task = bot.load_warehouse
+        assert (task.hours, task.minutes, task.seconds) == (6, 0, 0)
+        await task(source)
+
+    asyncio.run(run_once())
+    launch.assert_awaited_once()
+    assert launch.await_args.args == (
+        sys.executable,
+        "-m",
+        "agentic_discord_moderation_bot.storage.warehouse",
+    )
+    assert launch.await_args.kwargs["env"]["READER_DB_PATH"] == str(source)
+    process.wait.assert_awaited_once()
