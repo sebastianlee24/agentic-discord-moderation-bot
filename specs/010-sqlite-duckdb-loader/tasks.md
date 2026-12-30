@@ -15,7 +15,7 @@
 
 ### Test cases
 
-- [ ] T004 [P] [US1] In `tests/integration/test_warehouse.py`, run the [manual command](contracts/loader.md) against temporary databases. Cover the seven linked records, unchanged rerun, late update, cleared flag and source cleanup in [quickstart.md](quickstart.md).
+- [X] T004 [P] [US1] In `tests/integration/test_warehouse.py`, run the [manual command](contracts/loader.md) against temporary databases. Cover the seven linked records, unchanged rerun, late update, cleared flag and source cleanup in [quickstart.md](quickstart.md).
 - [ ] T005 [P] [US1] In `tests/integration/test_warehouse.py`, check the six-hour interval and invoke the callback once with the subprocess mocked.
 
 ### Data migration
