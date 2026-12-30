@@ -7,7 +7,7 @@
 ## Phase 2 — Database setup
 
 - [X] T002 In `src/agentic_discord_moderation_bot/storage/warehouse.py`, resolve both paths per [contracts/loader.md](contracts/loader.md), open DuckDB and attach SQLite read-only.
-- [ ] T003 In `src/agentic_discord_moderation_bot/storage/warehouse.py`, create `raw` and its four tables if missing. Use [data-model.md](data-model.md) for keys on `messages.message_id`, `reader_runs.message_id`, `tool_calls.message_id`, `tool_calls.id`, `discord_actions.message_id` and `discord_actions.id`.
+- [X] T003 In `src/agentic_discord_moderation_bot/storage/warehouse.py`, create `raw` and its four tables if missing. Use [data-model.md](data-model.md) for keys on `messages.message_id`, `reader_runs.message_id`, `tool_calls.message_id`, `tool_calls.id`, `discord_actions.message_id` and `discord_actions.id`.
 
 ## Phase 3 — US1 · Analyze past activity (P1)
 

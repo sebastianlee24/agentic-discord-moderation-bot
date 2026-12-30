@@ -15,5 +15,54 @@ def open_warehouse() -> Generator[duckdb.DuckDBPyConnection, None, None]:
     warehouse_path = Path(os.getenv("WAREHOUSE_DB_PATH") or "data/warehouse.duckdb")
 
     with duckdb.connect(warehouse_path) as warehouse:
-        warehouse.execute("ATTACH ? AS oltp (TYPE sqlite, READ_ONLY)", [str(reader_path)])
+        warehouse.execute(
+            "ATTACH ? AS oltp (TYPE sqlite, READ_ONLY)", [str(reader_path)]
+        )
+        _create_raw_tables(warehouse)
         yield warehouse
+
+
+def _create_raw_tables(warehouse: duckdb.DuckDBPyConnection) -> None:
+    warehouse.execute("""
+        CREATE SCHEMA IF NOT EXISTS raw;
+
+        CREATE TABLE IF NOT EXISTS raw.messages (
+            message_id VARCHAR PRIMARY KEY,
+            guild_id VARCHAR,
+            channel_id VARCHAR,
+            author_id VARCHAR,
+            created_at BIGINT
+        );
+
+        CREATE TABLE IF NOT EXISTS raw.reader_runs (
+            message_id VARCHAR PRIMARY KEY,
+            status VARCHAR,
+            stage VARCHAR,
+            failure_code VARCHAR,
+            verdict VARCHAR,
+            moderation_agent_status VARCHAR,
+            assessment_result VARCHAR,
+            assessment_failure_code VARCHAR
+        );
+
+        CREATE TABLE IF NOT EXISTS raw.tool_calls (
+            message_id VARCHAR,
+            id BIGINT,
+            tool_name VARCHAR,
+            stage VARCHAR,
+            status VARCHAR,
+            error_code VARCHAR,
+            PRIMARY KEY (message_id, id)
+        );
+
+        CREATE TABLE IF NOT EXISTS raw.discord_actions (
+            message_id VARCHAR,
+            id BIGINT,
+            tool_call_id BIGINT,
+            kind VARCHAR,
+            status VARCHAR,
+            timeout_minutes INTEGER,
+            error_code VARCHAR,
+            PRIMARY KEY (message_id, id)
+        );
+    """)
