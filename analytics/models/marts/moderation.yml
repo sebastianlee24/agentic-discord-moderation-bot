@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: fct_messages
+    columns:
+      - name: message_id
+        data_tests: [not_null, unique]
+
+  - name: fct_actions
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [message_id, id]
+    columns:
+      - name: message_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_messages')
+                field: message_id
+      - name: id
+        data_tests: [not_null]

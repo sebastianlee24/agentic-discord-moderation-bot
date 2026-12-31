@@ -20,7 +20,7 @@
 
 ### Data checks and integration test
 
-- [ ] T007 [P] [US1] Define dbt key and relationship tests in `analytics/models/marts/moderation.yml`. In `analytics/tests/reconcile_moderation.sql`, return missing, extra or duplicate message and action keys compared with `raw`.
+- [X] T007 [P] [US1] Define dbt key and relationship tests in `analytics/models/marts/moderation.yml`. In `analytics/tests/reconcile_moderation.sql`, return missing, extra or duplicate message and action keys compared with `raw`.
 - [ ] T008 [P] [US1] In `tests/integration/test_analytics.py`, use pytest to build a temporary warehouse twice. Check the [US1 fixture](spec.md), reused tool IDs, a warning without a call, a reply without moderation and a late run update.
 
 ### Message and action facts
