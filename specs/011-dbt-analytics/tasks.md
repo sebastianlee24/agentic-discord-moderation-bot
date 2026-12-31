@@ -3,7 +3,7 @@
 ## Phase 1 — Install dbt and connect to DuckDB
 
 - [X] T001 Install dbt v2 with `uv add "dbt>=2,<3"`. Refresh `.venv` with `uv sync --locked --extra dev`. Check `pyproject.toml`, `uv.lock` and confirm `uv run --extra dev dbt --version` reports 2.x.
-- [ ] T002 Configure `analytics/dbt_project.yml` and `analytics/profiles.yml` for DuckDB. Use the absolute `WAREHOUSE_DB_PATH` from [contracts/build.md](contracts/build.md), schema `analytics`, views for staging and intermediate models, and tables for marts.
+- [X] T002 Configure `analytics/dbt_project.yml` and `analytics/profiles.yml` for DuckDB. Use the absolute `WAREHOUSE_DB_PATH` from [contracts/build.md](contracts/build.md), schema `analytics`, views for staging and intermediate models, and tables for marts.
 - [ ] T003 Add `dbt-labs/codegen` 0.14.1 to `analytics/packages.yml`. Run `dbt deps` per [quickstart.md](quickstart.md). Track `analytics/package-lock.yml` and exclude installed packages, logs and build output in `.gitignore`.
 
 ## Phase 2 — Generate and validate staging views

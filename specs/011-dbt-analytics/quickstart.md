@@ -1,8 +1,18 @@
 # Validate analytics after implementation
 
-From the repository root with Python 3.12 and uv, confirm dbt reports version 2.x, install the locked packages and run the checks against temporary databases.
+From the repository root, install the [DuckDB driver](https://docs.getdbt.com/docs/local/connect-data-platform/duckdb-setup) once per virtual environment. dbt 2.0.20's default driver uses DuckDB 1.5.4 and cannot read the loader's DuckDB 2.0.1 files.
 
 ```powershell
+uv sync --locked --extra dev
+$env:ADBC_DRIVER_PATH = Join-Path (Resolve-Path .venv) 'etc/adbc/drivers'
+uvx dbc install "duckdb=2.0.1"
+```
+
+In each new shell, set both [build variables](contracts/build.md). Install the locked packages and run the checks against temporary databases.
+
+```powershell
+$env:ADBC_DRIVER_PATH = (Resolve-Path .venv/etc/adbc/drivers).Path
+$env:WAREHOUSE_DB_PATH = Join-Path $PWD 'data/warehouse.duckdb'
 uv run dbt --version
 uv run dbt deps --project-dir analytics --profiles-dir analytics
 uv run --extra dev python -m pytest -q tests/integration/test_analytics.py tests/integration/test_warehouse.py
@@ -16,7 +26,7 @@ uv run --extra dev python -m pytest -q tests/integration/test_analytics.py tests
 With the bot stopped and the default warehouse populated, run the [build](contracts/build.md) and inspect lineage.
 
 ```powershell
-$env:WAREHOUSE_DB_PATH = (Resolve-Path data/warehouse.duckdb).Path
+uv run dbt debug --project-dir analytics --profiles-dir analytics
 uv run dbt build --project-dir analytics --profiles-dir analytics
 uv run dbt docs generate --project-dir analytics --profiles-dir analytics
 uv run dbt docs serve --project-dir analytics --profiles-dir analytics

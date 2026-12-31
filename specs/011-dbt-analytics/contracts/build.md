@@ -1,6 +1,6 @@
 # Build analytics
 
-From the repository root, set `WAREHOUSE_DB_PATH` to the absolute path of the populated [Spec 010 warehouse](../../010-sqlite-duckdb-loader/contracts/loader.md).
+For manual and scheduled builds, set `WAREHOUSE_DB_PATH` to the absolute path of the populated [Spec 010 warehouse](../../010-sqlite-duckdb-loader/contracts/loader.md) and `ADBC_DRIVER_PATH` to the absolute path of [the driver directory](../quickstart.md) in `.venv/etc/adbc/drivers`. Run from the repository root.
 
 ```powershell
 uv run dbt build --project-dir analytics --profiles-dir analytics

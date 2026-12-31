@@ -1,0 +1,11 @@
+name: moderation_analytics
+profile: moderation_analytics
+
+models:
+  moderation_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
