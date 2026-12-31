@@ -8,7 +8,7 @@
 
 ## Phase 2 — Generate and validate staging views
 
-- [ ] T004 Run codegen’s `generate_source` against the four [raw tables](../010-sqlite-duckdb-loader/data-model.md). Save and review `analytics/models/staging/sources.yml`.
+- [X] T004 Run codegen’s `generate_source` against the four [raw tables](../010-sqlite-duckdb-loader/data-model.md). Save and review `analytics/models/staging/sources.yml`.
 - [ ] T005 Run `generate_base_model` per source. Save `stg_messages.sql`, `stg_reader_runs.sql`, `stg_tool_calls.sql` and `stg_discord_actions.sql` in `analytics/models/staging/`. Review `source()` references and convert message time from Unix milliseconds to UTC.
 - [ ] T006 Add dbt tests for required IDs, message relationships and allowed statuses in `analytics/models/staging/staging.yml`. Check non-null action links against both tool key columns in `analytics/tests/unmatched_action_tools.sql`. Run the [build](contracts/build.md) and review the four views.
 

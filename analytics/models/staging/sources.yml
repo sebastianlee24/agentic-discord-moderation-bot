@@ -1,0 +1,68 @@
+version: 2
+
+sources:
+  - name: raw
+    tables:
+      - name: messages
+        columns:
+          - name: message_id
+            data_type: varchar
+          - name: guild_id
+            data_type: varchar
+          - name: channel_id
+            data_type: varchar
+          - name: author_id
+            data_type: varchar
+          - name: created_at
+            data_type: bigint
+
+      - name: reader_runs
+        columns:
+          - name: message_id
+            data_type: varchar
+          - name: status
+            data_type: varchar
+          - name: stage
+            data_type: varchar
+          - name: failure_code
+            data_type: varchar
+          - name: verdict
+            data_type: varchar
+          - name: moderation_agent_status
+            data_type: varchar
+          - name: assessment_result
+            data_type: varchar
+          - name: assessment_failure_code
+            data_type: varchar
+
+      - name: tool_calls
+        columns:
+          - name: message_id
+            data_type: varchar
+          - name: id
+            data_type: bigint
+          - name: tool_name
+            data_type: varchar
+          - name: stage
+            data_type: varchar
+          - name: status
+            data_type: varchar
+          - name: error_code
+            data_type: varchar
+
+      - name: discord_actions
+        columns:
+          - name: message_id
+            data_type: varchar
+          - name: id
+            data_type: bigint
+          - name: tool_call_id
+            data_type: bigint
+          - name: kind
+            data_type: varchar
+          - name: status
+            data_type: varchar
+          - name: timeout_minutes
+            data_type: integer
+          - name: error_code
+            data_type: varchar
