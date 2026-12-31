@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: stg_messages
+    columns:
+      - name: message_id
+        data_tests:
+          - unique
+          - not_null
+      - name: guild_id
+        data_tests: [not_null]
+      - name: channel_id
+        data_tests: [not_null]
+      - name: author_id
+        data_tests: [not_null]
+      - name: message_created_at
+        data_tests: [not_null]
+
+  - name: stg_reader_runs
+    columns:
+      - name: message_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_messages')
+                field: message_id
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [queued, running, completed, failed, interrupted]
+      - name: verdict
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [clean, flagged]
+      - name: moderation_agent_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, failed, timed_out]
+      - name: assessment_result
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [clean, confirmed, failed]
+
+  - name: stg_tool_calls
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [message_id, id]
+    columns:
+      - name: message_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_reader_runs')
+                field: message_id
+      - name: id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [started, succeeded, failed, unknown]
+
+  - name: stg_discord_actions
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [message_id, id]
+    columns:
+      - name: message_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_reader_runs')
+                field: message_id
+      - name: id
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [delete, timeout, warning_dm, public_reply]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [prepared, started, succeeded, failed, already_absent, rejected, not_attempted, unknown]
