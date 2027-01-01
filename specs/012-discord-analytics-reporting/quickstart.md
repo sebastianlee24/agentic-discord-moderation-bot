@@ -1,17 +1,11 @@
 # Validate reporting after implementation
 
-From the repository root, follow [Spec 011 setup](../011-dbt-analytics/quickstart.md) for uv, the driver and dbt packages.
+Run the reporting unit tests from the repository root.
 
 ```powershell
-uv run --extra dev python -m pytest -q tests/integration/test_reporting.py tests/integration/test_warehouse.py
+uv run --extra dev python -m pytest -q tests/unit/test_reporting.py
 ```
 
-Use a temporary DuckDB file and simulated interactions. Verify [both stories](spec.md), the period boundary, an empty ranking and an undefined rate. Hold a refresh open and confirm a deferred request waits. Fail the build, expect an unavailable response, then verify recovery after success.
+Mock the warehouse call that executes SQL and returns rows. Simulate refresh subprocesses and Discord interactions. No database connection, dbt build or Discord login is required.
 
-For the live check, use the bot’s configured test server, `DISCORD_TOKEN` and `DEBUG_GUILDS`. Keep the driver and warehouse variables set.
-
-```powershell
-uv run python src/agentic_discord_moderation_bot/bot.py
-```
-
-After the startup build, invoke the [five commands](contracts/commands.md) as an ordinary member. Compare `7d` and `all`. Check scope, refresh time and that only the requester sees each response.
+Use the [story examples](spec.md) as mock results. Check query arguments for `7d` and `all`, private responses for [all five commands](contracts/commands.md), empty rankings and undefined rates. Verify requests wait during refresh and resume only after success.

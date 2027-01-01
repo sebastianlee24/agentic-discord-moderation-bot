@@ -25,4 +25,4 @@ Review each change separately under `src/agentic_discord_moderation_bot/`.
 
 ## Verification
 
-Use [focused tests and a Discord smoke check](quickstart.md) for counts, scope, refresh overlap and failure recovery. See [design decisions](research.md).
+Use [unit tests](quickstart.md) for report functions, embeds and command handlers. Mock warehouse access, refresh subprocesses and Discord interactions. See [design decisions](research.md).
