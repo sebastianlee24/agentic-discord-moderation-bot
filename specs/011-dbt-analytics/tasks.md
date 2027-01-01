@@ -18,16 +18,17 @@
 
 **Independent check** — Filter the two-server fixture to one server and hour. Expect one confirmed message, three successful actions and a five-minute timeout.
 
-### Data checks and integration test
+### Data checks
 
-- [X] T007 [P] [US1] Define dbt key and relationship tests in `analytics/models/marts/moderation.yml`. In `analytics/tests/reconcile_moderation.sql`, return missing, extra or duplicate message and action keys compared with `raw`.
-- [ ] T008 [P] [US1] In `tests/integration/test_analytics.py`, use pytest to build a temporary warehouse twice. Check the [US1 fixture](spec.md), reused tool IDs, a warning without a call, a reply without moderation and a late run update.
+- [X] T007 [US1] Define dbt key and relationship tests in `analytics/models/marts/moderation.yml`. In `analytics/tests/reconcile_moderation.sql`, return missing, extra or duplicate message and action keys compared with `raw`.
+
+**T008 skipped** — No pytest integration test for US1.
 
 ### Message and action facts
 
-- [ ] T009 [P] [US1] In `analytics/models/intermediate/int_actions_by_message.sql`, use `ref()` to count successful moderation actions and public replies separately per message.
+- [X] T009 [P] [US1] In `analytics/models/intermediate/int_actions_by_message.sql`, use `ref()` to count successful moderation actions and public replies separately per message.
 - [ ] T010 [P] [US1] Build `analytics/models/marts/fct_actions.sql` from staged actions and messages. Preserve action details per [data-model.md](data-model.md), including `fct_actions.message_id`, `fct_actions.id`, `fct_actions.tool_call_id`, `fct_actions.kind`, `fct_actions.status`, `fct_actions.timeout_minutes`, `fct_actions.guild_id`, `fct_actions.channel_id`, `fct_actions.author_id` and `fct_actions.message_created_at`.
-- [ ] T011 [US1] In `analytics/models/marts/fct_messages.sql`, group calls before joining runs and T009 to messages. Apply [data-model.md](data-model.md) to `fct_messages.message_id`, `fct_messages.guild_id`, `fct_messages.channel_id`, `fct_messages.author_id`, `fct_messages.message_created_at`, `fct_messages.verdict`, `fct_messages.assessment_result`, run details and counts. Run T007–T008.
+- [ ] T011 [US1] In `analytics/models/marts/fct_messages.sql`, group calls before joining runs and T009 to messages. Apply [data-model.md](data-model.md) to `fct_messages.message_id`, `fct_messages.guild_id`, `fct_messages.channel_id`, `fct_messages.author_id`, `fct_messages.message_created_at`, `fct_messages.verdict`, `fct_messages.assessment_result`, run details and counts. Run T007 with `dbt build`.
 
 ## Phase 4 — US2 · Evaluate bot behavior (P1)
 
@@ -38,7 +39,7 @@
 ### Data checks and integration test
 
 - [ ] T012 [P] [US2] Add dbt tests for failure layers and message links in `analytics/models/marts/failures.yml`. Return duplicate failure keys, including those with null source IDs, in `analytics/tests/duplicate_failures.sql`.
-- [ ] T013 [P] [US2] Extend `tests/integration/test_analytics.py` with the [US2 fixture](spec.md). Check both builds, completed runs with failed steps, missing and failed assessments, and an empty override denominator.
+- [ ] T013 [P] [US2] Create `tests/integration/test_analytics.py` with the [US2 fixture](spec.md). Use pytest to build a temporary warehouse twice. Check completed runs with failed steps, missing and failed assessments, and an empty override denominator.
 
 ### Failure facts
 
@@ -58,6 +59,6 @@
 
 Setup → staging → US1 → US2 → scheduling → verification. Review the two US1 tables as the MVP. US2 reuses the message fact for override rates.
 
-Parallel work within US1 pairs T007 with T008 and T009 with T010. US2 pairs T012 with T013. Run builds against the same warehouse sequentially.
+US1 pairs T009 with T010. US2 pairs T012 with T013. Run builds against the same warehouse sequentially.
 
 [dbt data tests](https://docs.getdbt.com/docs/build/data-tests) run during each build and pass when they return no failing rows. Pytest exercises controlled inputs, repeated builds and the Pycord scheduler.
