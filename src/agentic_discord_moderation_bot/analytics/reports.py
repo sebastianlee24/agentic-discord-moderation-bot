@@ -142,3 +142,24 @@ def health(
     layers = _query(warehouse_path, layers_sql, params)
     codes = _query(warehouse_path, codes_sql, params)
     return totals, layers, codes
+
+
+def bot_moderation(
+    warehouse_path: Path, period: str, refreshed_at: datetime
+) -> tuple[int, int, int, int, float | None]:
+    """Calculate the override rate across all servers using only resolved flags."""
+    sql = f"""
+        SELECT
+            count(*) AS message_count,
+            count(*) FILTER (WHERE verdict = 'flagged') AS preliminary_flags,
+            count(*) FILTER (
+                WHERE verdict = 'flagged' AND assessment_result = 'clean'
+            ) AS cleared,
+            count(*) FILTER (
+                WHERE verdict = 'flagged' AND assessment_result = 'confirmed'
+            ) AS confirmed,
+            cleared / nullif(cleared + confirmed, 0) AS override_rate
+        FROM analytics.fct_messages
+        WHERE {_WINDOW}
+    """
+    return _query(warehouse_path, sql, _window_params(period, refreshed_at))[0]

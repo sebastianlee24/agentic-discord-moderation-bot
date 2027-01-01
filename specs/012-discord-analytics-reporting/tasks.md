@@ -36,7 +36,7 @@
 - [X] T013 [US2] In `tests/unit/test_reporting.py`, mock aggregate results for both `/analytics` commands. Check period bounds without a guild filter, failure events versus affected messages, 50% and undefined override rates, and embeds without server or author IDs.
 - [X] T014 [P] [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, count observed messages separately from failure events, affected messages and frequent codes. Follow [data-model.md](data-model.md#metrics) for `fct_failures.layer`, `fct_failures.message_id`, `fct_failures.error_code` and `fct_failures.status`.
 - [X] T015 [P] [US2] Render both `/analytics` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using only aggregate [command results](contracts/commands.md) and sample values from T013.
-- [ ] T016 [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, query preliminary flags, cleared and confirmed counts and the combined override rate per [data-model.md](data-model.md#metrics) for `fct_messages.verdict` and `fct_messages.assessment_result`.
+- [X] T016 [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, query preliminary flags, cleared and confirmed counts and the combined override rate per [data-model.md](data-model.md#metrics) for `fct_messages.verdict` and `fct_messages.assessment_result`.
 - [ ] T017 [US2] Connect `/analytics health` and `/analytics moderation` to the shared response flow in `src/agentic_discord_moderation_bot/cogs/analytics.py`. Run T013.
 
 ## Phase 5 — Final verification
