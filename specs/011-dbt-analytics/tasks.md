@@ -45,7 +45,7 @@
 ### Failure facts
 
 - [X] T014 [US2] Combine the five failure layers with `union all` in `analytics/models/intermediate/int_failure_events.sql`. Apply [data-model.md](data-model.md) to `fct_failures.layer`, `fct_failures.source_id` and `fct_failures.status`. Preserve available codes and step details.
-- [ ] T015 [US2] Link failures to staged messages in `analytics/models/marts/fct_failures.sql`. Follow [data-model.md](data-model.md) for `fct_failures.message_id`, `fct_failures.guild_id`, `fct_failures.channel_id`, `fct_failures.author_id` and `fct_failures.message_created_at`. Run T012 with `dbt build`.
+- [X] T015 [US2] Link failures to staged messages in `analytics/models/marts/fct_failures.sql`. Follow [data-model.md](data-model.md) for `fct_failures.message_id`, `fct_failures.guild_id`, `fct_failures.channel_id`, `fct_failures.author_id` and `fct_failures.message_created_at`. Run T012 with `dbt build`.
 
 ## Phase 5 — Schedule builds after ingestion
 
