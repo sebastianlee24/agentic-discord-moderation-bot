@@ -20,7 +20,7 @@
 
 **Independent check** — With two guilds active in the same hour, one confirmed message in mine gives one active author, one moderated message and three successful actions.
 
-- [ ] T007 [US1] In `tests/unit/test_reporting.py`, mock results for two guilds. Check the guild and UTC bounds passed by the report functions, all three `/stats` embeds, an empty ranking and the private prompt without a read outside a guild.
+- [X] T007 [US1] In `tests/unit/test_reporting.py`, mock results for two guilds. Check the guild and UTC bounds passed by the report functions, all three `/stats` embeds, an empty ranking and the private prompt without a read outside a guild.
 - [ ] T008 [P] [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, bind the current guild per [data-model.md filters](data-model.md#filters) for `fct_messages.guild_id` and `fct_actions.guild_id`. Query volume, distinct authors and peak hour using [data-model.md metrics](data-model.md#metrics) for `fct_messages.author_id` and `fct_messages.message_created_at`.
 - [ ] T009 [P] [US1] Render the three `/stats` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using the [command results](contracts/commands.md) and sample values from T007.
 - [ ] T010 [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, calculate offenses, moderated messages and enforcement rate separately from the action breakdown. Apply [data-model.md](data-model.md#metrics) to `fct_messages.assessment_result`, `fct_messages.successful_moderation_actions`, `fct_actions.kind`, `fct_actions.status` and `fct_actions.timeout_minutes`.

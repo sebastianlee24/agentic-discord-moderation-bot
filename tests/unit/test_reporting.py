@@ -1,7 +1,12 @@
 import asyncio
+from datetime import UTC, datetime
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+import pytest
+
+from agentic_discord_moderation_bot.analytics import reports
 from agentic_discord_moderation_bot.cogs.analytics import Analytics
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 
@@ -57,3 +62,76 @@ def test_report_waits_for_successful_refresh(tmp_path, monkeypatch):
         ctx.respond.assert_awaited_once_with(embed=render.return_value, ephemeral=True)
 
     asyncio.run(run())
+
+
+def _invoke_stats(monkeypatch, name, guild_id, *results, period="7d"):
+    bot = SimpleNamespace(
+        warehouse_lock=asyncio.Lock(),
+        warehouse_db_path=Path("mock.duckdb"),
+        warehouse_refreshed_at=datetime(2027, 1, 8, 12, tzinfo=UTC),
+    )
+    cog = Analytics(bot)
+    command = next(cmd for cmd in cog.stats.subcommands if cmd.name == name)
+    ctx = SimpleNamespace(guild_id=guild_id, defer=AsyncMock(), respond=AsyncMock())
+    query = Mock(side_effect=results)
+    monkeypatch.setattr(reports, "_query", query)
+
+    asyncio.run(command.callback(cog, ctx, period=period))
+    ctx.respond.assert_awaited_once()
+    reply = ctx.respond.await_args
+    assert reply.kwargs["ephemeral"] is True
+    if guild_id is None:
+        query.assert_not_called()
+        return reply.args[0]
+
+    ctx.defer.assert_awaited_once_with(ephemeral=True)
+    assert query.call_count == len(results)
+    for call in query.call_args_list:
+        assert call.args[2] == {
+            "guild_id": str(guild_id),
+            "start_at": None if period == "all" else datetime(2027, 1, 1, 12),
+            "end_at": datetime(2027, 1, 8, 12),
+        }
+    embed = reply.kwargs["embed"]
+    window = "All time" if period == "all" else "Last 7d"
+    footer = f"This server · {window} · Refreshed 2027-01-08 12:00 UTC"
+    assert embed.footer.text == footer
+    return embed
+
+
+@pytest.mark.parametrize("guild_id,messages,authors", [(10, 1, 1), (20, 8, 3)])
+def test_stats_activity(monkeypatch, guild_id, messages, authors):
+    embed = _invoke_stats(monkeypatch, "activity", guild_id, [(messages, authors, 9)])
+    fields = {field.name: field.value for field in embed.fields}
+    assert fields["Messages"] == str(messages)
+    assert fields["Active authors"] == str(authors)
+    assert fields["Peak hour"] == "09:00 UTC"
+
+
+def test_stats_moderation(monkeypatch):
+    # One message, one confirmed offense, one moderated message, 100% enforcement.
+    actions = [("delete", None, 1), ("warning_dm", None, 1), ("timeout", 5, 1)]
+    embed = _invoke_stats(monkeypatch, "moderation", 10, [(1, 1, 1, 1.0)], actions)
+    fields = {field.name: field.value for field in embed.fields}
+    assert fields["Confirmed offenses"] == fields["Moderated messages"] == "1"
+    assert fields["Enforcement rate"] == "100%"
+    for action in ("Deletions", "Warning DMs", "Timeouts (5 min)"):
+        assert fields[action] == "1"
+
+
+def test_stats_authors(monkeypatch):
+    embed = _invoke_stats(monkeypatch, "authors", 10, [("123", 1, 1)], period="all")
+    assert embed.description.count("<@123>") == 1
+    assert "1 offense" in embed.description
+    assert "1 moderated message" in embed.description
+
+
+def test_stats_empty_ranking(monkeypatch):
+    embed = _invoke_stats(monkeypatch, "authors", 20, [])
+    assert embed.description == "No confirmed offenses"
+
+
+@pytest.mark.parametrize("name", ["activity", "moderation", "authors"])
+def test_stats_outside_guild(monkeypatch, name):
+    prompt = _invoke_stats(monkeypatch, name, None)
+    assert "server" in prompt.lower()
