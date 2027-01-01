@@ -2,11 +2,34 @@ version: 2
 
 models:
   - name: fct_messages
+    description: >
+      One row per observed message, including messages without a Reader run.
+      Count confirmed assessments for offenses and messages with at least one
+      successful moderation action for enforcement.
     columns:
       - name: message_id
         data_tests: [not_null, unique]
+      - name: message_created_at
+        description: Time the author sent the message in UTC.
+      - name: verdict
+        description: Preliminary clean or flagged verdict. A missing verdict stays unknown.
+      - name: assessment_result
+        description: >
+          A clean assessment clears a flag. For the override rate, divide cleared
+          flags by flags assessed clean or confirmed. Exclude failed and missing
+          assessments and report no rate when the denominator is zero.
+      - name: run_status
+        description: A completed run can contain failed tool calls or Discord actions.
+      - name: successful_moderation_actions
+        description: Successful deletions, warning DMs and timeouts for this message.
+      - name: successful_public_replies
+        description: Successful public replies, counted separately from moderation.
 
   - name: fct_actions
+    description: >
+      One row per recorded Discord action, keyed by message_id and id.
+      A single message can have several actions. Filter by kind and status
+      to compare successful punishments with other outcomes.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -20,4 +43,13 @@ models:
                 to: ref('fct_messages')
                 field: message_id
       - name: id
+        description: Action ID. SQLite can reuse this ID across messages.
         data_tests: [not_null]
+      - name: tool_call_id
+        description: Optional tool call ID. Match it together with message_id.
+      - name: status
+        description: Only succeeded counts as a delivered action.
+      - name: timeout_minutes
+        description: Requested timeout duration in minutes, even if the action failed.
+      - name: message_created_at
+        description: UTC time of the original message. Action timestamps are unavailable.

@@ -2,6 +2,10 @@ version: 2
 
 models:
   - name: fct_failures
+    description: >
+      One row per failure, keyed by message_id, layer and source_id.
+      A failed tool and its failed Discord action produce two events.
+      Count distinct message IDs to measure how many messages were affected.
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
@@ -15,8 +19,19 @@ models:
                 to: ref('fct_messages')
                 field: message_id
       - name: layer
+        description: The step that recorded the failure, even if the overall run completed.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [run, assessment, moderation_agent, tool, action]
+      - name: source_id
+        description: Tool call or action ID. Null for runs, assessments and moderation agents.
+      - name: status
+        description: >
+          Includes failed steps, interrupted runs, timed-out moderation agents
+          and rejected Discord actions.
+      - name: error_code
+        description: Failure code recorded by this step, when available.
+      - name: message_created_at
+        description: UTC time of the original message. Failure timestamps are unavailable.

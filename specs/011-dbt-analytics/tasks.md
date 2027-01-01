@@ -54,7 +54,7 @@
 
 ## Phase 6 — Verify data quality and lineage
 
-- [ ] T018 Document each fact’s grain and outcomes in `analytics/models/marts/moderation.yml` and `analytics/models/marts/failures.yml`. Run [quickstart.md](quickstart.md), confirm all checks pass and trace `fct_messages` to all four sources.
+- [X] T018 Document each fact’s grain and outcomes in `analytics/models/marts/moderation.yml` and `analytics/models/marts/failures.yml`. Run [quickstart.md](quickstart.md), confirm all checks pass and trace `fct_messages` to all four sources.
 
 ## Dependencies and delivery
 

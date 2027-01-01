@@ -32,7 +32,7 @@ $env:WAREHOUSE_DB_PATH = Join-Path $PWD 'data/warehouse.duckdb'
 uv run dbt debug --project-dir analytics --profiles-dir analytics
 uv run dbt build --project-dir analytics --profiles-dir analytics
 uv run dbt docs generate --project-dir analytics --profiles-dir analytics
-uv run dbt docs serve --project-dir analytics --profiles-dir analytics
+uv run dbt docs serve --target-path analytics/target --log-path analytics/logs
 ```
 
-Expect passing checks and three fact tables. Trace `fct_messages` back to all four raw sources.
+Expect passing checks and three fact tables. In dbt Docs, trace `fct_messages` upstream to all four raw sources. The path from `raw.discord_actions` passes through `int_actions_by_message`, which groups actions before the join.
