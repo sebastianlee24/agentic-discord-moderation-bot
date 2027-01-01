@@ -28,7 +28,7 @@
 
 - [X] T009 [P] [US1] In `analytics/models/intermediate/int_actions_by_message.sql`, use `ref()` to count successful moderation actions and public replies separately per message.
 - [X] T010 [P] [US1] Build `analytics/models/marts/fct_actions.sql` from staged actions and messages. Preserve action details per [data-model.md](data-model.md), including `fct_actions.message_id`, `fct_actions.id`, `fct_actions.tool_call_id`, `fct_actions.kind`, `fct_actions.status`, `fct_actions.timeout_minutes`, `fct_actions.guild_id`, `fct_actions.channel_id`, `fct_actions.author_id` and `fct_actions.message_created_at`.
-- [ ] T011 [US1] In `analytics/models/marts/fct_messages.sql`, group calls before joining runs and T009 to messages. Apply [data-model.md](data-model.md) to `fct_messages.message_id`, `fct_messages.guild_id`, `fct_messages.channel_id`, `fct_messages.author_id`, `fct_messages.message_created_at`, `fct_messages.verdict`, `fct_messages.assessment_result`, run details and counts. Run T007 with `dbt build`.
+- [X] T011 [US1] In `analytics/models/marts/fct_messages.sql`, group calls before joining runs and T009 to messages. Apply [data-model.md](data-model.md) to `fct_messages.message_id`, `fct_messages.guild_id`, `fct_messages.channel_id`, `fct_messages.author_id`, `fct_messages.message_created_at`, `fct_messages.verdict`, `fct_messages.assessment_result`, run details and counts. Run T007 with `dbt build`.
 
 ## Phase 4 — US2 · Evaluate bot behavior (P1)
 
