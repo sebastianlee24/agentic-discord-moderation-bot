@@ -55,3 +55,31 @@ def activity(
     """
     params = _guild_params(period, refreshed_at, guild_id)
     return _query(warehouse_path, sql, params)[0]
+
+
+def moderation(
+    warehouse_path: Path, period: str, refreshed_at: datetime, *, guild_id: int
+) -> tuple[tuple[int, int, int, float | None], list[tuple[str, int | None, int]]]:
+    """Count each message once, even when it prompted several actions."""
+    summary_sql = f"""
+        SELECT
+            count(*) AS message_count,
+            count(*) FILTER (WHERE assessment_result = 'confirmed') AS offenses,
+            count(*) FILTER (WHERE successful_moderation_actions > 0) AS moderated_messages,
+            moderated_messages / nullif(message_count, 0) AS enforcement_rate
+        FROM analytics.fct_messages
+        WHERE {_GUILD_WINDOW}
+    """
+    actions_sql = f"""
+        SELECT kind, timeout_minutes, count(*) AS action_count
+        FROM analytics.fct_actions
+        WHERE {_GUILD_WINDOW}
+            AND status = 'succeeded'
+            AND kind IN ('delete', 'warning_dm', 'timeout')
+        GROUP BY kind, timeout_minutes
+        ORDER BY kind, timeout_minutes
+    """
+    params = _guild_params(period, refreshed_at, guild_id)
+    summary = _query(warehouse_path, summary_sql, params)[0]
+    actions = _query(warehouse_path, actions_sql, params)
+    return summary, actions
