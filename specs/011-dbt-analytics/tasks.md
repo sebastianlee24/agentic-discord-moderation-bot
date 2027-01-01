@@ -38,7 +38,7 @@
 
 ### Data checks and integration test
 
-- [ ] T012 [P] [US2] Add dbt tests for failure layers and message links in `analytics/models/marts/failures.yml`. Return duplicate failure keys, including those with null source IDs, in `analytics/tests/duplicate_failures.sql`.
+- [X] T012 [P] [US2] Add dbt tests for failure layers and message links in `analytics/models/marts/failures.yml`. Return duplicate failure keys, including those with null source IDs, in `analytics/tests/duplicate_failures.sql`.
 - [ ] T013 [P] [US2] Create `tests/integration/test_analytics.py` with the [US2 fixture](spec.md). Use pytest to build a temporary warehouse twice. Check completed runs with failed steps, missing and failed assessments, and an empty override denominator.
 
 ### Failure facts

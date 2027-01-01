@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: fct_failures
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "(source_id is not null) = (layer in ('tool', 'action'))"
+    columns:
+      - name: message_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_messages')
+                field: message_id
+      - name: layer
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [run, assessment, moderation_agent, tool, action]
