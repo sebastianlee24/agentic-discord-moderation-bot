@@ -20,7 +20,7 @@ Review each change separately under `src/agentic_discord_moderation_bot/`.
 
 1. **Coordinate** in `utils/AgentBot.py`. Hold one `asyncio.Lock` across both loader and dbt subprocesses. Clear readiness before loading. Set the UTC refresh time only after both succeed.
 2. **Query** in `analytics/reports.py`. Bind [report filters](data-model.md) as SQL parameters. Open the scheduler’s resolved DuckDB file read-only, collect results and close it within one worker call.
-3. **Render** in `analytics/embeds.py`. Format report results and empty states without querying the database.
+3. **Render** in `utils/embeds.py`. Format report results and empty states without querying the database.
 4. **Expose** both command groups in `cogs/analytics.py` and register in `bot.py`. Defer ephemerally, acquire the same lock, check readiness and await the query via `asyncio.to_thread`. Release after the reader closes, before sending the response.
 
 ## Verification

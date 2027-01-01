@@ -10,7 +10,7 @@
 
 - [X] T002 [P] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, hold one bot lock across ingestion and dbt. Start unavailable, clear readiness before loading and publish the UTC refresh time only on success.
 - [X] T003 [P] Add `src/agentic_discord_moderation_bot/analytics/__init__.py` and a read-only query helper in `src/agentic_discord_moderation_bot/analytics/reports.py`. Open, fetch and close in one call. Bind [data-model.md filters](data-model.md#filters) for `fct_messages.message_created_at`, `fct_actions.message_created_at` and `fct_failures.message_created_at`.
-- [ ] T004 [P] In `src/agentic_discord_moderation_bot/analytics/embeds.py`, format scope, period, UTC refresh time, empty results and undefined rates per [contracts/commands.md](contracts/commands.md).
+- [X] T004 [P] In `src/agentic_discord_moderation_bot/utils/embeds.py`, format scope, period, UTC refresh time, empty results and undefined rates per [contracts/commands.md](contracts/commands.md).
 - [ ] T005 Register a reporting Cog in `src/agentic_discord_moderation_bot/bot.py`. In `src/agentic_discord_moderation_bot/cogs/analytics.py`, share the period choices and default. Defer privately, check readiness under the lock, await the reader via `asyncio.to_thread` and release before sending the embed or private retry message. Allow everyone.
 - [ ] T006 In `tests/unit/test_reporting.py`, mock the warehouse reader, refresh subprocesses and Discord context. Verify private deferral while locked, no read after failure and a read using the configured path after recovery.
 
@@ -22,7 +22,7 @@
 
 - [ ] T007 [US1] In `tests/unit/test_reporting.py`, mock results for two guilds. Check the guild and UTC bounds passed by the report functions, all three `/stats` embeds, an empty ranking and the private prompt without a read outside a guild.
 - [ ] T008 [P] [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, bind the current guild per [data-model.md filters](data-model.md#filters) for `fct_messages.guild_id` and `fct_actions.guild_id`. Query volume, distinct authors and peak hour using [data-model.md metrics](data-model.md#metrics) for `fct_messages.author_id` and `fct_messages.message_created_at`.
-- [ ] T009 [P] [US1] Render the three `/stats` embeds in `src/agentic_discord_moderation_bot/analytics/embeds.py` using the [command results](contracts/commands.md) and sample values from T007.
+- [ ] T009 [P] [US1] Render the three `/stats` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using the [command results](contracts/commands.md) and sample values from T007.
 - [ ] T010 [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, calculate offenses, moderated messages and enforcement rate separately from the action breakdown. Apply [data-model.md](data-model.md#metrics) to `fct_messages.assessment_result`, `fct_messages.successful_moderation_actions`, `fct_actions.kind`, `fct_actions.status` and `fct_actions.timeout_minutes`.
 - [ ] T011 [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, rank the top ten authors using [data-model.md](data-model.md#metrics) for `fct_messages.author_id`, `fct_messages.assessment_result` and `fct_messages.successful_moderation_actions`. Count moderated messages across each ranked author’s full window.
 - [ ] T012 [US1] In `src/agentic_discord_moderation_bot/cogs/analytics.py`, wire `/stats activity`, `/stats moderation` and `/stats authors` to the interaction’s guild. Handle missing guilds before querying. Run T007.
@@ -35,7 +35,7 @@
 
 - [ ] T013 [US2] In `tests/unit/test_reporting.py`, mock aggregate results for both `/analytics` commands. Check period bounds without a guild filter, failure events versus affected messages, 50% and undefined override rates, and embeds without server or author IDs.
 - [ ] T014 [P] [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, count observed messages separately from failure events, affected messages and frequent codes. Follow [data-model.md](data-model.md#metrics) for `fct_failures.layer`, `fct_failures.message_id`, `fct_failures.error_code` and `fct_failures.status`.
-- [ ] T015 [P] [US2] Render both `/analytics` embeds in `src/agentic_discord_moderation_bot/analytics/embeds.py` using only aggregate [command results](contracts/commands.md) and sample values from T013.
+- [ ] T015 [P] [US2] Render both `/analytics` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using only aggregate [command results](contracts/commands.md) and sample values from T013.
 - [ ] T016 [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, query preliminary flags, cleared and confirmed counts and the combined override rate per [data-model.md](data-model.md#metrics) for `fct_messages.verdict` and `fct_messages.assessment_result`.
 - [ ] T017 [US2] Connect `/analytics health` and `/analytics moderation` to the shared response flow in `src/agentic_discord_moderation_bot/cogs/analytics.py`. Run T013.
 
