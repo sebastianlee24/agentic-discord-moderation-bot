@@ -4,6 +4,7 @@ import sqlite3
 import subprocess
 import sys
 from contextlib import closing
+from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 from types import SimpleNamespace
@@ -128,9 +129,19 @@ def test_warehouse_runs_every_six_hours(
 
     async def run_once():
         bot = AgentBot(ai=SimpleNamespace(), reader_db_path=source)
+        monkeypatch.delenv("WAREHOUSE_DB_PATH")
         task = bot.load_warehouse
         assert (task.hours, task.minutes, task.seconds) == (6, 0, 0)
+        assert bot.warehouse_refreshed_at is None
+        bot.warehouse_refreshed_at = datetime(2026, 1, 1, tzinfo=UTC)
+        started = datetime.now(UTC)
         await task(source)
+        assert not bot.warehouse_lock.locked()
+        if load_code or build_code:
+            assert bot.warehouse_refreshed_at is None
+        else:
+            assert bot.warehouse_refreshed_at.tzinfo is UTC
+            assert started <= bot.warehouse_refreshed_at <= datetime.now(UTC)
 
     asyncio.run(run_once())
     loader.wait.assert_awaited_once_with()

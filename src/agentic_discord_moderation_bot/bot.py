@@ -13,7 +13,7 @@ DEBUG_GUILDS_RAW = os.getenv('DEBUG_GUILDS', '')
 DEBUG_GUILDS = [int(guild_id) for guild_id in DEBUG_GUILDS_RAW.split(',') if guild_id.strip()] or None
 READER_DB_PATH = Path(os.getenv("READER_DB_PATH") or "data/reader.sqlite3")
 
-init_cogs = ["cogs.query", "cogs.reader"]
+init_cogs = ["cogs.query", "cogs.reader", "cogs.analytics"]
 bot = AgentBot(
     cogs=init_cogs,
     intents=discord.Intents.all(),
