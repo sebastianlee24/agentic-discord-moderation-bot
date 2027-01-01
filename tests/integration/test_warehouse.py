@@ -1,13 +1,16 @@
 import asyncio
+import logging
 import sqlite3
 import subprocess
 import sys
 from contextlib import closing
 from importlib.resources import files
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import duckdb
+import pytest
 
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 
@@ -91,10 +94,36 @@ def test_loader_updates_runs_and_retains_history(tmp_path, monkeypatch):
         assert load() == updated
 
 
-def test_warehouse_runs_every_six_hours(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    ("load_code", "build_code"),
+    [(0, 0), (1, None), (0, 2)],
+    ids=["success", "load-failed", "build-failed"],
+)
+def test_warehouse_runs_every_six_hours(
+    tmp_path, monkeypatch, caplog, load_code, build_code
+):
+    caplog.set_level(logging.ERROR)
     source = tmp_path / "reader.sqlite3"
-    process = SimpleNamespace(wait=AsyncMock(return_value=0))
-    launch = AsyncMock(return_value=process)
+    warehouse = Path("data/custom.duckdb")
+    drivers = tmp_path / "drivers"
+    monkeypatch.setenv("WAREHOUSE_DB_PATH", str(warehouse))
+    monkeypatch.setenv("ADBC_DRIVER_PATH", str(drivers))
+    loader = SimpleNamespace(wait=AsyncMock(return_value=load_code))
+    build = SimpleNamespace(wait=AsyncMock(return_value=build_code))
+    commands = []
+    paths = []
+
+    async def launch(*command, env):
+        commands.append(command)
+        paths.append(Path(env["WAREHOUSE_DB_PATH"]))
+        if len(commands) == 1:
+            assert env["READER_DB_PATH"] == str(source)
+            return loader
+
+        loader.wait.assert_awaited_once_with()
+        assert env["ADBC_DRIVER_PATH"] == str(drivers)
+        return build
+
     monkeypatch.setattr(asyncio, "create_subprocess_exec", launch)
 
     async def run_once():
@@ -104,11 +133,31 @@ def test_warehouse_runs_every_six_hours(tmp_path, monkeypatch):
         await task(source)
 
     asyncio.run(run_once())
-    launch.assert_awaited_once()
-    assert launch.await_args.args == (
+    loader.wait.assert_awaited_once_with()
+    assert commands[0] == (
         sys.executable,
         "-m",
         "agentic_discord_moderation_bot.storage.warehouse",
     )
-    assert launch.await_args.kwargs["env"]["READER_DB_PATH"] == str(source)
-    process.wait.assert_awaited_once()
+    if load_code:
+        assert len(commands) == 1
+        assert "Warehouse load exited with code 1" in caplog.text
+        return
+
+    assert len(commands) == 2
+    assert commands[1][:4] == ("uv", "run", "dbt", "build")
+    assert commands[1][4:] == (
+        "--project-dir",
+        "analytics",
+        "--profiles-dir",
+        "analytics",
+    )
+    assert paths == [warehouse.resolve(), warehouse.resolve()]
+    build.wait.assert_awaited_once_with()
+    if build_code:
+        assert any(
+            "dbt" in message.lower() and str(build_code) in message
+            for message in caplog.messages
+        )
+    else:
+        assert not caplog.messages

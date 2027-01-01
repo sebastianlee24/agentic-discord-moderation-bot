@@ -69,6 +69,10 @@ local_settings.py
 *.duckdb
 *.duckdb.wal
 
+# dbt dependencies and logs (target/ is ignored below)
+/analytics/dbt_packages/
+/analytics/logs/
+
 # Flask stuff:
 instance/
 .webassets-cache

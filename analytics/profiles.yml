@@ -1,0 +1,7 @@
+moderation_analytics:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_DB_PATH') }}"
+      schema: analytics
