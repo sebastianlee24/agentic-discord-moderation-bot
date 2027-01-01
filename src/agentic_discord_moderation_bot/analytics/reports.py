@@ -83,3 +83,23 @@ def moderation(
     summary = _query(warehouse_path, summary_sql, params)[0]
     actions = _query(warehouse_path, actions_sql, params)
     return summary, actions
+
+
+def authors(
+    warehouse_path: Path, period: str, refreshed_at: datetime, *, guild_id: int
+) -> list[tuple[str, int, int]]:
+    """Rank authors by confirmed offenses and count all their moderated messages."""
+    sql = f"""
+        SELECT
+            author_id,
+            count(*) FILTER (WHERE assessment_result = 'confirmed') AS offenses,
+            count(*) FILTER (WHERE successful_moderation_actions > 0) AS moderated_messages
+        FROM analytics.fct_messages
+        WHERE {_GUILD_WINDOW}
+        GROUP BY author_id
+        HAVING offenses > 0
+        ORDER BY offenses DESC, author_id ASC
+        LIMIT 10
+    """
+    params = _guild_params(period, refreshed_at, guild_id)
+    return _query(warehouse_path, sql, params)
