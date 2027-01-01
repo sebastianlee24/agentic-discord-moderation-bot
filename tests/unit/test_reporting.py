@@ -37,11 +37,11 @@ def test_report_waits_for_successful_refresh(tmp_path, monkeypatch):
         await bot.load_warehouse(source)
         ctx = SimpleNamespace(defer=AsyncMock(), respond=AsyncMock())
         await cog._send_report(ctx, "7d", read, render)
-        ctx.defer.assert_awaited_once_with(ephemeral=True)
+        ctx.defer.assert_awaited_once_with(ephemeral=False)
         read.assert_not_called()
         ctx.respond.assert_awaited_once_with(
             "Reports are temporarily unavailable. Please try again later.",
-            ephemeral=True,
+            ephemeral=False,
         )
 
         refresh = asyncio.create_task(bot.load_warehouse(source))
@@ -49,7 +49,7 @@ def test_report_waits_for_successful_refresh(tmp_path, monkeypatch):
         ctx = SimpleNamespace(defer=AsyncMock(), respond=AsyncMock())
         request = asyncio.create_task(cog._send_report(ctx, "7d", read, render))
         await asyncio.sleep(0)
-        ctx.defer.assert_awaited_once_with(ephemeral=True)
+        ctx.defer.assert_awaited_once_with(ephemeral=False)
         ctx.respond.assert_not_awaited()
         read.assert_not_called()
 
@@ -59,7 +59,7 @@ def test_report_waits_for_successful_refresh(tmp_path, monkeypatch):
         assert refreshed_at is not None
         read.assert_called_once_with(warehouse, "7d", refreshed_at)
         render.assert_called_once_with(read.return_value, "7d", refreshed_at)
-        ctx.respond.assert_awaited_once_with(embed=render.return_value, ephemeral=True)
+        ctx.respond.assert_awaited_once_with(embed=render.return_value, ephemeral=False)
 
     asyncio.run(run())
 
@@ -79,12 +79,13 @@ def _invoke_stats(monkeypatch, name, guild_id, *results, period="7d"):
     asyncio.run(command.callback(cog, ctx, period=period))
     ctx.respond.assert_awaited_once()
     reply = ctx.respond.await_args
-    assert reply.kwargs["ephemeral"] is True
     if guild_id is None:
+        assert reply.kwargs["ephemeral"] is True
         query.assert_not_called()
         return reply.args[0]
 
-    ctx.defer.assert_awaited_once_with(ephemeral=True)
+    ctx.defer.assert_awaited_once_with(ephemeral=False)
+    assert reply.kwargs["ephemeral"] is False
     assert query.call_count == len(results)
     for call in query.call_args_list:
         assert call.args[2] == {

@@ -55,17 +55,17 @@ class Analytics(commands.Cog):
         read: Callable[[Path, str, datetime], T],
         render: Callable[[T, str, datetime], discord.Embed],
     ) -> None:
-        await ctx.defer(ephemeral=True)
+        await ctx.defer(ephemeral=False)
         report = await self._read_report(read, period)
         if report is None:
             await ctx.respond(
                 "Reports are temporarily unavailable. Please try again later.",
-                ephemeral=True,
+                ephemeral=False,
             )
             return
 
         result, refreshed_at = report
-        await ctx.respond(embed=render(result, period, refreshed_at), ephemeral=True)
+        await ctx.respond(embed=render(result, period, refreshed_at), ephemeral=False)
 
     async def _send_stats[T](
         self,

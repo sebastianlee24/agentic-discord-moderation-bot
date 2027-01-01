@@ -24,7 +24,7 @@ As a user, I want to see how often the bot clears flags and where processing fai
 
 ## Requirements
 
-- **FR-001** Anyone can use all five [commands](contracts/commands.md) without role or owner checks. Only the requester sees the response.
+- **FR-001** Anyone can use all five [commands](contracts/commands.md) without role or owner checks. Everyone who can read the channel can see the report, including author rankings.
 - **FR-002** Scope `/stats` to the invoking guild. Return only combined, anonymous totals for `/analytics`.
 - **FR-003** Show the selected period, scope and last successful refresh on each report. Follow [Spec 011 counting rules](../011-dbt-analytics/data-model.md).
 - **FR-004** Wait for an active refresh. If no validated build is available, explain that reports are temporarily unavailable.

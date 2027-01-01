@@ -11,8 +11,8 @@
 - [X] T002 [P] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, hold one bot lock across ingestion and dbt. Start unavailable, clear readiness before loading and publish the UTC refresh time only on success.
 - [X] T003 [P] Add `src/agentic_discord_moderation_bot/analytics/__init__.py` and a read-only query helper in `src/agentic_discord_moderation_bot/analytics/reports.py`. Open, fetch and close in one call. Bind [data-model.md filters](data-model.md#filters) for `fct_messages.message_created_at`, `fct_actions.message_created_at` and `fct_failures.message_created_at`.
 - [X] T004 [P] In `src/agentic_discord_moderation_bot/utils/embeds.py`, format scope, period, UTC refresh time, empty results and undefined rates per [contracts/commands.md](contracts/commands.md).
-- [X] T005 Register a reporting Cog in `src/agentic_discord_moderation_bot/bot.py`. In `src/agentic_discord_moderation_bot/cogs/analytics.py`, share the period choices and default. Defer privately, check readiness under the lock, await the reader via `asyncio.to_thread` and release before sending the embed or private retry message. Allow everyone.
-- [X] T006 In `tests/unit/test_reporting.py`, mock the warehouse reader, refresh subprocesses and Discord context. Verify private deferral while locked, no read after failure and a read using the configured path after recovery.
+- [X] T005 Register a reporting Cog in `src/agentic_discord_moderation_bot/bot.py`. In `src/agentic_discord_moderation_bot/cogs/analytics.py`, share the period choices and default. Defer publicly, check readiness under the lock, await the reader via `asyncio.to_thread` and release before posting the embed or retry message in the channel. Allow everyone.
+- [X] T006 In `tests/unit/test_reporting.py`, mock the warehouse reader, refresh subprocesses and Discord context. Verify public deferral while locked, a public retry message without a read after failure and a read using the configured path after recovery.
 
 ## Phase 3 — US1 · Review my server (P1, MVP)
 
@@ -41,7 +41,7 @@
 
 ## Phase 5 — Final verification
 
-- [ ] T018 Run the [quickstart](quickstart.md) unit suite in `tests/unit/test_reporting.py`. Confirm all five commands return private replies with the expected scope, period and refresh time.
+- [ ] T018 Run the [quickstart](quickstart.md) unit suite in `tests/unit/test_reporting.py`. Confirm all five commands post public embeds with the expected scope, period and refresh time.
 
 ## Dependencies and delivery
 
