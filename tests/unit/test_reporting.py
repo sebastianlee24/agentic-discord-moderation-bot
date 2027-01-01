@@ -64,22 +64,28 @@ def test_report_waits_for_successful_refresh(tmp_path, monkeypatch):
     asyncio.run(run())
 
 
-def _invoke_stats(monkeypatch, name, guild_id, *results, period="7d"):
+def _invoke_report(monkeypatch, group, name, guild_id, results, period):
     bot = SimpleNamespace(
         warehouse_lock=asyncio.Lock(),
         warehouse_db_path=Path("mock.duckdb"),
         warehouse_refreshed_at=datetime(2027, 1, 8, 12, tzinfo=UTC),
     )
     cog = Analytics(bot)
-    command = next(cmd for cmd in cog.stats.subcommands if cmd.name == name)
-    ctx = SimpleNamespace(guild_id=guild_id, defer=AsyncMock(), respond=AsyncMock())
+    commands = getattr(cog, group).subcommands
+    command = next(cmd for cmd in commands if cmd.name == name)
+    ctx = SimpleNamespace(
+        guild_id=guild_id,
+        author=SimpleNamespace(id=987654321098765432),
+        defer=AsyncMock(),
+        respond=AsyncMock(),
+    )
     query = Mock(side_effect=results)
     monkeypatch.setattr(reports, "_query", query)
 
     asyncio.run(command.callback(cog, ctx, period=period))
     ctx.respond.assert_awaited_once()
     reply = ctx.respond.await_args
-    if guild_id is None:
+    if group == "stats" and guild_id is None:
         assert reply.kwargs["ephemeral"] is True
         query.assert_not_called()
         return reply.args[0]
@@ -87,17 +93,29 @@ def _invoke_stats(monkeypatch, name, guild_id, *results, period="7d"):
     ctx.defer.assert_awaited_once_with(ephemeral=False)
     assert reply.kwargs["ephemeral"] is False
     assert query.call_count == len(results)
+    params = {
+        "start_at": None if period == "all" else datetime(2027, 1, 1, 12),
+        "end_at": datetime(2027, 1, 8, 12),
+    }
+    if group == "stats":
+        params["guild_id"] = str(guild_id)
     for call in query.call_args_list:
-        assert call.args[2] == {
-            "guild_id": str(guild_id),
-            "start_at": None if period == "all" else datetime(2027, 1, 1, 12),
-            "end_at": datetime(2027, 1, 8, 12),
-        }
+        assert call.args[2] == params
+
     embed = reply.kwargs["embed"]
+    scope = "This server" if group == "stats" else "All servers"
     window = "All time" if period == "all" else "Last 7d"
-    footer = f"This server · {window} · Refreshed 2027-01-08 12:00 UTC"
+    footer = f"{scope} · {window} · Refreshed 2027-01-08 12:00 UTC"
     assert embed.footer.text == footer
+    if group == "analytics":
+        content = str(embed.to_dict())
+        assert str(guild_id) not in content
+        assert str(ctx.author.id) not in content
     return embed
+
+
+def _invoke_stats(monkeypatch, name, guild_id, *results, period="7d"):
+    return _invoke_report(monkeypatch, "stats", name, guild_id, results, period)
 
 
 @pytest.mark.parametrize("guild_id,messages,authors", [(10, 1, 1), (20, 8, 3)])
@@ -136,3 +154,38 @@ def test_stats_empty_ranking(monkeypatch):
 def test_stats_outside_guild(monkeypatch, name):
     prompt = _invoke_stats(monkeypatch, name, None)
     assert "server" in prompt.lower()
+
+
+def _invoke_analytics(monkeypatch, name, *results, period="7d"):
+    embed = _invoke_report(
+        monkeypatch, "analytics", name, 123456789012345678, results, period
+    )
+    return {field.name: field.value for field in embed.fields}
+
+
+def test_analytics_health(monkeypatch):
+    # One of two observed messages has both a failed tool and a failed action.
+    totals = [(2, 2, 1)]
+    layers = [("action", 1), ("tool", 1)]
+    codes = [("Forbidden", 1), ("failed", 1)]
+    fields = _invoke_analytics(monkeypatch, "health", totals, layers, codes)
+    assert fields["Observed messages"] == "2"
+    assert fields["Failure events"] == "2"
+    assert fields["Affected messages"] == "1"
+    assert "Action" in fields["Failures by layer"]
+    assert "Tool" in fields["Failures by layer"]
+    assert "Forbidden" in fields["Top error codes"]
+    assert "failed" in fields["Top error codes"]
+
+
+@pytest.mark.parametrize(
+    "flags,cleared,confirmed,rate,expected",
+    [(2, 1, 1, 0.5, "50%"), (1, 0, 0, None, "N/A")],
+)
+def test_analytics_moderation(monkeypatch, flags, cleared, confirmed, rate, expected):
+    summary = [(2, flags, cleared, confirmed, rate)]
+    fields = _invoke_analytics(monkeypatch, "moderation", summary, period="all")
+    assert fields["Preliminary flags"] == str(flags)
+    assert fields["Cleared"] == str(cleared)
+    assert fields["Confirmed"] == str(confirmed)
+    assert fields["Override rate"] == expected

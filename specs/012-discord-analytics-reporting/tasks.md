@@ -33,7 +33,7 @@
 
 **Independent check** — A cleared flag and a confirmed flag across two guilds give 50% overrides. A failed tool and its failed action give two failures affecting one message.
 
-- [ ] T013 [US2] In `tests/unit/test_reporting.py`, mock aggregate results for both `/analytics` commands. Check period bounds without a guild filter, failure events versus affected messages, 50% and undefined override rates, and embeds without server or author IDs.
+- [X] T013 [US2] In `tests/unit/test_reporting.py`, mock aggregate results for both `/analytics` commands. Check period bounds without a guild filter, failure events versus affected messages, 50% and undefined override rates, and embeds without server or author IDs.
 - [ ] T014 [P] [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, count observed messages separately from failure events, affected messages and frequent codes. Follow [data-model.md](data-model.md#metrics) for `fct_failures.layer`, `fct_failures.message_id`, `fct_failures.error_code` and `fct_failures.status`.
 - [ ] T015 [P] [US2] Render both `/analytics` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using only aggregate [command results](contracts/commands.md) and sample values from T013.
 - [ ] T016 [US2] In `src/agentic_discord_moderation_bot/analytics/reports.py`, query preliminary flags, cleared and confirmed counts and the combined override rate per [data-model.md](data-model.md#metrics) for `fct_messages.verdict` and `fct_messages.assessment_result`.
