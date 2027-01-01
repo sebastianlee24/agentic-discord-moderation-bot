@@ -12,7 +12,7 @@
 - [X] T003 [P] Add `src/agentic_discord_moderation_bot/analytics/__init__.py` and a read-only query helper in `src/agentic_discord_moderation_bot/analytics/reports.py`. Open, fetch and close in one call. Bind [data-model.md filters](data-model.md#filters) for `fct_messages.message_created_at`, `fct_actions.message_created_at` and `fct_failures.message_created_at`.
 - [X] T004 [P] In `src/agentic_discord_moderation_bot/utils/embeds.py`, format scope, period, UTC refresh time, empty results and undefined rates per [contracts/commands.md](contracts/commands.md).
 - [X] T005 Register a reporting Cog in `src/agentic_discord_moderation_bot/bot.py`. In `src/agentic_discord_moderation_bot/cogs/analytics.py`, share the period choices and default. Defer privately, check readiness under the lock, await the reader via `asyncio.to_thread` and release before sending the embed or private retry message. Allow everyone.
-- [ ] T006 In `tests/unit/test_reporting.py`, mock the warehouse reader, refresh subprocesses and Discord context. Verify private deferral while locked, no read after failure and a read using the configured path after recovery.
+- [X] T006 In `tests/unit/test_reporting.py`, mock the warehouse reader, refresh subprocesses and Discord context. Verify private deferral while locked, no read after failure and a read using the configured path after recovery.
 
 ## Phase 3 — US1 · Review my server (P1, MVP)
 
