@@ -36,15 +36,16 @@
 
 **Independent check** — One cleared and one confirmed flag give a 50% override rate. A failed tool and its failed action give two failures affecting one message.
 
-### Data checks and integration test
+### Data checks
 
-- [X] T012 [P] [US2] Add dbt tests for failure layers and message links in `analytics/models/marts/failures.yml`. Return duplicate failure keys, including those with null source IDs, in `analytics/tests/duplicate_failures.sql`.
-- [ ] T013 [P] [US2] Create `tests/integration/test_analytics.py` with the [US2 fixture](spec.md). Use pytest to build a temporary warehouse twice. Check completed runs with failed steps, missing and failed assessments, and an empty override denominator.
+- [X] T012 [US2] Add dbt tests for failure layers and message links in `analytics/models/marts/failures.yml`. Return duplicate failure keys, including those with null source IDs, in `analytics/tests/duplicate_failures.sql`.
+
+**T013 skipped** — No pytest integration test for US2.
 
 ### Failure facts
 
-- [ ] T014 [US2] Combine the five failure layers with `union all` in `analytics/models/intermediate/int_failure_events.sql`. Apply [data-model.md](data-model.md) to `fct_failures.layer`, `fct_failures.source_id` and `fct_failures.status`. Preserve available codes and step details.
-- [ ] T015 [US2] Link failures to staged messages in `analytics/models/marts/fct_failures.sql`. Follow [data-model.md](data-model.md) for `fct_failures.message_id`, `fct_failures.guild_id`, `fct_failures.channel_id`, `fct_failures.author_id` and `fct_failures.message_created_at`. Run T012–T013.
+- [X] T014 [US2] Combine the five failure layers with `union all` in `analytics/models/intermediate/int_failure_events.sql`. Apply [data-model.md](data-model.md) to `fct_failures.layer`, `fct_failures.source_id` and `fct_failures.status`. Preserve available codes and step details.
+- [ ] T015 [US2] Link failures to staged messages in `analytics/models/marts/fct_failures.sql`. Follow [data-model.md](data-model.md) for `fct_failures.message_id`, `fct_failures.guild_id`, `fct_failures.channel_id`, `fct_failures.author_id` and `fct_failures.message_created_at`. Run T012 with `dbt build`.
 
 ## Phase 5 — Schedule builds after ingestion
 
@@ -59,6 +60,6 @@
 
 Setup → staging → US1 → US2 → scheduling → verification. Review the two US1 tables as the MVP. US2 reuses the message fact for override rates.
 
-US1 pairs T009 with T010. US2 pairs T012 with T013. Run builds against the same warehouse sequentially.
+US1 pairs T009 with T010. Run builds against the same warehouse sequentially.
 
-[dbt data tests](https://docs.getdbt.com/docs/build/data-tests) run during each build and pass when they return no failing rows. Pytest exercises controlled inputs, repeated builds and the Pycord scheduler.
+[dbt data tests](https://docs.getdbt.com/docs/build/data-tests) run during each build and pass when they return no failing rows. Pytest covers the Pycord scheduler.

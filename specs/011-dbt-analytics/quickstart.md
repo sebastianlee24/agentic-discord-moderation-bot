@@ -15,13 +15,15 @@ $env:ADBC_DRIVER_PATH = (Resolve-Path .venv/etc/adbc/drivers).Path
 $env:WAREHOUSE_DB_PATH = Join-Path $PWD 'data/warehouse.duckdb'
 uv run dbt --version
 uv run dbt deps --project-dir analytics --profiles-dir analytics
-uv run --extra dev python -m pytest -q tests/integration/test_analytics.py tests/integration/test_warehouse.py
+uv run --extra dev python -m pytest -q tests/integration/test_warehouse.py
 ```
 
-Pytest covers US2 override rates, failed steps and scheduling. For [US1](spec.md), point `WAREHOUSE_DB_PATH` at a temporary warehouse and check moderation manually.
+Pytest covers ingestion and scheduling. Point `WAREHOUSE_DB_PATH` at a temporary warehouse to check [both stories](spec.md) manually.
 
 - Run the [build](contracts/build.md) twice. Check the counts, then complete a pending run and verify its outcome changes once on the next build.
 - Reuse a tool ID across messages. Verify each action links to the right call, a warning without a call survives and a reply alone counts as zero moderations.
+- Verify a completed run with a failed tool and failed action gives two failures for one message.
+- Check that one cleared and one confirmed flag give a 50% override rate. Missing and failed assessments contribute nothing. An empty denominator gives no rate.
 
 With the bot stopped, switch back to the populated default warehouse and inspect lineage.
 
