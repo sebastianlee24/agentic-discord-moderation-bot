@@ -90,3 +90,47 @@ def authors(
         scope="This server",
         description="\n".join(lines) or NO_CONFIRMED_OFFENSES,
     )
+
+
+def health(
+    result: tuple[tuple[int, int, int], list[tuple[str, int]], list[tuple[str, int]]],
+    period: str,
+    refreshed_at: datetime,
+) -> discord.Embed:
+    totals, layers, codes = result
+    messages, failures, affected = totals
+    embed = _report_embed("Bot health", period, refreshed_at, scope="All servers")
+    if not messages:
+        embed.description = NO_ACTIVITY
+        return embed
+
+    embed.add_field(name="Observed messages", value=str(messages))
+    embed.add_field(name="Failure events", value=str(failures))
+    embed.add_field(name="Affected messages", value=str(affected))
+    if layers:
+        breakdown = "\n".join(
+            f"{layer.replace('_', ' ').capitalize()} · {count}"
+            for layer, count in layers
+        )
+        embed.add_field(name="Failures by layer", value=breakdown)
+    if codes:
+        errors = "\n".join(f"`{code}` · {count}" for code, count in codes)
+        embed.add_field(name="Top error codes", value=errors)
+    return embed
+
+
+def bot_moderation(
+    result: tuple[int, int, int, int, float | None],
+    period: str,
+    refreshed_at: datetime,
+) -> discord.Embed:
+    messages, flags, cleared, confirmed, rate = result
+    embed = _report_embed("Bot moderation", period, refreshed_at, scope="All servers")
+    if not messages:
+        embed.description = NO_ACTIVITY
+
+    embed.add_field(name="Preliminary flags", value=str(flags))
+    embed.add_field(name="Cleared", value=str(cleared))
+    embed.add_field(name="Confirmed", value=str(confirmed))
+    embed.add_field(name="Override rate", value=_format_rate(rate), inline=False)
+    return embed
