@@ -27,6 +27,9 @@ class Analytics(commands.Cog):
     stats = discord.SlashCommandGroup(
         "stats", "View activity and moderation in this server"
     )
+    analytics = discord.SlashCommandGroup(
+        "analytics", "View bot performance across all servers"
+    )
 
     def __init__(self, bot: AgentBot):
         self.bot = bot
@@ -98,6 +101,21 @@ class Analytics(commands.Cog):
     @period_option
     async def authors(self, ctx: discord.ApplicationContext, period: str):
         await self._send_stats(ctx, period, reports.authors, embeds.authors)
+
+    @analytics.command(description="Show processing failures and affected messages")
+    @period_option
+    async def health(self, ctx: discord.ApplicationContext, period: str):
+        await self._send_report(ctx, period, reports.health, embeds.health)
+
+    @analytics.command(
+        name="moderation",
+        description="Show flag outcomes and the moderation override rate",
+    )
+    @period_option
+    async def bot_moderation(self, ctx: discord.ApplicationContext, period: str):
+        await self._send_report(
+            ctx, period, reports.bot_moderation, embeds.bot_moderation
+        )
 
 
 def setup(bot: AgentBot) -> None:
