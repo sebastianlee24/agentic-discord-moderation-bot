@@ -103,3 +103,42 @@ def authors(
     """
     params = _guild_params(period, refreshed_at, guild_id)
     return _query(warehouse_path, sql, params)
+
+
+def health(
+    warehouse_path: Path, period: str, refreshed_at: datetime
+) -> tuple[tuple[int, int, int], list[tuple[str, int]], list[tuple[str, int]]]:
+    """Count failures across all servers, including multiple events per message."""
+    totals_sql = f"""
+        SELECT
+            (
+                SELECT count(*) FROM analytics.fct_messages
+                WHERE {_WINDOW}
+            ) AS observed_messages,
+            count(*) AS failure_events,
+            count(DISTINCT message_id) AS affected_messages
+        FROM analytics.fct_failures
+        WHERE {_WINDOW}
+    """
+    layers_sql = f"""
+        SELECT layer, count(*) AS failure_events
+        FROM analytics.fct_failures
+        WHERE {_WINDOW}
+        GROUP BY layer
+        ORDER BY failure_events DESC, layer
+    """
+    codes_sql = f"""
+        SELECT
+            coalesce(nullif(error_code, ''), status) AS code,
+            count(*) AS failure_events
+        FROM analytics.fct_failures
+        WHERE {_WINDOW}
+        GROUP BY code
+        ORDER BY failure_events DESC, code
+        LIMIT 5
+    """
+    params = _window_params(period, refreshed_at)
+    totals = _query(warehouse_path, totals_sql, params)[0]
+    layers = _query(warehouse_path, layers_sql, params)
+    codes = _query(warehouse_path, codes_sql, params)
+    return totals, layers, codes
