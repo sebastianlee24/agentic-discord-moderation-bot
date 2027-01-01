@@ -2,22 +2,32 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 import discord
 from discord.ext import commands
 
-from agentic_discord_moderation_bot.analytics.reports import PERIOD_DAYS
+from agentic_discord_moderation_bot.analytics import reports
+from agentic_discord_moderation_bot.utils import embeds
 from agentic_discord_moderation_bot.utils.AgentBot import AgentBot
 
 logger = logging.getLogger(__name__)
 
 period_option = discord.option(
-    "period", str, description="Reporting period", choices=list(PERIOD_DAYS), default="7d"
+    "period",
+    str,
+    description="Reporting period",
+    choices=list(reports.PERIOD_DAYS),
+    default="7d",
 )
 
 
 class Analytics(commands.Cog):
+    stats = discord.SlashCommandGroup(
+        "stats", "View activity and moderation in this server"
+    )
+
     def __init__(self, bot: AgentBot):
         self.bot = bot
 
@@ -56,6 +66,38 @@ class Analytics(commands.Cog):
 
         result, refreshed_at = report
         await ctx.respond(embed=render(result, period, refreshed_at), ephemeral=True)
+
+    async def _send_stats[T](
+        self,
+        ctx: discord.ApplicationContext,
+        period: str,
+        read: Callable[..., T],
+        render: Callable[[T, str, datetime], discord.Embed],
+    ) -> None:
+        if ctx.guild_id is None:
+            await ctx.respond("Run this command in a server.", ephemeral=True)
+            return
+
+        await self._send_report(
+            ctx, period, partial(read, guild_id=ctx.guild_id), render
+        )
+
+    @stats.command(description="Show message volume, active authors and peak hour")
+    @period_option
+    async def activity(self, ctx: discord.ApplicationContext, period: str):
+        await self._send_stats(ctx, period, reports.activity, embeds.activity)
+
+    @stats.command(
+        description="Show confirmed offenses and successful moderation actions"
+    )
+    @period_option
+    async def moderation(self, ctx: discord.ApplicationContext, period: str):
+        await self._send_stats(ctx, period, reports.moderation, embeds.moderation)
+
+    @stats.command(description="Show the top 10 authors by confirmed offenses")
+    @period_option
+    async def authors(self, ctx: discord.ApplicationContext, period: str):
+        await self._send_stats(ctx, period, reports.authors, embeds.authors)
 
 
 def setup(bot: AgentBot) -> None:

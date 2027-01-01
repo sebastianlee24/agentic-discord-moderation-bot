@@ -25,7 +25,7 @@
 - [X] T009 [P] [US1] Render the three `/stats` embeds in `src/agentic_discord_moderation_bot/utils/embeds.py` using the [command results](contracts/commands.md) and sample values from T007.
 - [X] T010 [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, calculate offenses, moderated messages and enforcement rate separately from the action breakdown. Apply [data-model.md](data-model.md#metrics) to `fct_messages.assessment_result`, `fct_messages.successful_moderation_actions`, `fct_actions.kind`, `fct_actions.status` and `fct_actions.timeout_minutes`.
 - [X] T011 [US1] In `src/agentic_discord_moderation_bot/analytics/reports.py`, rank the top ten authors using [data-model.md](data-model.md#metrics) for `fct_messages.author_id`, `fct_messages.assessment_result` and `fct_messages.successful_moderation_actions`. Count moderated messages across each ranked author’s full window.
-- [ ] T012 [US1] In `src/agentic_discord_moderation_bot/cogs/analytics.py`, wire `/stats activity`, `/stats moderation` and `/stats authors` to the interaction’s guild. Handle missing guilds before querying. Run T007.
+- [X] T012 [US1] In `src/agentic_discord_moderation_bot/cogs/analytics.py`, wire `/stats activity`, `/stats moderation` and `/stats authors` to the interaction’s guild. Handle missing guilds before querying. Run T007.
 
 ## Phase 4 — US2 · Review bot performance (P1)
 
