@@ -50,7 +50,7 @@
 ## Phase 5 — Schedule builds after ingestion
 
 - [X] T016 In `tests/integration/test_warehouse.py`, mock both subprocesses. Check order, shared warehouse path, skipped builds after load failure and logging after build failure.
-- [ ] T017 In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, await the [dbt build](contracts/build.md) after successful startup and six-hour loads. Keep the loop running after failure. Run T016.
+- [X] T017 In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, await the [dbt build](contracts/build.md) after successful startup and six-hour loads. Keep the loop running after failure. Run T016.
 
 ## Phase 6 — Verify data quality and lineage
 

@@ -63,15 +63,26 @@ class AgentBot(discord.Bot):
     async def load_warehouse(self, reader_db_path: Path) -> None:
         # A subprocess keeps synchronous DuckDB work off Pycord's event loop
         # and isolates DuckDB's SQLite library from the one used by aiosqlite.
-        process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            "-m",
-            "agentic_discord_moderation_bot.storage.warehouse",
-            env={**os.environ, "READER_DB_PATH": str(reader_db_path)},
-        )
-        exit_code = await process.wait()
-        if exit_code:
-            logger.error("Warehouse load exited with code %s", exit_code)
+        warehouse = Path(os.getenv("WAREHOUSE_DB_PATH") or "data/warehouse.duckdb")
+        env = {
+            **os.environ,
+            "READER_DB_PATH": str(reader_db_path),
+            "WAREHOUSE_DB_PATH": str(warehouse.resolve()),
+        }
+        loader = (sys.executable, "-m", "agentic_discord_moderation_bot.storage.warehouse")
+        build = ("uv", "run", "dbt", "build", "--project-dir", "analytics", "--profiles-dir", "analytics")
+
+        # The loader must release DuckDB's write lock before dbt opens the file.
+        for step, command in (("Warehouse load", loader), ("dbt build", build)):
+            try:
+                process = await asyncio.create_subprocess_exec(*command, env=env)
+                exit_code = await process.wait()
+            except OSError:
+                logger.exception("Could not run %s", step)
+                return
+            if exit_code:
+                logger.error("%s exited with code %s", step, exit_code)
+                return
 
     async def on_ready(self):
         print(f"{self.user} has connected to Discord!")
