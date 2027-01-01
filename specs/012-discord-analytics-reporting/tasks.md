@@ -41,7 +41,7 @@
 
 ## Phase 5 — Final verification
 
-- [ ] T018 Run the [quickstart](quickstart.md) unit suite in `tests/unit/test_reporting.py`. Confirm all five commands post public embeds with the expected scope, period and refresh time.
+- [X] T018 Run the [quickstart](quickstart.md) unit suite in `tests/unit/test_reporting.py`. Confirm all five commands post public embeds with the expected scope, period and refresh time.
 
 ## Dependencies and delivery
 
