@@ -4,11 +4,11 @@
 
 ## Phase 1 — Setup
 
-- [ ] T001 Resolve the warehouse path once in `src/agentic_discord_moderation_bot/utils/AgentBot.py`. Share it with the scheduler and report reader.
+- [X] T001 Resolve the warehouse path once in `src/agentic_discord_moderation_bot/utils/AgentBot.py`. Share it with the scheduler and report reader.
 
 ## Phase 2 — Shared reporting
 
-- [ ] T002 [P] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, hold one bot lock across ingestion and dbt. Start unavailable, clear readiness before loading and publish the UTC refresh time only on success.
+- [X] T002 [P] In `src/agentic_discord_moderation_bot/utils/AgentBot.py`, hold one bot lock across ingestion and dbt. Start unavailable, clear readiness before loading and publish the UTC refresh time only on success.
 - [ ] T003 [P] Add `src/agentic_discord_moderation_bot/analytics/__init__.py` and a read-only query helper in `src/agentic_discord_moderation_bot/analytics/reports.py`. Open, fetch and close in one call. Bind [data-model.md filters](data-model.md#filters) for `fct_messages.message_created_at`, `fct_actions.message_created_at` and `fct_failures.message_created_at`.
 - [ ] T004 [P] In `src/agentic_discord_moderation_bot/analytics/embeds.py`, format scope, period, UTC refresh time, empty results and undefined rates per [contracts/commands.md](contracts/commands.md).
 - [ ] T005 Register a reporting Cog in `src/agentic_discord_moderation_bot/bot.py`. In `src/agentic_discord_moderation_bot/cogs/analytics.py`, share the period choices and default. Defer privately, check readiness under the lock, await the reader via `asyncio.to_thread` and release before sending the embed or private retry message. Allow everyone.

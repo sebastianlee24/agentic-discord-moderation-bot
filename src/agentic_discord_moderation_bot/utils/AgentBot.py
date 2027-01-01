@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 from contextlib import AsyncExitStack
+from datetime import UTC, datetime
 from pathlib import Path
 from time import time_ns
 
@@ -31,6 +32,11 @@ class AgentBot(discord.Bot):
         self.init_cogs = cogs or []
         self.ai = ai or AIService()
         self._reader_db_path = reader_db_path
+        self.warehouse_db_path = Path(
+            os.getenv("WAREHOUSE_DB_PATH") or "data/warehouse.duckdb"
+        ).resolve()
+        self.warehouse_lock = asyncio.Lock()
+        self.warehouse_refreshed_at: datetime | None = None
         super().__init__(*args, **kwargs)
 
         for cog in self.init_cogs:
@@ -63,26 +69,29 @@ class AgentBot(discord.Bot):
     async def load_warehouse(self, reader_db_path: Path) -> None:
         # A subprocess keeps synchronous DuckDB work off Pycord's event loop
         # and isolates DuckDB's SQLite library from the one used by aiosqlite.
-        warehouse = Path(os.getenv("WAREHOUSE_DB_PATH") or "data/warehouse.duckdb")
         env = {
             **os.environ,
             "READER_DB_PATH": str(reader_db_path),
-            "WAREHOUSE_DB_PATH": str(warehouse.resolve()),
+            "WAREHOUSE_DB_PATH": str(self.warehouse_db_path),
         }
         loader = (sys.executable, "-m", "agentic_discord_moderation_bot.storage.warehouse")
         build = ("uv", "run", "dbt", "build", "--project-dir", "analytics", "--profiles-dir", "analytics")
 
-        # The loader must release DuckDB's write lock before dbt opens the file.
-        for step, command in (("Warehouse load", loader), ("dbt build", build)):
-            try:
-                process = await asyncio.create_subprocess_exec(*command, env=env)
-                exit_code = await process.wait()
-            except OSError:
-                logger.exception("Could not run %s", step)
-                return
-            if exit_code:
-                logger.error("%s exited with code %s", step, exit_code)
-                return
+        # Keep reports unavailable until both the load and dbt checks succeed.
+        async with self.warehouse_lock:
+            self.warehouse_refreshed_at = None
+            for step, command in (("Warehouse load", loader), ("dbt build", build)):
+                try:
+                    process = await asyncio.create_subprocess_exec(*command, env=env)
+                    exit_code = await process.wait()
+                except OSError:
+                    logger.exception("Could not run %s", step)
+                    return
+                if exit_code:
+                    logger.error("%s exited with code %s", step, exit_code)
+                    return
+
+            self.warehouse_refreshed_at = datetime.now(UTC)
 
     async def on_ready(self):
         print(f"{self.user} has connected to Discord!")
